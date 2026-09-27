@@ -1,0 +1,4 @@
+# 会话/工具产物
+.zcode/
+*.log
+node_modules/

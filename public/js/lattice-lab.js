@@ -1,0 +1,240 @@
+import {
+  crystals,
+  primitiveVectors,
+  reciprocalVectors,
+  reciprocalSide,
+  realPoints,
+  reciprocalPoints,
+  nearestShell,
+  stackingPoints,
+  stackLabel,
+  stackNormal,
+  cellVolume,
+  dualityError,
+  contactPath,
+  plane111,
+  add,
+  mul,
+  dot,
+  cross,
+  unit,
+  norm as length
+} from './crystal-model.js';
+
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const TAU = Math.PI * 2;
+
+const state = {
+  canvas: null, ctx: null, a: 1.2, extent: 1, structure: 'sc', mode: 'real',
+  playing: false, yaw: -0.72, pitch: 0.48, roll: 0, zoom: 1, dragging: false,
+  dragStart: null, showCell: true, showVectors: false, showPlane: false,
+  atomStyle: 'small', stackLayers: 4, stackExpansion: 1, animationId: 0
+};
+
+// 向量运算统一来自 crystal-model.js（此前这里复制了一份，且 sub/average 从未使用）
+
+function resizeCanvas(canvas, width, height) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = width * dpr; canvas.height = height * dpr;
+  canvas.style.aspectRatio = width + ' / ' + height;
+  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return ctx;
+}
+
+function project(point, center, scale) {
+  const cy=Math.cos(state.yaw), sy=Math.sin(state.yaw), cp=Math.cos(state.pitch), sp=Math.sin(state.pitch), cr=Math.cos(state.roll), sr=Math.sin(state.roll);
+  let x=point.x*cy-point.z*sy, z=point.x*sy+point.z*cy;
+  let y=point.y*cp-z*sp; z=point.y*sp+z*cp;
+  const rx=x*cr-y*sr, ry=x*sr+y*cr;
+  const camera=10, perspective=camera/Math.max(2.4,camera-z);
+  return {x:center.x+rx*scale*perspective,y:center.y-ry*scale*perspective,depth:z,perspective};
+}
+
+function line(ctx,a,b,center,scale,color,width=1,dash=[]) {
+  const pa=project(a,center,scale), pb=project(b,center,scale);
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width; ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); ctx.stroke(); ctx.restore();
+}
+function arrow(ctx,a,b,center,scale,color,label='') {
+  const pa=project(a,center,scale), pb=project(b,center,scale), angle=Math.atan2(pb.y-pa.y,pb.x-pa.x);
+  ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pb.x,pb.y); ctx.lineTo(pb.x-8*Math.cos(angle-.45),pb.y-8*Math.sin(angle-.45)); ctx.lineTo(pb.x-8*Math.cos(angle+.45),pb.y-8*Math.sin(angle+.45)); ctx.closePath(); ctx.fill();
+  if(label){ctx.font='11px system-ui';ctx.fillText(label,pb.x+6,pb.y-6);} ctx.restore();
+}
+function cube(ctx,center,scale,half,color,dash=[]) {
+  const c=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(p=>({x:p[0]*half,y:p[1]*half,z:p[2]*half}));
+  [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b])=>line(ctx,c[a],c[b],center,scale,color,1.2,dash));
+}
+// 常规晶胞线框：统一画在 [0,1]³（以原点原子为一个角点）。三种结构的角点/面心/体心都因此落在真实格位上。
+// 此前画在原点对称的 [-½,½]³，只有 BCC 碰巧角点全是原子——SC 看起来像体心立方、FCC 角点悬空，与事实卡叙述矛盾。
+function cellCube(ctx,center,scale,color,dash=[]) {
+  const c=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]].map(p=>({x:p[0],y:p[1],z:p[2]}));
+  [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b])=>line(ctx,c[a],c[b],center,scale,color,1.2,dash));
+}
+function primitiveCell(ctx,center,scale,vectors,color) {
+  const origin=mul(add(add(vectors[0],vectors[1]),vectors[2]),-.5);
+  const pts=Array.from({length:8},(_,m)=>add(origin,add(m&1?vectors[0]:{x:0,y:0,z:0},add(m&2?vectors[1]:{x:0,y:0,z:0},m&4?vectors[2]:{x:0,y:0,z:0}))));
+  [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]].forEach(([a,b])=>line(ctx,pts[a],pts[b],center,scale,color,1.4,[5,4]));
+}
+function point(ctx,point,center,scale,color,radius,label='') {
+  const p=project(point,center,scale), r=Math.max(2.4,radius*p.perspective);
+  ctx.save(); ctx.globalAlpha=.88; ctx.beginPath(); ctx.arc(p.x,p.y,r+4,0,TAU); ctx.fillStyle=color==='purple'?'rgba(191,156,255,.13)':'rgba(118,227,209,.13)'; ctx.fill();
+  ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fillStyle=color==='purple'?'#bf9cff':'#76e3d1';ctx.fill();
+  ctx.beginPath();ctx.arc(p.x-r*.34,p.y-r*.38,Math.max(1,r*.2),0,TAU);ctx.fillStyle='#fff';ctx.globalAlpha=.7;ctx.fill();
+  if(label){ctx.globalAlpha=.95;ctx.fillStyle=color==='purple'?'#d7c5ff':'#bdfcf2';ctx.font='10px system-ui';ctx.fillText(label,p.x+r+5,p.y-r-4);} ctx.restore();
+}
+function layerColor(layer) { return ['#76e3d1','#ffca7a','#bf9cff'][layer%3]; }
+function drawLayerPlanes(ctx,points,center,scale) {
+  for(const layer of [...new Set(points.map(p=>p.layer))]) {
+    const ps=points.filter(p=>p.layer===layer), minX=Math.min(...ps.map(p=>p.x))-.42, maxX=Math.max(...ps.map(p=>p.x))+.42;
+    const minZ=Math.min(...ps.map(p=>p.z))-.42, maxZ=Math.max(...ps.map(p=>p.z))+.42, y=ps[0].y;
+    const corners=[{x:minX,y,z:minZ},{x:maxX,y,z:minZ},{x:maxX,y,z:maxZ},{x:minX,y,z:maxZ}].map(p=>project(p,center,scale));
+    ctx.save();ctx.beginPath();corners.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=layerColor(layer)+'16';ctx.fill();ctx.strokeStyle=layerColor(layer)+'55';ctx.setLineDash([4,5]);ctx.stroke();ctx.restore();
+  }
+}
+function drawLayerBonds(ctx,points,center,scale) {
+  for(const layer of [...new Set(points.map(p=>p.layer))]) {
+    const ps=points.filter(p=>p.layer===layer), distances=[];
+    for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++) {
+      const d=Math.hypot(ps[i].x-ps[j].x,ps[i].z-ps[j].z); if(d>1e-7) distances.push(d);
+    }
+    const nearest=Math.min(...distances);
+    for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++) {
+      const d=Math.hypot(ps[i].x-ps[j].x,ps[i].z-ps[j].z);
+      if(Math.abs(d-nearest)<nearest*.08) line(ctx,ps[i],ps[j],center,scale,layerColor(layer)+'8c',1.25,[3,4]);
+    }
+  }
+}
+function axes(ctx,center,scale) {
+  arrow(ctx,{x:0,y:0,z:0},{x:1.25,y:0,z:0},center,scale,'#ff8c91','x');
+  arrow(ctx,{x:0,y:0,z:0},{x:0,y:1.25,z:0},center,scale,'#76e3d1','y');
+  arrow(ctx,{x:0,y:0,z:0},{x:0,y:0,z:1.25},center,scale,'#bf9cff','z');
+}
+// 分层堆叠视图的坐标已被重映射（x=层内 u、y=层法向 n、z=层内 v），沿用 x/y/z 标签会把世界轴标错
+function axesUVN(ctx,center,scale) {
+  arrow(ctx,{x:0,y:0,z:0},{x:1.25,y:0,z:0},center,scale,'#ff8c91','u 层内');
+  arrow(ctx,{x:0,y:0,z:0},{x:0,y:1.25,z:0},center,scale,'#76e3d1','n 法向');
+  arrow(ctx,{x:0,y:0,z:0},{x:0,y:0,z:1.25},center,scale,'#bf9cff','v 层内');
+}
+function drawPlane111(ctx,center,scale) {
+  // 截面取模型层的 plane111：x+y+z=a，顶点 (a,0,0)/(0,a,0)/(0,0,a) 对三种结构都是真实格点；
+  // FCC 的面心原子还恰好落在三条边的中点（教科书式 (111) 三角截面）。此前自绘的 x+y+z=a/2 平面对 SC/FCC 是间隙面。
+  const p=plane111(1).map(v=>project(v,center,scale));
+  ctx.save();ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fillStyle='rgba(255,202,122,.16)';ctx.fill();ctx.strokeStyle='rgba(255,202,122,.7)';ctx.stroke();ctx.fillStyle='#ffca7a';ctx.font='10px system-ui';ctx.fillText('(111) 常规坐标截面',p[1].x+5,p[1].y-6);ctx.restore();
+}
+function contact(ctx,center,scale,type) {
+  // 接触路径来自模型层 contactPath()：SC 沿 [100] 立方边、BCC 沿 [111] 体对角线、FCC 沿 [110] 面对角线。
+  // 此前在视图里硬编码的路径端点不在格点上（SC 的路径悬空碰不到任何原子）。
+  const pts=contactPath(type,1); for(let i=0;i<pts.length-1;i++) line(ctx,pts[i],pts[i+1],center,scale,'#ffca7a',3); const mid=mul(add(pts[0],pts[pts.length-1]),.5), p=project(mid,center,scale); ctx.save();ctx.fillStyle='#ffca7a';ctx.font='10px system-ui';ctx.fillText('接触路径',p.x+5,p.y-5);ctx.restore();
+}
+function neighbors(ctx,center,scale,type) {
+  const shell=nearestShell(type,1);
+  shell.points.forEach(p=>line(ctx,{x:0,y:0,z:0},p,center,scale,'rgba(255,202,122,.64)',1.65,[3,3]));
+  const p=project({x:0,y:0,z:0},center,scale);ctx.save();ctx.strokeStyle='#ffca7a';ctx.beginPath();ctx.arc(p.x,p.y,7,0,TAU);ctx.stroke();ctx.fillStyle='#ffca7a';ctx.font='10px system-ui';ctx.fillText('最近邻 ' + shell.points.length + ' 个',p.x+10,p.y-7);ctx.restore();
+}
+function sceneLabel(ctx,text,x){ctx.fillStyle='#93a8ba';ctx.font='11px system-ui';ctx.fillText(text,x,24);}
+
+function realScene(ctx,box,mode) {
+  const d=crystals[state.structure], points=realPoints(state.structure,1,-state.extent,state.extent).map(p=>({x:p.x,y:p.y,z:p.z}));
+  const center={x:box.x+box.width/2,y:box.y+box.height/2+18};
+  const world=Math.max(1.45,state.extent+0.85), scale=Math.min(box.width,box.height)*.36/world*state.zoom*(state.a/1.2);
+  const label=mode==='neighbors'?'真实空间 · 最近邻壳层':'真实空间 · ' + d.label + ' 常规晶胞'; sceneLabel(ctx,label,box.x+18);
+  axes(ctx,center,scale*1.03);
+  if(state.showCell) cellCube(ctx,center,scale,'rgba(118,227,209,.42)');
+  if(state.showVectors) primitiveCell(ctx,center,scale,d.primitive,'rgba(154,244,229,.72)');
+  if(state.showPlane) drawPlane111(ctx,center,scale);
+  if(mode==='neighbors') neighbors(ctx,center,scale,state.structure); else contact(ctx,center,scale,state.structure);
+  points.sort((a,b)=>project(a,center,scale).depth-project(b,center,scale).depth).forEach(p=>point(ctx,p,center,scale,'teal',scale*d.atomRadius*(state.atomStyle==='contact'?.44:.22)));
+  ctx.save();ctx.fillStyle='#74899b';ctx.font='10px system-ui';ctx.fillText('硬球半径仅用于视觉比例；晶胞边长 a=' + state.a.toFixed(1) + ' nm',box.x+18,box.y+box.height-10);ctx.restore();
+}
+function reciprocalScene(ctx,box) {
+  const d=crystals[state.structure], points=reciprocalPoints(state.structure,1,-state.extent,state.extent).map(p=>({x:p.x/(2*Math.PI),y:p.y/(2*Math.PI),z:p.z/(2*Math.PI),indices:p.indices}));
+  const center={x:box.x+box.width/2,y:box.y+box.height/2+18}, conventionalHalf=d.reciprocalClass==='SC'?1:2;
+  const world=Math.max(conventionalHalf+.6,state.extent+1), scale=Math.min(box.width,box.height)*.35/world*state.zoom*(1.2/state.a);
+  sceneLabel(ctx,'倒空间 · ' + d.reciprocalClass + '（G = h b₁ + k b₂ + l b₃）',box.x+18); axes(ctx,center,scale*1.03);
+  if(state.showCell) cube(ctx,center,scale,conventionalHalf,'rgba(191,156,255,.45)');
+  const rv=reciprocalVectors(primitiveVectors(state.structure,1)).map(v=>mul(v,1/(2*Math.PI)));
+  if(state.showVectors) primitiveCell(ctx,center,scale,rv,'rgba(215,188,255,.75)');
+  points.sort((a,b)=>project(a,center,scale).depth-project(b,center,scale).depth).forEach(p=>point(ctx,p,center,scale,'purple',4.2,p.indices.every(v=>v===0)?'G=0':''));
+  ctx.save();ctx.fillStyle='#8791ab';ctx.font='10px system-ui';ctx.fillText('真实倒格子数值带 2π/a；画面按单位化坐标显示',box.x+18,box.y+box.height-10);ctx.restore();
+}
+function compare(ctx) {
+  realScene(ctx,{x:18,y:42,width:500,height:566},'real'); reciprocalScene(ctx,{x:582,y:42,width:500,height:566});
+  ctx.save();ctx.strokeStyle='rgba(178,198,212,.24)';ctx.setLineDash([3,7]);ctx.beginPath();ctx.moveTo(525,315);ctx.lineTo(575,315);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#8898a8';ctx.font='10px system-ui';ctx.fillText('a 增大 → b 变小',510,302);ctx.restore();
+}
+function stackingScene(ctx,box) {
+  const d=crystals[state.structure], raw=stackingPoints(state.structure,state.a,state.stackLayers), normal=stackNormal(state.structure);
+  const first=state.structure==='fcc'?unit({x:.5,y:-.5,z:0}):{x:1,y:0,z:0}, second=unit(cross(normal,first));
+  const pts=raw.map(p=>({x:dot(p,first),y:dot(p,normal)*state.stackExpansion,z:dot(p,second),layer:p.layer,label:p.label}));
+  const min={x:Math.min(...pts.map(p=>p.x)),y:Math.min(...pts.map(p=>p.y)),z:Math.min(...pts.map(p=>p.z))}, max={x:Math.max(...pts.map(p=>p.x)),y:Math.max(...pts.map(p=>p.y)),z:Math.max(...pts.map(p=>p.z))};
+  const center={x:box.x+box.width/2,y:box.y+box.height/2+20}, extent=Math.max(max.x-min.x,max.y-min.y,max.z-min.z)/2+.5, scale=Math.min(box.width,box.height)*.34/extent*state.zoom;
+  const visibleSequence=Array.from({length:state.stackLayers},(_,i)=>stackLabel(state.structure,i)).join('');
+  sceneLabel(ctx,'分层堆叠 · ' + d.direction + ' · ' + d.layerGeometry + ' · ' + visibleSequence,box.x+18); axesUVN(ctx,center,scale*.8);
+  drawLayerPlanes(ctx,pts,center,scale); drawLayerBonds(ctx,pts,center,scale);
+  const colors=['teal','amber','purple']; pts.sort((a,b)=>project(a,center,scale).depth-project(b,center,scale).depth).forEach(p=>point(ctx,p,center,scale,colors[p.layer%3],scale*d.atomRadius*.38,p.label));
+  for(let i=0;i<Math.min(6,state.stackLayers);i++){ const sample=pts.find(p=>p.layer===i); if(sample){ const q=project(sample,center,scale);ctx.save();ctx.fillStyle=layerColor(i);ctx.font='700 11px system-ui';ctx.fillText('层 '+(i+1)+' · '+stackLabel(state.structure,i),box.x+18,box.y+42+i*16);ctx.restore(); } }
+  ctx.save();ctx.fillStyle='#93a8ba';ctx.font='10px system-ui';ctx.fillText('当前显示 ' + state.stackLayers + ' 层；展开倍数 ' + state.stackExpansion.toFixed(2) + '×（仅视觉）',box.x+18,box.y+box.height-10);ctx.restore();
+}
+function drawStacking2D(canvas) {
+  const ctx=canvas.getContext('2d'), width=400, height=270, d=crystals[state.structure], layers=Math.min(6,state.stackLayers), points=stackingPoints(state.structure,state.a,layers);
+  ctx.clearRect(0,0,width,height);ctx.fillStyle='#0a1420';ctx.fillRect(0,0,width,height);
+  const normal=state.structure==='fcc'?unit({x:1,y:1,z:1}):{x:0,y:0,z:1}, first=state.structure==='fcc'?unit({x:1,y:-1,z:0}):{x:1,y:0,z:0}, second=cross(normal,first);
+  const q=points.map(p=>({layer:p.layer,label:p.label,u:dot(p,first),v:dot(p,second)})), minU=Math.min(...q.map(p=>p.u)), maxU=Math.max(...q.map(p=>p.u)), minV=Math.min(...q.map(p=>p.v)), maxV=Math.max(...q.map(p=>p.v));
+  const top=21,bottom=18,row=(height-top-bottom)/layers,left=42,scale=Math.min(26,(width-left-10)/Math.max(1,maxU-minU)), colors={A:'#76e3d1',B:'#ffca7a',C:'#bf9cff'};
+  ctx.fillStyle='#9ab0c1';ctx.font='10px system-ui';ctx.fillText('同一平面投影 · 颜色表示层位',8,12);
+  for(let i=0;i<layers;i++){ const layer=q.filter(p=>p.layer===i), cy=top+row*i+row/2, label=stackLabel(state.structure,i);ctx.fillStyle=i%2?'rgba(151,184,205,.035)':'rgba(151,184,205,.08)';ctx.fillRect(0,top+i*row,width,row);ctx.fillStyle=colors[label];ctx.font='700 11px system-ui';ctx.fillText(label,15,cy+4);layer.forEach(p=>{const x=left+(p.u-minU)*scale,y=cy+(p.v-(minV+maxV)/2)*Math.min(4,scale*.18);ctx.beginPath();ctx.arc(x,y,5,0,TAU);ctx.fillStyle=colors[p.label];ctx.fill();ctx.beginPath();ctx.arc(x-1.3,y-1.5,1.2,0,TAU);ctx.fillStyle='#fff';ctx.globalAlpha=.65;ctx.fill();ctx.globalAlpha=1;});}
+  ctx.fillStyle='#73879b';ctx.font='9px system-ui';ctx.fillText(d.direction+' · 相邻层距 '+d.layerSpacing,8,height-4);
+}
+function updateFacts() {
+  const d=crystals[state.structure], rv=reciprocalVectors(primitiveVectors(state.structure,state.a)), side=reciprocalSide(state.structure,state.a);
+  const set=(id,value)=>{const e=document.getElementById(id);if(e)e.textContent=value;};
+  set('factStructure',d.label+' · '+state.structure.toUpperCase()); set('factAtoms',String(d.conventionalAtoms));set('factCount',d.count);set('factCoordination',String(d.coordination));set('factPacking',(d.packingFraction*100).toFixed(1)+'%');set('factContact',d.contactDirection);set('factRadiusRule',d.radiusRule);set('factLayerSpacing','沿 '+d.direction+' · '+d.layerGeometry+' · 层间距 '+d.layerSpacing);set('stackingDirection',d.direction+' · '+d.layerGeometry);set('stackSequence',Array.from({length:Math.min(6,state.stackLayers)},(_,i)=>stackLabel(state.structure,i)).join(' → '));set('stackingNote',d.stackNote);set('factReciprocal',state.structure.toUpperCase()+' ↔ '+d.reciprocalClass);set('factReciprocalText',state.structure==='sc'?'SC 的倒格子仍是 SC。':state.structure==='bcc'?'BCC 的倒格子为 FCC。':'FCC 的倒格子为 BCC。');set('factModelCheck',dualityError(state.structure,state.a).toExponential(1));set('reciprocalSideValue',side.toFixed(2)+' nm⁻¹');set('primitiveVolumeValue',cellVolume(primitiveVectors(state.structure,state.a)).toFixed(3)+' nm³');set('overlayA',state.a.toFixed(1));set('overlayB',length(rv[0]).toFixed(2));set('latticeAValue',state.a.toFixed(1)+' nm');set('latticeLayersValue',state.extent+' × '+state.extent+' × '+state.extent+' 晶胞');
+  set('vectorReadout',rv.map((v,i)=>'b'+(i+1)+' = ('+v.x.toFixed(3)+', '+v.y.toFixed(3)+', '+v.z.toFixed(3)+') nm⁻¹').join('\n'));
+  const note=document.getElementById('radiusNote');if(note)note.textContent=state.atomStyle==='contact'?'按理想硬球半径绘制；接触线与球面仅用于教学观察。':'缩小球只为避免遮住内部点位；是否接触请看接触线和公式。';
+  const sl=document.getElementById('stackLayersValue');if(sl)sl.textContent=state.stackLayers+' 层'; const se=document.getElementById('stackExpansionValue');if(se)se.textContent=state.stackExpansion.toFixed(2)+' ×';
+}
+function updateModeUI() {
+  const labels={real:'常规晶胞 · 原子在哪里',stacking:'分层堆叠 · 相邻层怎样错开',neighbors:'最近邻 · 配位数来自哪里',compare:'真实空间 ↔ 倒空间',reciprocal:'倒格子 · 周期性的波矢点'};
+  const notes={real:'先确认常规晶胞中角点、体心和面心的位置。',stacking:'每一层来自同一个三维晶格；拉开层间距只是为了看清错位。',neighbors:'虚线连接中心原子和最近邻，数量应与结构档案一致。',compare:'左右不是两种材料，而是同一个周期性在 r 空间与 k 空间的两种表达。',reciprocal:'倒格点不是原子；它们由原胞基矢的叉乘关系生成。'};
+  $$('#latticeView [data-lattice-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.latticeMode===state.mode);b.setAttribute('aria-pressed',String(b.dataset.latticeMode===state.mode));});
+  $('#latticeStageTitle').textContent=labels[state.mode]; $('#sceneNote').textContent=notes[state.mode]; $('#stackControls').classList.toggle('hidden',state.mode!=='stacking'); $('#geometryControls').classList.toggle('hidden',state.mode==='stacking'); $('#extentControl').classList.toggle('hidden',state.mode==='stacking');
+}
+function draw() {
+  const ctx=state.ctx;ctx.clearRect(0,0,1100,650);const bg=ctx.createLinearGradient(0,0,1100,650);bg.addColorStop(0,'#101e2d');bg.addColorStop(1,'#091420');ctx.fillStyle=bg;ctx.fillRect(0,0,1100,650);ctx.strokeStyle='rgba(151,184,205,.08)';for(let x=0;x<1100;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,650);ctx.stroke();}for(let y=0;y<650;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1100,y);ctx.stroke();}
+  if(state.mode==='compare')compare(ctx);else if(state.mode==='reciprocal')reciprocalScene(ctx,{x:18,y:42,width:1064,height:566});else if(state.mode==='stacking')stackingScene(ctx,{x:18,y:42,width:1064,height:566});else realScene(ctx,{x:18,y:42,width:1064,height:566},state.mode);
+  drawStacking2D($('#stackingCanvas'));updateFacts();
+  if(state.playing&&!state.dragging){state.yaw+=.004;requestAnimationFrame(draw);}
+}
+function setView(name){if(name==='top'){state.yaw=0;state.pitch=1.12;state.roll=0;}else if(name==='front'){state.yaw=0;state.pitch=0;state.roll=0;}else{state.yaw=-.72;state.pitch=.48;state.roll=0;}draw();}
+export function initLatticeLab({showToast}) {
+  state.canvas=$('#latticeCanvas');state.ctx=resizeCanvas(state.canvas,1100,650);resizeCanvas($('#stackingCanvas'),400,270);
+  const update=()=>{updateModeUI();draw();};
+  $('#latticeA').addEventListener('input',e=>{state.a=Number(e.target.value);update();});
+  $('#latticeLayers').addEventListener('input',e=>{state.extent=Number(e.target.value);update();});
+  $('#structureSelect').addEventListener('change',e=>{state.structure=e.target.value;update();showToast('已切换为'+crystals[state.structure].label+'模型');});
+  $('#atomStyle').addEventListener('change',e=>{state.atomStyle=e.target.value;update();});
+  $('#stackLayers').addEventListener('input',e=>{state.stackLayers=Number(e.target.value);update();});
+  $('#stackExpansion').addEventListener('input',e=>{state.stackExpansion=Number(e.target.value);update();});
+  $$('#latticeView [data-lattice-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.latticeMode;update();}));
+  $('#openStacking').addEventListener('click',()=>{state.mode='stacking';update();});
+  ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).addEventListener('change',e=>{state[id]=e.target.checked;draw();}));
+  $('#zoomOut').addEventListener('click',()=>{state.zoom=Math.max(.65,state.zoom*.9);draw();});$('#zoomIn').addEventListener('click',()=>{state.zoom=Math.min(1.8,state.zoom*1.1);draw();});
+  $('#viewOblique').addEventListener('click',()=>setView('oblique'));$('#viewTop').addEventListener('click',()=>setView('top'));$('#viewFront').addEventListener('click',()=>setView('front'));
+  $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,atomStyle:'small',stackLayers:4,stackExpansion:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});
+  $('#playLattice').addEventListener('click',e=>{state.playing=!state.playing;e.currentTarget.textContent=state.playing?'Ⅱ 暂停':'▶ 自动旋转';if(state.playing)draw();});
+  $('#snapshotLattice').addEventListener('click',()=>{localStorage.setItem('physics-space-lattice',JSON.stringify({...state,canvas:undefined,ctx:undefined,dragStart:undefined,animationId:undefined}));showToast('当前模型参数已记录');});
+  // 预测题真判题：|b| ∝ 1/a，「会变小」才正确；此前无论点什么按钮都显示"预测正确"
+  const judgePrediction=(guess)=>{const ok=guess==='smaller';$('#latticeFeedback').textContent=ok?'预测正确：|b| 与 1/a 成正比，a 增大倒格子变小。现在切到双空间，把 a 从 1.2 调到 2.0 nm 看趋势。':'预测不符：|b| 与 1/a 成正比——a 增大，倒格子反而变小。切到双空间把 a 从 1.2 调到 2.0 nm 验证一下。';const st=$('.challenge-state');st.textContent=ok?'已完成':'预测有偏差，再试一次';st.style.color=ok?'var(--cyan)':'#ffca7a';};
+  $('#predictSmaller').addEventListener('click',()=>judgePrediction('smaller'));
+  $('#predictLarger').addEventListener('click',()=>judgePrediction('larger'));
+  state.canvas.addEventListener('pointerdown',e=>{state.dragging=true;state.dragStart={x:e.clientX,y:e.clientY};state.canvas.setPointerCapture(e.pointerId);state.canvas.classList.add('dragging');});
+  state.canvas.addEventListener('pointermove',e=>{if(!state.dragging)return;const dx=e.clientX-state.dragStart.x,dy=e.clientY-state.dragStart.y;state.yaw+=dx*.009;state.pitch=Math.max(-1.15,Math.min(1.15,state.pitch+dy*.009));state.dragStart={x:e.clientX,y:e.clientY};draw();});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>state.canvas.addEventListener(t,()=>{const wasDragging=state.dragging;state.dragging=false;state.canvas.classList.remove('dragging');if(wasDragging&&state.playing){state.yaw+=.004;requestAnimationFrame(draw);}}));
+  state.canvas.addEventListener('wheel',e=>{e.preventDefault();state.zoom=Math.max(.65,Math.min(1.8,state.zoom*(e.deltaY>0?.92:1.08)));draw();},{passive:false});
+  state.canvas.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();state.yaw+=(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0)*.08;state.pitch+=(e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0)*.08;draw();}if(e.key==='+'||e.key==='='){state.zoom=Math.min(1.8,state.zoom*1.08);draw();}if(e.key==='-'){state.zoom=Math.max(.65,state.zoom*.92);draw();}});
+  update();
+  window.addEventListener('resize', () => { state.ctx=resizeCanvas(state.canvas,1100,650); resizeCanvas($('#stackingCanvas'),400,270); draw(); });
+}
+
+

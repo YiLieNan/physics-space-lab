@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
+  <title>物理空间实验室 · Physics Space Lab</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div>
+          <div class="brand-name">物理空间</div>
+          <div class="brand-subtitle">PHYSICS SPACE LAB</div>
+        </div>
+      </div>
+
+      <div class="sidebar-label">学习空间</div>
+      <nav class="nav-list" aria-label="主导航">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>首页总览</span><small>01</small></button>
+        <button class="nav-item" data-view="lattice"><span class="nav-icon">◈</span><span>晶格与倒格子</span><small>02</small></button>
+        <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span><small>03</small></button>
+        <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span><small>04</small></button>
+        <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span><small>05</small></button>
+      </nav>
+
+      <div class="sidebar-label">学习工具</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-view="formula"><span class="nav-icon">ƒ</span><span>公式实验台</span><small>06</small></button>
+        <button class="nav-item" data-view="record"><span class="nav-icon">▣</span><span>学习记录</span><small>07</small></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="offline-card">
+          <div class="status-dot"></div>
+          <div>
+            <strong>本地模式</strong>
+            <span>无需 AI 也可实验</span>
+          </div>
+        </div>
+        <div class="version">MVP 0.3 · 2026.09</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>学习空间</span><b>/</b><strong id="breadcrumbCurrent">首页总览</strong></div>
+        <div class="topbar-actions">
+          <button class="ghost-button" id="helpButton">？ 使用提示</button>
+          <button class="profile-button"><span class="avatar">学</span><span>我的实验台</span><span class="chevron">⌄</span></button>
+        </div>
+      </header>
+
+      <section class="page-section" id="overviewView">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="pulse"></span> INTERACTIVE PHYSICS LAB</div>
+            <h1>让公式从纸面上<br /><em>站起来。</em></h1>
+            <p>把数学符号、空间结构和物理过程连接起来。先预测，再操作，最后用模型验证自己的理解。</p>
+            <div class="hero-actions">
+              <button class="primary-button" data-jump="lattice">开始晶格实验 <span>→</span></button>
+              <button class="text-button" data-jump="exponential">先看一个指数模型 <span>↗</span></button>
+            </div>
+          </div>
+          <div class="hero-orbit" aria-label="抽象物理模型示意图">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+            <div class="orbit-core">a<br /><small>↔</small><br />1/a</div>
+            <span class="orbit-dot dot-a"></span><span class="orbit-dot dot-b"></span><span class="orbit-dot dot-c"></span>
+            <div class="orbit-caption"><span class="caption-line"></span>真实空间 ↔ 倒空间</div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><span class="eyebrow muted">LEARNING PATH</span><h2>从看见，到理解</h2></div>
+          <span class="progress-note">已完成 1 / 6 个学习节点</span>
+        </div>
+        <div class="learning-grid">
+          <button class="path-card featured" data-jump="lattice">
+            <div class="path-number">01</div><div class="path-status">正在学习</div>
+            <h3>晶格与倒格子</h3><p>理解真实空间和倒空间之间的对应关系</p>
+            <div class="path-footer"><span>预计 15 分钟</span><span class="arrow">→</span></div>
+          </button>
+          <button class="path-card" data-jump="exponential">
+            <div class="path-number">02</div><div class="path-status planned">推荐下一步</div>
+            <h3>指数与复指数</h3><p>从旋转和衰减直觉理解 e<sup>x</sup> 与 e<sup>iθ</sup></p>
+            <div class="path-footer"><span>预计 12 分钟</span><span class="arrow">→</span></div>
+          </button>
+          <button class="path-card locked">
+            <div class="path-number">03</div><div class="path-status planned">即将开放</div>
+            <h3>一维声子</h3><p>看见原子链如何产生色散关系</p>
+            <div class="path-footer"><span>开发中</span><span class="arrow">···</span></div>
+          </button>
+        </div>
+
+        <div class="dashboard-row">
+          <div class="panel concept-panel">
+            <div class="panel-head"><div><span class="eyebrow muted">CONCEPT MAP</span><h3>你的概念地图</h3></div><button class="icon-button">↗</button></div>
+            <div class="concept-map">
+              <div class="concept-line line-one"></div><div class="concept-line line-two"></div><div class="concept-line line-three"></div>
+              <div class="concept-node node-main"><span>晶体<br />周期性</span></div>
+              <div class="concept-node node-a"><span>晶格<br />基矢</span></div>
+              <div class="concept-node node-b"><span>倒格子<br />基矢</span></div>
+              <div class="concept-node node-c"><span>布里渊区</span></div>
+            </div>
+          </div>
+          <div class="panel task-panel">
+            <div class="panel-head"><div><span class="eyebrow muted">PREDICTION TASK</span><h3>今日挑战</h3></div><span class="task-badge">1 个待完成</span></div>
+            <p class="task-question">如果把真实空间的晶格常数 <strong>a</strong> 增大，倒格子的点间距会如何变化？</p>
+            <div class="task-options" id="overviewOptions">
+              <button data-answer="wrong">变大</button><button data-answer="right">变小</button><button data-answer="same">保持不变</button>
+            </div>
+            <div class="task-feedback" id="overviewFeedback"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section hidden" id="latticeView">
+        <div class="section-intro compact-intro"><div><div class="eyebrow"><span class="pulse"></span> MODEL 01 · CRYSTAL GEOMETRY</div><h1>先看结构，再理解倒空间</h1><p>拆开原子层，观察相邻原子，再把真实晶格与倒格子逐一对应。</p></div><div class="model-chip">三维坐标 · 透视投影</div></div>
+        <div class="experiment-layout crystal-layout">
+          <aside class="control-panel panel">
+            <div class="panel-head"><div><span class="eyebrow muted">MODEL SETTINGS</span><h3>选择你的晶体</h3></div><button class="reset-button" id="resetLattice">重置</button></div>
+            <div class="control-group"><label for="structureSelect">晶格类型</label><select id="structureSelect"><option value="sc">简单立方 SC</option><option value="bcc">体心立方 BCC</option><option value="fcc">面心立方 FCC</option></select></div>
+            <div class="control-group"><div class="range-label"><label for="latticeA">常规晶胞边长 a</label><output id="latticeAValue">1.2 nm</output></div><input id="latticeA" type="range" min="0.4" max="2.4" step="0.1" value="1.2" /></div>
+            <div class="control-group" id="extentControl"><div class="range-label"><label for="latticeLayers">点阵范围</label><output id="latticeLayersValue">1 × 1 × 1 晶胞</output></div><input id="latticeLayers" type="range" min="1" max="3" step="1" value="1" /></div>
+            <div class="control-group"><label for="atomStyle">原子显示</label><select id="atomStyle"><option value="small">缩小球 · 看清内部</option><option value="contact">接触球 · 理想硬球半径</option></select><p class="control-help" id="radiusNote">缩小球仅显示 30% 半径，不用于判断接触。</p></div>
+            <div class="control-group" id="geometryControls"><label>几何辅助</label><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="showCell" checked /><span class="toggle-switch"></span><span>常规晶胞（实线）</span></label><label class="toggle-row"><input type="checkbox" id="showVectors" /><span class="toggle-switch"></span><span>原胞与基矢（虚线）</span></label><label class="toggle-row"><input type="checkbox" id="showPlane" /><span class="toggle-switch"></span><span>常规坐标 (111) 截面</span></label></div></div>
+            <div id="stackControls" class="hidden"><div class="control-group"><div class="range-label"><label for="stackLayers">逐层搭建</label><output id="stackLayersValue">4 层</output></div><input id="stackLayers" type="range" min="1" max="6" step="1" value="4" /></div><div class="control-group"><div class="range-label"><label for="stackExpansion">分层展开</label><output id="stackExpansionValue">1.00 ×</output></div><input id="stackExpansion" type="range" min="1" max="2.5" step="0.05" value="1" /><p class="control-help">1× 为真实层距；拉开只方便观察，不是晶体变形实验。</p></div></div>
+            <div class="structure-facts" aria-live="polite"><div class="fact-heading"><span>结构档案</span><b id="factStructure"></b></div><div class="fact-row"><span>晶胞有效原子数</span><strong id="factAtoms"></strong></div><p class="control-help" id="factCount"></p><div class="fact-row"><span>最近邻配位数</span><strong id="factCoordination"></strong></div><div class="fact-row"><span>硬球堆积因子</span><strong id="factPacking"></strong></div><div class="fact-row"><span>接触方向</span><strong id="factContact"></strong></div><div class="fact-row"><span>半径关系</span><strong id="factRadiusRule"></strong></div></div>
+          </aside>
+          <div class="lab-stage panel crystal-stage">
+            <div class="stage-top"><div><span class="eyebrow muted">EXPLORE THE STRUCTURE</span><h3 id="latticeStageTitle">常规晶胞 · 原子在哪里</h3></div><div class="stage-actions"><button class="stage-action" id="playLattice">▶ 自动旋转</button><button class="stage-action" id="snapshotLattice">◎ 记录状态</button></div></div>
+            <div class="explore-tabs" role="group" aria-label="观察方式"><button data-lattice-mode="real" class="active" aria-pressed="true">01 晶胞</button><button data-lattice-mode="stacking" aria-pressed="false">02 分层堆叠</button><button data-lattice-mode="neighbors" aria-pressed="false">03 最近邻</button><button data-lattice-mode="compare" aria-pressed="false">04 双空间</button><button data-lattice-mode="reciprocal" aria-pressed="false">05 倒格子</button></div>
+            <div class="canvas-wrap three-d-canvas-wrap"><canvas id="latticeCanvas" width="1100" height="650" tabindex="0" role="img" aria-label="可旋转的晶体模型：拖动或方向键旋转，加减键缩放"></canvas><div class="canvas-overlay"><span class="overlay-tag">a = <b id="overlayA">1.2</b> nm</span><span class="overlay-tag">|b₁| = <b id="overlayB"></b> nm⁻¹</span></div></div>
+            <div class="view-toolbar"><span>拖动 / 方向键旋转 · 滚轮 / ± 缩放</span><div><button id="zoomOut" aria-label="缩小模型">−</button><button id="zoomIn" aria-label="放大模型">＋</button><button id="viewOblique">斜视</button><button id="viewTop">俯视</button><button id="viewFront">正视</button></div></div>
+            <p class="model-status" id="sceneNote" aria-live="polite"></p>
+            <div class="stage-legend"><span><i class="legend-dot real-dot"></i>角点 / A 层</span><span><i class="legend-dot exp-dot"></i>体心、面心 / B 层</span><span><i class="legend-dot reciprocal-dot"></i>倒格点 / C 层</span><span>辅助线透视可见；球面遮挡为近似</span></div>
+          </div>
+        </div>
+        <div class="crystal-explain-grid">
+          <section class="panel layer-explanation"><div class="panel-head"><div><span class="eyebrow muted">LAYER REGISTRY</span><h3>为什么不是同一种堆叠？</h3></div><b id="stackingDirection"></b></div><div class="layer-explanation-body"><canvas id="stackingCanvas" width="400" height="270" role="img" aria-label="各层沿堆叠法向投影，颜色区分 A B C；相同层位置重合"></canvas><div><div class="stack-sequence" id="stackSequence"></div><p id="stackingNote"></p><p id="factLayerSpacing"></p><p class="control-help">左图把各层投影到同一平面，没有人为横移。不同颜色是层位，不是不同元素；同位置重复层会重合。三维分层视图可拉开观察。</p><button class="outline-button" id="openStacking">打开分层堆叠 →</button></div></div></section>
+          <section class="panel verification-panel"><div class="panel-head"><div><span class="eyebrow muted">CHECK THE GEOMETRY</span><h3>倒格子不是另一堆原子</h3></div><b id="factReciprocal"></b></div><p>每个点是满足周期条件的波矢 G；小球只标位置，不代表原子半径。</p><div class="formula">aᵢ · bⱼ = 2πδᵢⱼ</div><p id="factReciprocalText"></p><div class="fact-row"><span>常规倒晶胞边长</span><strong id="reciprocalSideValue"></strong></div><div class="fact-row"><span>原胞体积 V</span><strong id="primitiveVolumeValue"></strong></div><div class="fact-row"><span>数值对偶残差（不是全模型认证）</span><strong id="factModelCheck"></strong></div><details><summary>查看当前基矢与约定</summary><pre id="vectorReadout"></pre><p>真实空间 nm，倒空间 nm⁻¹，采用 2π 约定。(111) 指常规立方坐标，不是原胞指标。</p></details><p class="control-help">仅含单原子 SC / BCC / FCC 理想周期晶格；未模拟材料电子云、衍射强度或热振动。AI 不参与几何计算。</p></section>
+        </div>
+        <div class="panel challenge-card"><div class="challenge-top"><span class="eyebrow muted">PREDICT BEFORE YOU DRAG</span><span class="challenge-state">未完成</span></div><p>保持结构不变，增大 a，倒格子尺度会如何变化？先选一个预测，再到双空间视图中试试看。</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="outline-button" id="predictSmaller">我预测：会变小</button><button class="outline-button" id="predictLarger">我预测：会变大</button></div><div class="task-feedback" id="latticeFeedback"></div></div>
+      </section>
+
+      <section class="page-section hidden" id="exponentialView">
+        <div class="section-intro compact-intro"><div><div class="eyebrow"><span class="pulse"></span> MODEL 02 · MATHEMATICAL INTUITION</div><h1>指数与复指数</h1><p>让 e<sup>x</sup> 不再只是一个符号：它可以是衰减、增长，也可以是复平面上的旋转。</p></div><div class="model-chip"><span class="chip-dot"></span>可交互模型</div></div>
+        <div class="experiment-layout exponential-layout">
+          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>参数实验</h3></div><button class="reset-button" id="resetExponential">重置</button></div><div class="control-group"><div class="range-label"><label for="expRate">衰减系数 λ⁻¹</label><output id="expRateValue">0.60</output></div><input id="expRate" type="range" min="0.1" max="1.4" step="0.05" value="0.6" /></div><div class="control-group"><div class="range-label"><label for="expFrequency">旋转频率 ω</label><output id="expFrequencyValue">1.00</output></div><input id="expFrequency" type="range" min="0.2" max="2.5" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="expTime">时间 t</label><output id="expTimeValue">2.00</output></div><input id="expTime" type="range" min="0" max="6.28" step="0.05" value="2" /></div><div class="control-divider"></div><div class="mini-note"><span class="note-icon">↻</span><p>复指数的模长可以衰减，角度可以旋转；这就是波函数和相位语言的直觉入口。</p></div></aside>
+          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>衰减曲线 ↔ 复平面旋转</h3></div><div class="stage-actions"><button class="stage-action active" id="playExp">▶ 动画</button></div></div><div class="canvas-wrap"><canvas id="expCanvas" width="900" height="520"></canvas><div class="canvas-overlay"><span class="overlay-tag">e<sup>−x/λ</sup> · e<sup>iωt</sup></span></div></div><div class="stage-legend"><span><i class="legend-dot exp-dot"></i>指数衰减</span><span><i class="legend-dot phase-dot"></i>复平面相位</span><span><i class="legend-line"></i>实时参数</span></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">MATH LENS</span><h3>数学透镜</h3></div><span class="ai-tag">可追问</span></div><div class="formula-block"><div class="formula-label">两种语言</div><div class="formula">e<sup>−x/λ</sup>　·　e<sup>iθ</sup></div><p>左边描述“大小”如何变化，右边描述“方向/相位”如何变化。</p></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看模长</strong><p>指数衰减决定向量还有多长。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看相位</strong><p>复指数决定向量在复平面转到哪里。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>波函数、振荡和玻尔兹曼因子都可以从这里继续。</p></div></div></aside>
+        </div>
+      </section>
+
+      <section class="page-section hidden placeholder-view" id="placeholderView"><div class="placeholder-card panel"><div class="placeholder-icon">✦</div><div class="eyebrow">MODULE IN DESIGN</div><h1 id="placeholderTitle">声子与色散</h1><p id="placeholderText">这个模块已经写入产品路线图，下一步将加入一维原子链、色散关系和群速度实验。</p><button class="primary-button" data-jump="lattice">返回晶格实验 <span>→</span></button></div></section>
+
+      <footer class="footer"><span>物理空间实验室 · 让模型成为你的第二双眼睛</span><span>本地运行 · 核心功能无需 AI</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
+
+
+
+
+
+
