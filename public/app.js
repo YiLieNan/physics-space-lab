@@ -1,6 +1,8 @@
 import { initLatticeLab } from './js/lattice-lab.js';
+import { initLatticeQuiz, initExponentialQuiz, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const views = {
   overview: { section: 'overviewView', label: '首页总览' },
@@ -9,7 +11,7 @@ const views = {
   phonon: { section: 'placeholderView', label: '声子与色散', title: '声子与色散', text: '这个模块已经写入产品路线图，下一步将加入一维原子链、色散关系和群速度实验。' },
   band: { section: 'placeholderView', label: '能带与费米面', title: '能带与费米面', text: '这个模块将把自由电子、紧束缚模型、态密度和费米能级放进同一个可操作的实验台。' },
   formula: { section: 'placeholderView', label: '公式实验台', title: '公式实验台', text: '这里会收集指数、复数、傅里叶变换、特征值等数学工具，并把它们接回固体物理模型。' },
-  record: { section: 'placeholderView', label: '学习记录', title: '学习记录', text: '学习记录模块将保存你的模型状态、预测答案、常见错误和复习建议。' }
+  record: { section: 'recordView', label: '学习记录' }
 };
 
 let currentView = 'overview';
@@ -33,6 +35,7 @@ function goTo(viewName) {
     $('#placeholderTitle').textContent = view.title || view.label;
     $('#placeholderText').textContent = view.text || '模块正在设计中。';
   }
+  if (viewName === 'record') renderRecordPage();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -51,6 +54,26 @@ function resizeCanvasForDpr(canvas, width, height) {
 }
 
 initLatticeLab({ showToast });
+initLatticeQuiz();
+initExponentialQuiz();
+
+// 学习记录页：概念掌握度（每题取最近一次结果）+ 最近答题历史
+function renderRecordPage() {
+  const mHost = $('#masteryHost');
+  mHost.innerHTML = getMastery().map((m) => {
+    const pct = m.total ? Math.round((m.solved / m.total) * 100) : 0;
+    return `<div class="mastery-row${pct === 100 ? ' done' : ''}">
+      <div class="mastery-top"><span>${esc(m.concept)}</span><span>${m.solved} / ${m.total}</span></div>
+      <div class="mastery-bar"><i style="width:${pct}%"></i></div>
+    </div>`;
+  }).join('');
+  const log = getHistory();
+  $('#historyHost').innerHTML = log.length
+    ? log.slice(0, 12).map((it) => `<div class="history-row"><span class="history-mark ${it.correct ? 'ok' : 'bad'}">${it.correct ? '✓' : '✗'}</span><span>${esc(it.concept)}</span><span style="flex:1"></span><span>${esc(String(it.at).slice(5, 16)).replace('T', ' ')}</span></div>`).join('')
+    : '<p style="color:#68788d;font-size:11px;margin:0">还没有答题记录。去晶格页或指数页的 PREDICT 卡片做第一道预测。</p>';
+}
+$('#clearQuizRecords')?.addEventListener('click', () => { clearQuizRecords(); renderRecordPage(); showToast('学习记录已清空'); });
+
 const exp = {
   canvas: $('#expCanvas'), ctx: $('#expCanvas').getContext('2d'), rate: .6, frequency: 1, time: 2, playing: false, phase: 0
 };
@@ -97,7 +120,9 @@ bindExpControls();
 $$('#overviewOptions button').forEach((button) => button.addEventListener('click', () => {
   const feedback = $('#overviewFeedback');
   $$('#overviewOptions button').forEach((item) => item.classList.remove('correct', 'incorrect'));
-  if (button.dataset.answer === 'right') { button.classList.add('correct'); feedback.textContent = '正确。因为 |b| ∝ 1/a，真实空间越宽，倒格子越紧。'; feedback.classList.remove('error'); }
+  const right = button.dataset.answer === 'right';
+  addQuizRecord('ov-dual-scale', '正倒空间联动', right);
+  if (right) { button.classList.add('correct'); feedback.textContent = '正确。因为 |b| ∝ 1/a，真实空间越宽，倒格子越紧。'; feedback.classList.remove('error'); }
   else { button.classList.add('incorrect'); feedback.textContent = '再想一步：倒格子基矢和真实空间基矢是对偶关系，尺度会反向变化。'; feedback.classList.add('error'); }
 }));
 

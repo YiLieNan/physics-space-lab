@@ -1,0 +1,157 @@
+// quiz.js —— 预测-判题微闭环：先预测，再操作，答错时告诉学习者去哪个视图验证什么。
+// 判题结果只存本机 localStorage（physics-space-quiz-v1），学习记录页按"概念"聚合掌握度。
+// 设计红线：解释必须对应真实模型行为（与 crystal-model.js / 物理模型校验.md 一致），AI 不参与判题。
+
+const $ = (selector) => document.querySelector(selector);
+const STORE_KEY = 'physics-space-quiz-v1';
+
+// ---------- 题库（concept 用于学习记录聚合；explain 必须与本地模型行为一致） ----------
+export const QUESTIONS = {
+  lattice: [
+    {
+      qid: 'lat-recip-type', concept: '倒格子对偶',
+      prompt: '保持 a 不变，把结构从 BCC 切换为 FCC，它的倒格子类型会？',
+      options: [
+        { label: '从 FCC 变为 BCC', correct: true, explain: '正确。倒格子由原胞基矢的叉乘关系决定：BCC 与 FCC 互为倒格子，SC 的倒格子仍是 SC。去「倒格子」模式看标签随结构切换。' },
+        { label: '变为 SC', correct: false, explain: '只有 BCC ↔ FCC 这一对互为对偶；SC 的倒格子仍是 SC，不会牵连其它结构。' },
+        { label: '保持 FCC 不变', correct: false, explain: '正格子换了，原胞基矢就换了，倒格子一般会跟着变。去「倒格子」模式切换结构验证一下。' }
+      ]
+    },
+    {
+      qid: 'lat-coordination', concept: '配位数',
+      prompt: '把结构从 SC 换到 BCC，中心原子的最近邻个数会？',
+      options: [
+        { label: '6 → 8', correct: true, explain: '正确。SC 的最近邻沿立方边（2r = a）共 6 个；BCC 的最近邻沿体对角线（4r = √3a）共 8 个。去「最近邻」模式数连线核对。' },
+        { label: '6 → 6', correct: false, explain: '配位数随结构改变：SC 是 6、BCC 是 8、FCC 是 12。用「最近邻」模式分别数一遍。' },
+        { label: '6 → 12', correct: false, explain: '12 是 FCC 的配位数（面对角线 4r = √2a）；BCC 是 8。两种结构都切到「最近邻」模式对比。' }
+      ]
+    },
+    {
+      qid: 'lat-fcc-stack', concept: '堆叠层序',
+      prompt: 'FCC 沿 [111] 方向逐层堆叠，层位序列是？',
+      options: [
+        { label: 'ABCABC', correct: true, explain: '正确。三角密排层有两大类凹坑，B、C 各占一种，第四层回到 A。去「分层堆叠」看 A/B/C 三种颜色。' },
+        { label: 'ABAB', correct: false, explain: 'ABAB 是 BCC 沿 [001] 的方形层错位（而且不是 HCP 的六角密排 AB）；FCC 是三角密排层的 ABC。' },
+        { label: 'AAAA', correct: false, explain: 'AAAA 是 SC 沿 [001]——上下层完全对齐。FCC 的 B、C 层落在两种不同的三角凹坑里。' }
+      ]
+    },
+    {
+      qid: 'lat-dual-scale', concept: '正倒空间联动',
+      prompt: '在双空间视图把 a 从 1.2 调大到 2.4 nm，右侧倒空间的画面会？',
+      options: [
+        { label: '更紧（点距变小）', correct: true, explain: '正确。|b| ∝ 1/a：正空间晶格越大，倒格子尺度越小——这就是"倒"字的含义。拖动 a 滑块看两侧反向变化。' },
+        { label: '更宽（点距变大）', correct: false, explain: '恰好相反：正空间变宽，倒空间变紧。去「双空间」拖动 a 滑块，两侧是反向的。' },
+        { label: '不变', correct: false, explain: '倒格子基矢按 2π/a 缩放，a 变了画面一定变。事实卡里的"常规倒晶胞边长"也会同步减半。' }
+      ]
+    }
+  ],
+  exponential: [
+    {
+      qid: 'exp-lambda', concept: '指数衰减',
+      prompt: '增大衰减系数 λ⁻¹，曲线 e^(−x/λ) 会？',
+      options: [
+        { label: '衰减得更快', correct: true, explain: '正确。λ⁻¹ 越大，同样的 x 衰减掉越多。把滑块拉到两端，对比 x = 1 处曲线的高度。' },
+        { label: '衰减得更慢', correct: false, explain: '慢衰减对应小的 λ⁻¹（长的 λ）。到参数实验台把滑块从 0.1 拉到 1.4 对比。' },
+        { label: '不变', correct: false, explain: 'λ⁻¹ 就是指数上的系数，它直接决定衰减速度。拖动滑块看曲线立刻变形。' }
+      ]
+    },
+    {
+      qid: 'exp-omega', concept: '复指数旋转',
+      prompt: '增大旋转频率 ω，复平面上的点会？',
+      options: [
+        { label: '转得更快', correct: true, explain: '正确。e^(iωt) 的角速度就是 ω，模长由衰减单独决定。调 ω 看点转圈变快、半径不变。' },
+        { label: '转得更慢', correct: false, explain: '反了——ω 是角速度本身。把 ω 从 0.2 拉到 2.5，点明显转快。' },
+        { label: '半径变大', correct: false, explain: '半径（模长）只由衰减 e^(−x/λ) 决定；ω 只管转多快。调 ω 时盯住虚线圆的半径。' }
+      ]
+    }
+  ]
+};
+
+// ---------- 本机存储：latest-wins 的每题结果 + 追加式答题日志 ----------
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { latest: {}, log: [] }; }
+  catch { return { latest: {}, log: [] }; }
+}
+function save(state) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* 隐私模式等场景下静默 */ }
+}
+export function addQuizRecord(qid, concept, correct) {
+  const state = load();
+  state.latest[qid] = { concept, correct: !!correct, at: new Date().toISOString() };
+  state.log.unshift({ qid, concept, correct: !!correct, at: new Date().toISOString() });
+  if (state.log.length > 300) state.log.length = 300;
+  save(state);
+}
+export function clearQuizRecords() {
+  save({ latest: {}, log: [] });
+}
+// 概念掌握度：每题取最近一次结果，按概念聚合 solved/total
+export function getMastery() {
+  const state = load();
+  const totals = {};
+  for (const group of Object.values(QUESTIONS)) for (const q of group) totals[q.concept] = (totals[q.concept] || 0) + 1;
+  const solved = {};
+  for (const { concept, correct } of Object.values(state.latest)) {
+    if (!correct) continue;
+    solved[concept] = (solved[concept] || 0) + 1;
+  }
+  return Object.keys(totals).map((concept) => ({ concept, solved: solved[concept] || 0, total: totals[concept] }));
+}
+export function getHistory() {
+  return load().log;
+}
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- 渲染：一组题挂进一个宿主元素，答对锁题，答错留错误标记并给"去操作"引导 ----------
+export function renderQuiz(host, questions, stateEl) {
+  const solvedAt = new Set();
+  const updateState = () => {
+    if (!stateEl) return;
+    const done = solvedAt.size === questions.length;
+    stateEl.textContent = done ? '已完成' : `已答对 ${solvedAt.size} / ${questions.length}`;
+    stateEl.style.color = done ? 'var(--cyan)' : 'var(--amber)';
+  };
+  host.innerHTML = questions.map((q, qi) => `
+    <div class="quiz-block" data-qi="${qi}">
+      <p class="quiz-prompt">${esc(q.prompt)}</p>
+      <div class="task-options">
+        ${q.options.map((o, oi) => `<button data-oi="${oi}">${esc(o.label)}</button>`).join('')}
+      </div>
+      <div class="task-feedback"></div>
+    </div>`).join('');
+
+  host.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.task-options button');
+    if (!btn || btn.disabled) return;
+    const block = btn.closest('.quiz-block');
+    const q = questions[Number(block.dataset.qi)];
+    const opt = q.options[Number(btn.dataset.oi)];
+    const feedback = block.querySelector('.task-feedback');
+    const buttons = [...block.querySelectorAll('.task-options button')];
+    addQuizRecord(q.qid, q.concept, opt.correct);
+    if (opt.correct) {
+      btn.classList.remove('incorrect');
+      btn.classList.add('correct');
+      buttons.forEach((b) => { b.disabled = true; });
+      feedback.classList.remove('error');
+      feedback.textContent = opt.explain;
+      solvedAt.add(q.qid);
+      updateState();
+    } else {
+      btn.classList.add('incorrect');
+      feedback.classList.add('error');
+      feedback.textContent = opt.explain;
+    }
+  });
+  updateState();
+}
+
+export function initLatticeQuiz() {
+  const host = $('#latticeQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.lattice, $('#latticeQuizState'));
+}
+export function initExponentialQuiz() {
+  const host = $('#expQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.exponential, $('#expQuizState'));
+}
