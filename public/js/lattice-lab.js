@@ -25,6 +25,10 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const TAU = Math.PI * 2;
 
+// 供外部（判题反馈的「→ 去验证」按钮）切换晶格视图模式；init 时注入真正的实现
+let modeChanger = null;
+export function setLatticeMode(mode) { modeChanger?.(mode); }
+
 const state = {
   canvas: null, ctx: null, a: 1.2, extent: 1, structure: 'sc', mode: 'real',
   playing: false, yaw: -0.72, pitch: 0.48, roll: 0, zoom: 1, dragging: false,
@@ -210,6 +214,7 @@ function setView(name){if(name==='top'){state.yaw=0;state.pitch=1.12;state.roll=
 export function initLatticeLab({showToast}) {
   state.canvas=$('#latticeCanvas');state.ctx=resizeCanvas(state.canvas,1100,650);resizeCanvas($('#stackingCanvas'),400,270);
   const update=()=>{updateModeUI();draw();};
+  modeChanger = (m) => { if (['real', 'stacking', 'neighbors', 'compare', 'reciprocal'].includes(m)) { state.mode = m; update(); } };
   $('#latticeA').addEventListener('input',e=>{state.a=Number(e.target.value);update();});
   $('#latticeLayers').addEventListener('input',e=>{state.extent=Number(e.target.value);update();});
   $('#structureSelect').addEventListener('change',e=>{state.structure=e.target.value;update();showToast('已切换为'+crystals[state.structure].label+'模型');});

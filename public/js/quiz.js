@@ -11,6 +11,7 @@ export const QUESTIONS = {
     {
       qid: 'lat-recip-type', concept: '倒格子对偶',
       prompt: '保持 a 不变，把结构从 BCC 切换为 FCC，它的倒格子类型会？',
+      go: { act: 'reciprocal', label: '去「倒格子」模式看' },
       options: [
         { label: '从 FCC 变为 BCC', correct: true, explain: '正确。倒格子由原胞基矢的叉乘关系决定：BCC 与 FCC 互为倒格子，SC 的倒格子仍是 SC。去「倒格子」模式看标签随结构切换。' },
         { label: '变为 SC', correct: false, explain: '只有 BCC ↔ FCC 这一对互为对偶；SC 的倒格子仍是 SC，不会牵连其它结构。' },
@@ -20,6 +21,7 @@ export const QUESTIONS = {
     {
       qid: 'lat-coordination', concept: '配位数',
       prompt: '把结构从 SC 换到 BCC，中心原子的最近邻个数会？',
+      go: { act: 'neighbors', label: '去「最近邻」数连线' },
       options: [
         { label: '6 → 8', correct: true, explain: '正确。SC 的最近邻沿立方边（2r = a）共 6 个；BCC 的最近邻沿体对角线（4r = √3a）共 8 个。去「最近邻」模式数连线核对。' },
         { label: '6 → 6', correct: false, explain: '配位数随结构改变：SC 是 6、BCC 是 8、FCC 是 12。用「最近邻」模式分别数一遍。' },
@@ -29,6 +31,7 @@ export const QUESTIONS = {
     {
       qid: 'lat-fcc-stack', concept: '堆叠层序',
       prompt: 'FCC 沿 [111] 方向逐层堆叠，层位序列是？',
+      go: { act: 'stacking', label: '去「分层堆叠」看三色层' },
       options: [
         { label: 'ABCABC', correct: true, explain: '正确。三角密排层有两大类凹坑，B、C 各占一种，第四层回到 A。去「分层堆叠」看 A/B/C 三种颜色。' },
         { label: 'ABAB', correct: false, explain: 'ABAB 是 BCC 沿 [001] 的方形层错位（而且不是 HCP 的六角密排 AB）；FCC 是三角密排层的 ABC。' },
@@ -38,6 +41,7 @@ export const QUESTIONS = {
     {
       qid: 'lat-dual-scale', concept: '正倒空间联动',
       prompt: '在双空间视图把 a 从 1.2 调大到 2.4 nm，右侧倒空间的画面会？',
+      go: { act: 'compare', label: '去「双空间」拖 a 验证' },
       options: [
         { label: '更紧（点距变小）', correct: true, explain: '正确。|b| ∝ 1/a：正空间晶格越大，倒格子尺度越小——这就是"倒"字的含义。拖动 a 滑块看两侧反向变化。' },
         { label: '更宽（点距变大）', correct: false, explain: '恰好相反：正空间变宽，倒空间变紧。去「双空间」拖动 a 滑块，两侧是反向的。' },
@@ -49,6 +53,7 @@ export const QUESTIONS = {
     {
       qid: 'exp-lambda', concept: '指数衰减',
       prompt: '增大衰减系数 λ⁻¹，曲线 e^(−x/λ) 会？',
+      go: { act: 'exp-controls', label: '去调 λ⁻¹ 滑块' },
       options: [
         { label: '衰减得更快', correct: true, explain: '正确。λ⁻¹ 越大，同样的 x 衰减掉越多。把滑块拉到两端，对比 x = 1 处曲线的高度。' },
         { label: '衰减得更慢', correct: false, explain: '慢衰减对应小的 λ⁻¹（长的 λ）。到参数实验台把滑块从 0.1 拉到 1.4 对比。' },
@@ -58,6 +63,7 @@ export const QUESTIONS = {
     {
       qid: 'exp-omega', concept: '复指数旋转',
       prompt: '增大旋转频率 ω，复平面上的点会？',
+      go: { act: 'exp-controls', label: '去调 ω 滑块' },
       options: [
         { label: '转得更快', correct: true, explain: '正确。e^(iωt) 的角速度就是 ω，模长由衰减单独决定。调 ω 看点转圈变快、半径不变。' },
         { label: '转得更慢', correct: false, explain: '反了——ω 是角速度本身。把 ω 从 0.2 拉到 2.5，点明显转快。' },
@@ -104,7 +110,8 @@ export function getHistory() {
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- 渲染：一组题挂进一个宿主元素，答对锁题，答错留错误标记并给"去操作"引导 ----------
-export function renderQuiz(host, questions, stateEl) {
+// onAction(act)：反馈里「→ 去验证」按钮的回调（由调用方提供：切换视图/滚动到画布）
+export function renderQuiz(host, questions, stateEl, onAction) {
   const solvedAt = new Set();
   const updateState = () => {
     if (!stateEl) return;
@@ -122,6 +129,8 @@ export function renderQuiz(host, questions, stateEl) {
     </div>`).join('');
 
   host.addEventListener('click', (ev) => {
+    const goBtn = ev.target.closest('.quiz-go');
+    if (goBtn) { onAction?.(goBtn.dataset.act); return; }
     const btn = ev.target.closest('.task-options button');
     if (!btn || btn.disabled) return;
     const block = btn.closest('.quiz-block');
@@ -130,28 +139,29 @@ export function renderQuiz(host, questions, stateEl) {
     const feedback = block.querySelector('.task-feedback');
     const buttons = [...block.querySelectorAll('.task-options button')];
     addQuizRecord(q.qid, q.concept, opt.correct);
+    const goHtml = q.go ? `<button class="quiz-go" data-act="${esc(q.go.act)}">→ ${esc(q.go.label)}</button>` : '';
     if (opt.correct) {
       btn.classList.remove('incorrect');
       btn.classList.add('correct');
       buttons.forEach((b) => { b.disabled = true; });
       feedback.classList.remove('error');
-      feedback.textContent = opt.explain;
+      feedback.innerHTML = esc(opt.explain) + goHtml;
       solvedAt.add(q.qid);
       updateState();
     } else {
       btn.classList.add('incorrect');
       feedback.classList.add('error');
-      feedback.textContent = opt.explain;
+      feedback.innerHTML = esc(opt.explain) + goHtml;
     }
   });
   updateState();
 }
 
-export function initLatticeQuiz() {
+export function initLatticeQuiz(onAction) {
   const host = $('#latticeQuizHost');
-  if (host) renderQuiz(host, QUESTIONS.lattice, $('#latticeQuizState'));
+  if (host) renderQuiz(host, QUESTIONS.lattice, $('#latticeQuizState'), onAction);
 }
-export function initExponentialQuiz() {
+export function initExponentialQuiz(onAction) {
   const host = $('#expQuizHost');
-  if (host) renderQuiz(host, QUESTIONS.exponential, $('#expQuizState'));
+  if (host) renderQuiz(host, QUESTIONS.exponential, $('#expQuizState'), onAction);
 }

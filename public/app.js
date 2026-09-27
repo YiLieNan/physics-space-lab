@@ -1,4 +1,4 @@
-import { initLatticeLab } from './js/lattice-lab.js';
+import { initLatticeLab, setLatticeMode } from './js/lattice-lab.js';
 import { initLatticeQuiz, initExponentialQuiz, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -54,8 +54,15 @@ function resizeCanvasForDpr(canvas, width, height) {
 }
 
 initLatticeLab({ showToast });
-initLatticeQuiz();
-initExponentialQuiz();
+initLatticeQuiz(goVerify);
+initExponentialQuiz(goVerify);
+
+// 判题反馈的「→ 去验证」动线：一键切换到对应视图并滚到画布；晶格页题卡就在画布旁，答题验证零滚动
+function goVerify(act) {
+  if (act === 'exp-controls') { $('#expCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  setLatticeMode(act);
+  $('#latticeCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 // 学习记录页：概念掌握度（每题取最近一次结果）+ 最近答题历史
 function renderRecordPage() {

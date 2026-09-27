@@ -156,3 +156,13 @@ details.why p { color: #8a9bad; font-size: 10.5px; line-height: 1.75; margin: 7p
 .history-mark { font-weight: 700; }
 .history-mark.ok { color: var(--cyan); }
 .history-mark.bad { color: var(--danger); }
+
+/* ---------- 0.3.3 观看动线：下方内容标签页化 + 判题一键跳转验证 + 画布常驻 ---------- */
+.lattice-lower-tabs { margin: 22px 0 14px; }
+.lattice-lower-tabs .challenge-state { margin-left: 7px; }
+.quiz-go { display: inline-block; margin: 8px 0 0 10px; border: 1px solid rgba(118,227,209,.4); background: transparent; color: var(--cyan); border-radius: 5px; padding: 4px 9px; font-size: 10px; cursor: pointer; font: inherit; font-size: 10px; }
+.quiz-go:hover { background: rgba(118,227,209,.12); }
+@media (min-width: 1151px) { .crystal-stage { position: sticky; top: 14px; align-self: start; } }
+.crystal-main-col { min-width: 0; }
+.quiz-side { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 15px; }
+.quiz-side .challenge-top { margin-bottom: 2px; }
