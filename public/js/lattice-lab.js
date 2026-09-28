@@ -83,10 +83,11 @@ function primitiveCell(ctx,center,scale,vectors,color) {
 }
 function point(ctx,point,center,scale,color,radius,label='',pre) {
   const p=pre||project(point,center,scale), r=Math.max(2.4,radius*p.perspective);
-  ctx.save(); ctx.globalAlpha=.88; ctx.beginPath(); ctx.arc(p.x,p.y,r+4,0,TAU); ctx.fillStyle=color==='purple'?'rgba(191,156,255,.13)':'rgba(118,227,209,.13)'; ctx.fill();
-  ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fillStyle=color==='purple'?'#bf9cff':'#76e3d1';ctx.fill();
+  const amber=color==='amber';
+  ctx.save(); ctx.globalAlpha=.88; ctx.beginPath(); ctx.arc(p.x,p.y,r+4,0,TAU); ctx.fillStyle=amber?'rgba(255,202,122,.13)':color==='purple'?'rgba(191,156,255,.13)':'rgba(118,227,209,.13)'; ctx.fill();
+  ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fillStyle=amber?'#ffca7a':color==='purple'?'#bf9cff':'#76e3d1';ctx.fill();
   ctx.beginPath();ctx.arc(p.x-r*.34,p.y-r*.38,Math.max(1,r*.2),0,TAU);ctx.fillStyle='#fff';ctx.globalAlpha=.7;ctx.fill();
-  if(label){ctx.globalAlpha=.95;ctx.fillStyle=color==='purple'?'#d7c5ff':'#bdfcf2';ctx.font='10px system-ui';ctx.fillText(label,p.x+r+5,p.y-r-4);} ctx.restore();
+  if(label){ctx.globalAlpha=.95;ctx.fillStyle=amber?'#ffe2b3':color==='purple'?'#d7c5ff':'#bdfcf2';ctx.font='10px system-ui';ctx.fillText(label,p.x+r+5,p.y-r-4);} ctx.restore();
 }
 function layerColor(layer) { return ['#76e3d1','#ffca7a','#bf9cff'][layer%3]; }
 function drawLayerPlanes(ctx,points,center,scale) {
@@ -149,7 +150,7 @@ function realScene(ctx,box,mode) {
   if(state.showVectors) primitiveCell(ctx,center,scale,d.primitive,'rgba(154,244,229,.72)');
   if(state.showPlane) drawPlane111(ctx,center,scale);
   if(mode==='neighbors') neighbors(ctx,center,scale,state.structure); else contact(ctx,center,scale,state.structure);
-  points.map(p=>({p,pr:project(p,center,scale)})).sort((a,b)=>a.pr.depth-b.pr.depth).forEach(({p,pr})=>point(ctx,p,center,scale,'teal',scale*d.atomRadius*(state.atomStyle==='contact'?.44:.22),'',pr));
+  points.map(p=>({p,pr:project(p,center,scale)})).sort((a,b)=>a.pr.depth-b.pr.depth).forEach(({p,pr})=>point(ctx,p,center,scale,p.k==='B'?'amber':'teal',scale*d.atomRadius*(state.atomStyle==='contact'?.44:.22),'',pr));
   ctx.save();ctx.fillStyle='#74899b';ctx.font='10px system-ui';ctx.fillText('硬球半径仅用于视觉比例；晶胞边长 a=' + state.a.toFixed(1) + ' nm',box.x+18,box.y+box.height-10);ctx.restore();
 }
 function reciprocalScene(ctx,box) {
@@ -193,7 +194,9 @@ function drawStacking2D(canvas) {
 function updateFacts() {
   const d=crystals[state.structure], rv=reciprocalVectors(primitiveVectors(state.structure,state.a)), side=reciprocalSide(state.structure,state.a);
   const set=(id,value)=>{const e=document.getElementById(id);if(e)e.textContent=value;};
-  set('factStructure',d.label+' · '+state.structure.toUpperCase()); set('factAtoms',String(d.conventionalAtoms));set('factCount',d.count);set('factCoordination',String(d.coordination));set('factPacking',(d.packingFraction*100).toFixed(1)+'%');set('factContact',d.contactDirection);set('factRadiusRule',d.radiusRule);set('factLayerSpacing','沿 '+d.direction+' · '+d.layerGeometry+' · 层间距 '+d.layerSpacing);set('stackingDirection',d.direction+' · '+d.layerGeometry);set('stackSequence',Array.from({length:Math.min(6,state.stackLayers)},(_,i)=>stackLabel(state.structure,i)).join(' → '));set('stackingNote',d.stackNote);set('factReciprocal',state.structure.toUpperCase()+' ↔ '+d.reciprocalClass);set('factReciprocalText',state.structure==='sc'?'SC 的倒格子仍是 SC。':state.structure==='bcc'?'BCC 的倒格子为 FCC。':'FCC 的倒格子为 BCC。');set('factModelCheck',dualityError(state.structure,state.a).toExponential(1));set('reciprocalSideValue',side.toFixed(2)+' nm⁻¹');set('primitiveVolumeValue',cellVolume(primitiveVectors(state.structure,state.a)).toFixed(3)+' nm³');set('overlayA',state.a.toFixed(1));set('overlayB',length(rv[0]).toFixed(2));set('latticeAValue',state.a.toFixed(1)+' nm');set('latticeLayersValue',state.extent+' × '+state.extent+' × '+state.extent+' 晶胞');
+  set('factStructure',d.label+' · '+state.structure.toUpperCase()); set('factAtoms',String(d.conventionalAtoms));set('factCount',d.count);set('factCoordination',d.coordinationText||String(d.coordination));set('factPacking',d.packingFraction==null?'—':(d.packingFraction*100).toFixed(1)+'%');set('factContact',d.contactDirection);set('factRadiusRule',d.radiusRule);set('factLayerSpacing','沿 '+d.direction+' · '+d.layerGeometry+' · 层间距 '+d.layerSpacing);set('stackingDirection',d.direction+' · '+d.layerGeometry);set('stackSequence',Array.from({length:Math.min(6,state.stackLayers)},(_,i)=>stackLabel(state.structure,i)).join(' → '));set('stackingNote',d.stackNote);set('factReciprocal',state.structure.toUpperCase()+' ↔ '+d.reciprocalClass);set('factReciprocalText',d.reciprocalText);set('factModelCheck',dualityError(state.structure,state.a).toExponential(1));set('reciprocalSideValue',side.toFixed(2)+' nm⁻¹');set('primitiveVolumeValue',cellVolume(primitiveVectors(state.structure,state.a)).toFixed(3)+' nm³');set('overlayA',state.a.toFixed(1));set('overlayB',length(rv[0]).toFixed(2));set('latticeAValue',state.a.toFixed(1)+' nm');set('latticeLayersValue',state.extent+' × '+state.extent+' × '+state.extent+' 晶胞');
+  set('neighborsWhy',d.neighborsWhy); set('legendBText',d.bLegend||'B 位原子');
+  const lb=document.getElementById('legendB'); if(lb) lb.hidden=!d.basisKinds;
   set('vectorReadout',rv.map((v,i)=>'b'+(i+1)+' = ('+v.x.toFixed(3)+', '+v.y.toFixed(3)+', '+v.z.toFixed(3)+') nm⁻¹').join('\n'));
   set('pnContact',d.contactDirection);set('pnRadius',d.radiusRule);set('pnCoordination',String(d.coordination));
   const note=document.getElementById('radiusNote');if(note)note.textContent=state.atomStyle==='contact'?'按理想硬球半径绘制；接触线与球面仅用于教学观察。':'缩小球只为避免遮住内部点位；是否接触请看接触线和公式。';
@@ -225,9 +228,11 @@ export function initLatticeLab({showToast}) {
   state.canvas=$('#latticeCanvas');state.ctx=resizeCanvas(state.canvas,1100,650);resizeCanvas($('#stackingCanvas'),400,270);
   const update=()=>{updateModeUI();requestDraw();};
   modeChanger = (m) => { if (['real', 'stacking', 'neighbors', 'compare', 'reciprocal'].includes(m)) { state.mode = m; update(); } };
+  // (111) 立方坐标截面只对立方结构有意义；HCP 非立方坐标下禁用
+  const syncPlane=()=>{ const off=state.structure==='hcp'; if(off){state.showPlane=false; $('#showPlane').checked=false;} $('#showPlane').disabled=off; };
   $('#latticeA').addEventListener('input',e=>{state.a=Number(e.target.value);update();});
   $('#latticeLayers').addEventListener('input',e=>{state.extent=Number(e.target.value);update();});
-  $('#structureSelect').addEventListener('change',e=>{state.structure=e.target.value;update();showToast('已切换为'+crystals[state.structure].label+'模型');});
+  $('#structureSelect').addEventListener('change',e=>{state.structure=e.target.value;syncPlane();update();showToast('已切换为'+crystals[state.structure].label+'模型');});
   $('#atomStyle').addEventListener('change',e=>{state.atomStyle=e.target.value;update();});
   $('#stackLayers').addEventListener('input',e=>{state.stackLayers=Number(e.target.value);update();});
   $('#stackExpansion').addEventListener('input',e=>{state.stackExpansion=Number(e.target.value);update();});
@@ -235,7 +240,7 @@ export function initLatticeLab({showToast}) {
   ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).addEventListener('change',e=>{state[id]=e.target.checked;requestDraw();}));
   $('#zoomOut').addEventListener('click',()=>{state.zoom=Math.max(.65,state.zoom*.9);requestDraw();});$('#zoomIn').addEventListener('click',()=>{state.zoom=Math.min(1.8,state.zoom*1.1);requestDraw();});
   $('#viewOblique').addEventListener('click',()=>setView('oblique'));$('#viewTop').addEventListener('click',()=>setView('top'));$('#viewFront').addEventListener('click',()=>setView('front'));
-  $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,atomStyle:'small',stackLayers:4,stackExpansion:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});
+  $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,atomStyle:'small',stackLayers:4,stackExpansion:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);syncPlane();$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});
   $('#playLattice').addEventListener('click',e=>{state.playing=!state.playing;e.currentTarget.textContent=state.playing?'Ⅱ 暂停':'▶ 自动旋转';if(state.playing)draw();});
   $('#snapshotLattice').addEventListener('click',()=>{localStorage.setItem('physics-space-lattice',JSON.stringify({...state,canvas:undefined,ctx:undefined,dragStart:undefined,animationId:undefined}));showToast('当前模型参数已记录');});
   // 预测-判题卡由 quiz.js 统一渲染（app.js 调 initLatticeQuiz）

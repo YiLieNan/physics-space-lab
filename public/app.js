@@ -7,6 +7,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const views = {
   overview: { section: 'overviewView', label: '首页总览' },
   lattice: { section: 'latticeView', label: '晶格与倒格子' },
+  systems: { section: 'systemsView', label: '晶系与布拉维' },
   exponential: { section: 'exponentialView', label: '指数与复指数' },
   phonon: { section: 'placeholderView', label: '声子与色散', title: '声子与色散', text: '这个模块已经写入产品路线图，下一步将加入一维原子链、色散关系和群速度实验。' },
   band: { section: 'placeholderView', label: '能带与费米面', title: '能带与费米面', text: '这个模块将把自由电子、紧束缚模型、态密度和费米能级放进同一个可操作的实验台。' },

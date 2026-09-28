@@ -174,3 +174,22 @@ details.why p { color: #8a9bad; font-size: 10.5px; line-height: 1.75; margin: 7p
 /* ---------- 0.3.3/0.3.5 观看动线：判题一键跳转 + 预测抽屉 ---------- */
 .quiz-go { display: inline-block; margin: 8px 0 0 10px; border: 1px solid rgba(118,227,209,.4); background: transparent; color: var(--cyan); border-radius: 5px; padding: 4px 9px; font-size: 10px; cursor: pointer; font: inherit; }
 .quiz-go:hover { background: rgba(118,227,209,.12); }
+
+/* ---------- 0.3.6 晶系与布拉维页 ---------- */
+.systems-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(272px,1fr)); gap:14px; }
+.system-card { padding:16px; }
+.sys-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.sys-head h3 { margin:0; font-size:14px; font-weight:600; }
+.sys-bravais { color:var(--cyan); font-size:10px; letter-spacing:.12em; }
+.sys-svg { width:108px; height:82px; float:right; margin:4px 0 6px 10px; }
+.sys-svg polygon { fill:rgba(118,227,209,.05); stroke:rgba(150,200,220,.55); stroke-width:1.1; stroke-linejoin:round; }
+.sys-svg .s-top { fill:rgba(118,227,209,.10); stroke:rgba(118,227,209,.65); }
+.sys-svg .s-side { fill:rgba(191,156,255,.06); stroke:rgba(150,200,220,.4); }
+.system-card dl { margin:0; clear:none; overflow:hidden; }
+.system-card dt { color:#65758c; font-size:9.5px; letter-spacing:.06em; margin-top:7px; }
+.system-card dd { margin:2px 0 0; color:#b9c7d4; font-size:11px; line-height:1.55; }
+.bravais-card { grid-column:1 / -1; }
+.bravais-groups { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px 18px; margin:10px 0 6px; }
+.bravais-row { display:flex; align-items:center; gap:6px; }
+.bravais-row b { color:#8a9bad; font-size:11px; min-width:34px; font-weight:600; }
+.bravais-row .chip { border:1px solid rgba(118,227,209,.3); color:var(--cyan); border-radius:5px; padding:3px 9px; font-size:11px; font-family:ui-monospace,Consolas,monospace; }

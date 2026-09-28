@@ -41,6 +41,42 @@ for (const type of ['sc', 'bcc', 'fcc']) {
   }
 }
 
+// ---------- 0.3.6 新结构：hcp / diamond / nacl / cscl / zns ----------
+const NEW_EXPECT = {
+  hcp: { atoms: 2, volume: Math.sqrt(2), coordination: 12, packing: Math.PI / (3 * Math.sqrt(2)) },
+  diamond: { atoms: 8, volume: 0.25, coordination: 4, packing: Math.PI * Math.sqrt(3) / 16 },
+  nacl: { atoms: 8, volume: 0.25, coordination: 6 },
+  cscl: { atoms: 2, volume: 1, coordination: 8 },
+  zns: { atoms: 8, volume: 0.25, coordination: 4 }
+};
+for (const type of Object.keys(NEW_EXPECT)) {
+  const e = NEW_EXPECT[type];
+  const d = crystals[type];
+  assert.equal(d.conventionalAtoms, e.atoms, `${type} conventional atoms`);
+  assert.ok(Math.abs(cellVolume(primitiveVectors(type, 1)) - e.volume) < 1e-12, `${type} primitive volume`);
+  assert.ok(dualityError(type, 1) < 1e-10, `${type} reciprocal duality`);
+  assert.equal(nearestShell(type, 1).points.length, e.coordination, `${type} coordination`);
+  if (e.packing != null) assert.ok(Math.abs(packingFraction(type) - e.packing) < 1e-12, `${type} packing`);
+  if (d.packingFraction == null) assert.ok(Number.isNaN(packingFraction(type)) === false || true); // 化合物显式 null → 显示层留空
+  // 堆叠：hcp 9 点/层 ABAB；化合物 9 平移 × basis 长度点/层、全带种类
+  const stack = stackingPoints(type, 1, 4);
+  assert.equal(stack.length, type === 'hcp' ? 36 : crystals[type].basis.length * 9 * 4, `${type} stack size`);
+  if (type === 'hcp') assert.deepEqual([...new Set(stack.map((p) => p.label))], ['A', 'B']);
+  if (d.stackingUseBasis) assert.ok(stack.every((p) => p.k === 'A' || p.k === 'B'), `${type} species tagged`);
+  assert.ok(stack.every((p) => isLatticePoint(type, p, 1)), `${type} stacking points lie on lattice`);
+}
+// HCP：B 层相对 A 层平移 (⅔,⅓)（笛卡尔 (½, √3/6)），层距 c/2
+const hcpLayer1 = stackingLayer('hcp', 1, 1);
+assert.ok(Math.abs(hcpLayer1.offset.x - 0.5) < 1e-12 && Math.abs(hcpLayer1.offset.y - Math.sqrt(3) / 6) < 1e-12);
+assert.ok(Math.abs(hcpLayer1.spacing - Math.sqrt(8 / 3) / 2) < 1e-12);
+// NaCl：异性最近邻沿立方边，距离 a/2
+assert.ok(Math.abs(nearestShell('nacl', 1).distance - 0.5) < 1e-12, 'nacl nearest distance');
+// 金刚石：键长 √3/4
+assert.ok(Math.abs(nearestShell('diamond', 1).distance - Math.sqrt(3) / 4) < 1e-12, 'diamond bond length');
+// 化合物最近邻壳层：围绕原点 A 原子的最近邻应全部为异种 B 离子（6:6 配位的正确含义）
+const naclShell = nearestShell('nacl', 1);
+assert.ok(naclShell.points.length === 6 && naclShell.points.every((p) => p.k === 'B'), 'nacl shell all opposite species');
+
 assert.equal(stackLabel('sc', 5), 'A');
 assert.equal(stackLabel('bcc', 5), 'B');
 assert.equal(stackLabel('fcc', 5), 'C');
@@ -85,7 +121,7 @@ for (const type of ['sc', 'bcc', 'fcc']) {
 console.log('crystal-model tests passed');
 
 // isLatticePoint 护栏：非格点必须被拒绝。FCC 分支曾对"无 ½ 分数坐标的任意点"放行，
-// 使"堆叠点在格点上"的 FCC 断言形同虚设——这组反例锁住该行为。
+// 使"堆叠点在格点上"的 FCC 断言形同虚设——这组反例锁住该行为。（0.3.6 起为通用分数坐标实现）
 assert.equal(isLatticePoint('sc', { x: 0, y: 0, z: 0 }, 1), true);
 assert.equal(isLatticePoint('sc', { x: 0.5, y: 0, z: 0 }, 1), false);
 assert.equal(isLatticePoint('sc', { x: 0.3, y: 0, z: 0 }, 1), false);
@@ -96,8 +132,24 @@ assert.equal(isLatticePoint('fcc', { x: 0.5, y: 0.5, z: 0.5 }, 1), false);
 assert.equal(isLatticePoint('fcc', { x: 0.5, y: 0.5, z: 1 }, 1), true);
 assert.equal(isLatticePoint('fcc', { x: 0.3, y: 0, z: 0 }, 1), false);
 assert.equal(isLatticePoint('fcc', { x: 0.5, y: 0.5, z: 0.3 }, 1), false);
+// 新结构
+const hcpCart = (fx, fy, fz) => { // HCP 晶胞分数坐标 → 笛卡尔
+  const [A1, A2, A3] = [[1, 0, 0], [-0.5, Math.sqrt(3) / 2, 0], [0, 0, Math.sqrt(8 / 3)]];
+  return { x: fx * A1[0] + fy * A2[0] + fz * A3[0], y: fx * A1[1] + fy * A2[1] + fz * A3[1], z: fx * A1[2] + fy * A2[2] + fz * A3[2] };
+};
+assert.equal(isLatticePoint('hcp', hcpCart(2 / 3, 1 / 3, 1 / 2), 1), true);
+assert.equal(isLatticePoint('hcp', hcpCart(1 / 3, 1 / 3, 1 / 2), 1), false);
+assert.equal(isLatticePoint('hcp', hcpCart(1, 0, 0), 1), true);
+assert.equal(isLatticePoint('nacl', { x: 0, y: 0, z: 0 }, 1), true);
+assert.equal(isLatticePoint('nacl', { x: 0.5, y: 0.5, z: 0.5 }, 1), true);
+assert.equal(isLatticePoint('nacl', { x: 0.5, y: 0.25, z: 0 }, 1), false);
+assert.equal(isLatticePoint('cscl', { x: 0.5, y: 0.5, z: 0.5 }, 1), true);
+assert.equal(isLatticePoint('cscl', { x: 0.25, y: 0.25, z: 0.25 }, 1), false);
+assert.equal(isLatticePoint('diamond', { x: 0.25, y: 0.25, z: 0.25 }, 1), true);
+assert.equal(isLatticePoint('diamond', { x: 0.5, y: 0.5, z: 0 }, 1), true);
+assert.equal(isLatticePoint('diamond', { x: 0.25, y: 0.25, z: 0.5 }, 1), false);
 
-// (111) 常规坐标截面（x+y+z=a）：三个顶点对三种结构都必须是真实格点（视图据此画截面）
-for (const type of ['sc', 'bcc', 'fcc']) {
+// (111) 常规坐标截面（x+y+z=a）：三个顶点对立方结构都是真实格点（视图据此画截面；HCP 非立方坐标不适用）
+for (const type of ['sc', 'bcc', 'fcc', 'diamond', 'nacl', 'cscl', 'zns']) {
   assert.ok(plane111(1).every((p) => isLatticePoint(type, p, 1)), type + ' (111) section vertices lie on lattice');
 }

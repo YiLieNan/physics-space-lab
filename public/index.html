@@ -22,15 +22,16 @@
       <nav class="nav-list" aria-label="主导航">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>首页总览</span><small>01</small></button>
         <button class="nav-item" data-view="lattice"><span class="nav-icon">◈</span><span>晶格与倒格子</span><small>02</small></button>
-        <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span><small>03</small></button>
-        <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span><small>04</small></button>
-        <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span><small>05</small></button>
+        <button class="nav-item" data-view="systems"><span class="nav-icon">◇</span><span>晶系与布拉维</span><small>03</small></button>
+        <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span><small>04</small></button>
+        <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span><small>05</small></button>
+        <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span><small>06</small></button>
       </nav>
 
       <div class="sidebar-label">学习工具</div>
       <nav class="nav-list">
-        <button class="nav-item" data-view="formula"><span class="nav-icon">ƒ</span><span>公式实验台</span><small>06</small></button>
-        <button class="nav-item" data-view="record"><span class="nav-icon">▣</span><span>学习记录</span><small>07</small></button>
+        <button class="nav-item" data-view="formula"><span class="nav-icon">ƒ</span><span>公式实验台</span><small>07</small></button>
+        <button class="nav-item" data-view="record"><span class="nav-icon">▣</span><span>学习记录</span><small>08</small></button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -122,7 +123,7 @@
         <div class="lab-grid">
           <aside class="control-rail panel">
             <div class="panel-head"><div><span class="eyebrow muted">MODEL SETTINGS</span><h3>选择你的晶体</h3></div><button class="reset-button" id="resetLattice">重置</button></div>
-            <div class="control-group"><label for="structureSelect">晶格类型</label><select id="structureSelect"><option value="sc">简单立方 SC</option><option value="bcc">体心立方 BCC</option><option value="fcc">面心立方 FCC</option></select></div>
+            <div class="control-group"><label for="structureSelect">晶格类型</label><select id="structureSelect"><optgroup label="金属常见结构"><option value="sc">简单立方 SC</option><option value="bcc">体心立方 BCC</option><option value="fcc">面心立方 FCC</option><option value="hcp">六方密排 HCP</option></optgroup><optgroup label="典型化合物结构"><option value="nacl">氯化钠 NaCl</option><option value="cscl">氯化铯 CsCl</option><option value="diamond">金刚石 C</option><option value="zns">闪锌矿 ZnS</option></optgroup></select></div>
             <div class="control-group"><div class="range-label"><label for="latticeA">常规晶胞边长 a</label><output id="latticeAValue">1.2 nm</output></div><input id="latticeA" type="range" min="0.4" max="2.4" step="0.1" value="1.2" /></div>
             <div class="control-group" id="extentControl"><div class="range-label"><label for="latticeLayers">点阵范围</label><output id="latticeLayersValue">1 × 1 × 1 晶胞</output></div><input id="latticeLayers" type="range" min="1" max="3" step="1" value="1" /></div>
             <div class="control-group"><label for="atomStyle">原子显示</label><select id="atomStyle"><option value="small">缩小球 · 看清内部</option><option value="contact">接触球 · 理想硬球半径</option></select><p class="control-help" id="radiusNote">缩小球仅显示 30% 半径，不用于判断接触。</p></div>
@@ -137,7 +138,7 @@
                 <div class="canvas-wrap three-d-canvas-wrap"><canvas id="latticeCanvas" width="1100" height="650" tabindex="0" role="img" aria-label="可旋转的晶体模型：拖动或方向键旋转，加减键缩放"></canvas><div class="canvas-overlay"><span class="overlay-tag">a = <b id="overlayA">1.2</b> nm</span><span class="overlay-tag">|b₁| = <b id="overlayB"></b> nm⁻¹</span></div></div>
                 <div class="view-toolbar"><span>拖动 / 方向键旋转 · Ctrl+滚轮 / ± 缩放（普通滚轮滚动页面）</span><div><button id="zoomOut" aria-label="缩小模型">−</button><button id="zoomIn" aria-label="放大模型">＋</button><button id="viewOblique">斜视</button><button id="viewTop">俯视</button><button id="viewFront">正视</button></div></div>
                 <p class="model-status" id="sceneNote" aria-live="polite"></p>
-                <div class="stage-legend"><span><i class="legend-dot real-dot"></i>角点 / A 层</span><span><i class="legend-dot exp-dot"></i>体心、面心 / B 层</span><span><i class="legend-dot reciprocal-dot"></i>倒格点 / C 层</span><span>辅助线透视可见；球面遮挡为近似</span></div>
+                <div class="stage-legend"><span><i class="legend-dot real-dot"></i>角点 / A 层</span><span><i class="legend-dot exp-dot"></i>体心、面心 / B 层</span><span><i class="legend-dot reciprocal-dot"></i>倒格点 / C 层</span><span id="legendB" hidden><i class="legend-dot exp-dot"></i><em id="legendBText" style="font-style:normal">B 位原子</em></span><span>辅助线透视可见；球面遮挡为近似</span></div>
               </div>
               <aside class="mode-rail" aria-live="polite">
                 <div class="mode-panel" data-mode-panel="real">
@@ -160,7 +161,7 @@
                 <div class="mode-panel hidden" data-mode-panel="neighbors">
                   <div class="mode-head"><span class="eyebrow muted">NEAREST NEIGHBORS</span><h4>配位数</h4></div>
                   <div class="big-fact"><b id="pnCoordination"></b><span>个最近邻</span></div>
-                  <details class="why" open><summary>为什么是 6 / 8 / 12？</summary><p>配位数 = 最近邻原子的个数，由最近邻落在哪个方向决定：SC 的最近邻沿立方边（2r = a），一个原子有 ±x、±y、±z 共 6 个；BCC 的最近邻沿 4 条体对角线（4r = √3a），角点到体心共 8 个；FCC 的最近邻沿面对角线（4r = √2a），每个面心周围共 12 个。切结构数连线即可核对。</p></details>
+                  <details class="why" open><summary>为什么是这个数？</summary><p id="neighborsWhy"></p></details>
                 </div>
                 <div class="mode-panel hidden" data-mode-panel="compare">
                   <div class="mode-head"><span class="eyebrow muted">REAL ↔ RECIPROCAL</span><h4>一个周期性，两种空间</h4></div>
@@ -183,6 +184,21 @@
             <div class="quiz-drawer" id="quizDrawer" aria-hidden="true"><div class="quiz-drawer-head"><span class="eyebrow muted">PREDICT BEFORE YOU DRAG</span><button class="stage-action" id="quizDrawerClose" aria-label="关闭预测挑战">✕ 关闭</button></div><p class="control-help">答错不要紧：按反馈里的引导去操作验证（会自动关掉抽屉并切换视图），再回来重答。</p><div id="latticeQuizHost"></div></div>
           </div>
         </div>
+      </section>
+
+      <section class="page-section hidden" id="systemsView">
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> CRYSTALLOGRAPHY BASICS</div><h1>七大晶系与 14 种布拉维格子</h1></div><p class="intro-line">所有晶体按对称性只能归入七个晶系；布拉维证明点阵只有 14 种。晶格实验台里的 SC/BCC/FCC 就是立方晶系的 P/I/F 三种格子。</p></div>
+        <div class="systems-grid">
+          <section class="panel system-card"><div class="sys-head"><h3>立方 cubic</h3><span class="sys-bravais">P · I · F</span></div><svg viewBox="0 0 120 92" class="sys-svg" aria-label="立方晶胞示意"><polygon points="25,32 75,32 75,82 25,82" class="s-front"/><polygon points="25,32 48,14 98,14 75,32" class="s-top"/><polygon points="75,32 98,14 98,64 75,82" class="s-side"/></svg><dl><dt>晶胞参数</dt><dd>a = b = c；α = β = γ = 90°</dd><dt>特征对称</dt><dd>4 条三次轴（沿体对角线）</dd><dt>实例</dt><dd>Cu、Fe、NaCl、金刚石、Si</dd></dl></section>
+          <section class="panel system-card"><div class="sys-head"><h3>六方 hexagonal</h3><span class="sys-bravais">P</span></div><svg viewBox="0 0 120 92" class="sys-svg" aria-label="六方晶胞示意"><polygon points="38,52 78,52 98,30 58,30" class="s-front"/><polygon points="38,52 38,86 78,86 78,52" class="s-side"/><polygon points="78,52 98,30 98,64 78,86" class="s-side"/><polygon points="38,86 58,64 98,64 78,86" class="s-top"/></svg><dl><dt>晶胞参数</dt><dd>a = b ≠ c；α = β = 90°，γ = 120°</dd><dt>特征对称</dt><dd>1 条六次轴</dd><dt>实例</dt><dd>Mg、Zn、石墨（HCP 见晶格页）</dd></dl></section>
+          <section class="panel system-card"><div class="sys-head"><h3>四方 tetragonal</h3><span class="sys-bravais">P · I</span></div><svg viewBox="0 0 120 92" class="sys-svg" aria-label="四方晶胞示意"><polygon points="32,26 66,26 66,84 32,84" class="s-front"/><polygon points="32,26 50,12 84,12 66,26" class="s-top"/><polygon points="66,26 84,12 84,70 66,84" class="s-side"/></svg><dl><dt>晶胞参数</dt><dd>a = b ≠ c；α = β = γ = 90°</dd><dt>特征对称</dt><dd>1 条四次轴</dd><dt>实例</dt><dd>白锡 Sn、金红石 TiO₂</dd></dl></section>
+          <section class="panel system-card"><div class="sys-head"><h3>三方 rhombohedral</h3><span class="sys-bravais">R</span></div><svg viewBox="0 0 120 92" class="sys-svg" aria-label="三方晶胞示意"><polygon points="30,38 72,28 84,62 42,72" class="s-front"/><polygon points="30,38 44,20 86,10 72,28" class="s-top"/><polygon points="72,28 86,10 98,44 84,62" class="s-side"/></svg><dl><dt>晶胞参数</dt><dd>a = b = c；α = β = γ ≠ 90°</dd><dt>特征对称</dt><dd>1 条三次轴</dd><dt>实例</dt><dd>方解石 CaCO₃、Bi</dd></dl></section>
+          <section class="panel system-card"><div class="sys-head"><h3>正交 orthorhombic</h3><span class="sys-bravais">P · C · I · F</span></div><svg viewBox="0 0 120 92" class="sys-svg" aria-label="正交晶胞示意"><polygon points="18,34 68,34 68,80 18,80" class="s-front"/><polygon points="18,34 36,16 86,16 68,34" class="s-top"/><polygon points="68,34 86,16 86,62 68,80" class="s-side"/></svg><dl><dt>晶胞参数</dt><dd>a ≠ b ≠ c；α = β = γ = 90°</dd><dt>特征对称</dt><dd>3 条二次轴（互相垂直）</dd><dt>实例</dt><dd>斜方硫、K₂SO₄</dd></dl></section>
+          <section class="panel system-card"><div class="sys-head"><h3>单斜 monoclinic</h3><span class="sys-bravais">P · C</span></div><svg viewBox="0 0 120 92" class="sys-svg" aria-label="单斜晶胞示意"><polygon points="24,36 70,32 76,78 30,82" class="s-front"/><polygon points="24,36 40,14 86,10 70,32" class="s-top"/><polygon points="70,32 86,10 92,56 76,78" class="s-side"/></svg><dl><dt>晶胞参数</dt><dd>a ≠ b ≠ c；α = γ = 90° ≠ β</dd><dt>特征对称</dt><dd>1 条二次轴</dd><dt>实例</dt><dd>单斜硫、石膏</dd></dl></section>
+          <section class="panel system-card"><div class="sys-head"><h3>三斜 triclinic</h3><span class="sys-bravais">P</span></div><svg viewBox="0 0 120 92" class="sys-svg" aria-label="三斜晶胞示意"><polygon points="26,40 68,30 80,66 38,76" class="s-front"/><polygon points="26,40 42,24 84,14 68,30" class="s-top"/><polygon points="68,30 84,14 96,50 80,66" class="s-side"/></svg><dl><dt>晶胞参数</dt><dd>a ≠ b ≠ c；α ≠ β ≠ γ ≠ 90°</dd><dt>特征对称</dt><dd>无对称轴（至多对称心）</dd><dt>实例</dt><dd>K₂Cr₂O₇</dd></dl></section>
+          <section class="panel system-card bravais-card"><div class="sys-head"><h3>14 种布拉维格子</h3><span class="sys-bravais">按晶系</span></div><div class="bravais-groups"><div class="bravais-row"><b>立方</b><span class="chip">P</span><span class="chip">I</span><span class="chip">F</span></div><div class="bravais-row"><b>四方</b><span class="chip">P</span><span class="chip">I</span></div><div class="bravais-row"><b>正交</b><span class="chip">P</span><span class="chip">C</span><span class="chip">I</span><span class="chip">F</span></div><div class="bravais-row"><b>单斜</b><span class="chip">P</span><span class="chip">C</span></div><div class="bravais-row"><b>三斜</b><span class="chip">P</span></div><div class="bravais-row"><b>三方</b><span class="chip">R</span></div><div class="bravais-row"><b>六方</b><span class="chip">P</span></div></div><p class="control-help">P 简单 · I 体心 · F 面心 · C 底心 · R 菱方（三方按六方轴表达的体心记法）。</p></section>
+        </div>
+        <section class="panel" style="padding:16px;margin-top:14px"><div class="sys-head"><h3 style="margin:0;font-size:14px">与晶格实验台对照</h3></div><p class="control-help" style="margin-top:8px">晶格页可选结构对应的布拉维格子：SC = 立方 P；BCC = 立方 I；FCC、金刚石、NaCl、闪锌矿 = 立方 F（后三者是"FCC 点阵 + 多原子基元"）；CsCl = 立方 P（基元含两种离子，体心与角点不同种，所以不是体心格子！）；HCP = 六方 P（基元含两个原子）。<button class="outline-button" data-jump="lattice" style="margin-left:8px">去晶格页实验 →</button></p></section>
       </section>
 
       <section class="page-section hidden" id="exponentialView">
