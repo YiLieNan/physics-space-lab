@@ -19,7 +19,7 @@ import {
   cross,
   unit,
   norm as length
-} from './crystal-model.js?v=0.6.3';
+} from './crystal-model.js?v=0.6.4';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -185,7 +185,7 @@ function stackingScene(ctx,box) {
   const visibleSequence=Array.from({length:state.stackLayers},(_,i)=>stackLabel(state.structure,i)).join('');
   sceneLabel(ctx,'分层堆叠 · ' + d.direction + ' · ' + d.layerGeometry + ' · ' + visibleSequence,box.x+18); axesUVN(ctx,center,scale*.8);
   drawLayerPlanes(ctx,pts,center,scale); drawLayerBonds(ctx,pts,center,scale);
-  const colors=['teal','amber','purple']; pts.map(p=>({p,pr:project(p,center,scale)})).sort((a,b)=>a.pr.depth-b.pr.depth).forEach(({p,pr})=>point(ctx,p,center,scale,colors[p.layer%3],scale*d.atomRadius*.38,p.label,pr));
+  const colors=['teal','amber','purple']; pts.map(p=>({p,pr:project(p,center,scale)})).sort((a,b)=>a.pr.depth-b.pr.depth).forEach(({p,pr})=>point(ctx,p,center,scale,colors[p.layer%3],scale*d.atomRadius*(state.atomStyle==='contact'?1:.38),p.label,pr));
   for(let i=0;i<Math.min(6,state.stackLayers);i++){ const sample=pts.find(p=>p.layer===i); if(sample){ const q=project(sample,center,scale);ctx.save();ctx.fillStyle=layerColor(i);ctx.font='700 11px system-ui';ctx.fillText('层 '+(i+1)+' · '+stackLabel(state.structure,i),box.x+18,box.y+42+i*16);ctx.restore(); } }
   ctx.save();ctx.fillStyle='#93a8ba';ctx.font='10px system-ui';ctx.fillText('当前显示 ' + state.stackLayers + ' 层；展开倍数 ' + state.stackExpansion.toFixed(2) + '×（仅视觉）',box.x+18,box.y+box.height-10);ctx.restore();
 }
