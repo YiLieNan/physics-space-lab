@@ -81,8 +81,8 @@ function primitiveCell(ctx,center,scale,vectors,color) {
   const pts=Array.from({length:8},(_,m)=>add(origin,add(m&1?vectors[0]:{x:0,y:0,z:0},add(m&2?vectors[1]:{x:0,y:0,z:0},m&4?vectors[2]:{x:0,y:0,z:0}))));
   [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]].forEach(([a,b])=>line(ctx,pts[a],pts[b],center,scale,color,1.4,[5,4]));
 }
-function point(ctx,point,center,scale,color,radius,label='') {
-  const p=project(point,center,scale), r=Math.max(2.4,radius*p.perspective);
+function point(ctx,point,center,scale,color,radius,label='',pre) {
+  const p=pre||project(point,center,scale), r=Math.max(2.4,radius*p.perspective);
   ctx.save(); ctx.globalAlpha=.88; ctx.beginPath(); ctx.arc(p.x,p.y,r+4,0,TAU); ctx.fillStyle=color==='purple'?'rgba(191,156,255,.13)':'rgba(118,227,209,.13)'; ctx.fill();
   ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fillStyle=color==='purple'?'#bf9cff':'#76e3d1';ctx.fill();
   ctx.beginPath();ctx.arc(p.x-r*.34,p.y-r*.38,Math.max(1,r*.2),0,TAU);ctx.fillStyle='#fff';ctx.globalAlpha=.7;ctx.fill();
@@ -149,7 +149,7 @@ function realScene(ctx,box,mode) {
   if(state.showVectors) primitiveCell(ctx,center,scale,d.primitive,'rgba(154,244,229,.72)');
   if(state.showPlane) drawPlane111(ctx,center,scale);
   if(mode==='neighbors') neighbors(ctx,center,scale,state.structure); else contact(ctx,center,scale,state.structure);
-  points.sort((a,b)=>project(a,center,scale).depth-project(b,center,scale).depth).forEach(p=>point(ctx,p,center,scale,'teal',scale*d.atomRadius*(state.atomStyle==='contact'?.44:.22)));
+  points.map(p=>({p,pr:project(p,center,scale)})).sort((a,b)=>a.pr.depth-b.pr.depth).forEach(({p,pr})=>point(ctx,p,center,scale,'teal',scale*d.atomRadius*(state.atomStyle==='contact'?.44:.22),'',pr));
   ctx.save();ctx.fillStyle='#74899b';ctx.font='10px system-ui';ctx.fillText('硬球半径仅用于视觉比例；晶胞边长 a=' + state.a.toFixed(1) + ' nm',box.x+18,box.y+box.height-10);ctx.restore();
 }
 function reciprocalScene(ctx,box) {
@@ -160,7 +160,7 @@ function reciprocalScene(ctx,box) {
   if(state.showCell) cube(ctx,center,scale,conventionalHalf,'rgba(191,156,255,.45)');
   const rv=reciprocalVectors(primitiveVectors(state.structure,1)).map(v=>mul(v,1/(2*Math.PI)));
   if(state.showVectors) primitiveCell(ctx,center,scale,rv,'rgba(215,188,255,.75)');
-  points.sort((a,b)=>project(a,center,scale).depth-project(b,center,scale).depth).forEach(p=>point(ctx,p,center,scale,'purple',4.2,p.indices.every(v=>v===0)?'G=0':''));
+  points.map(p=>({p,pr:project(p,center,scale)})).sort((a,b)=>a.pr.depth-b.pr.depth).forEach(({p,pr})=>point(ctx,p,center,scale,'purple',4.2,p.indices.every(v=>v===0)?'G=0':'',pr));
   ctx.save();ctx.fillStyle='#8791ab';ctx.font='10px system-ui';ctx.fillText('真实倒格子数值带 2π/a；画面按单位化坐标显示',box.x+18,box.y+box.height-10);ctx.restore();
 }
 function compare(ctx) {
@@ -176,7 +176,7 @@ function stackingScene(ctx,box) {
   const visibleSequence=Array.from({length:state.stackLayers},(_,i)=>stackLabel(state.structure,i)).join('');
   sceneLabel(ctx,'分层堆叠 · ' + d.direction + ' · ' + d.layerGeometry + ' · ' + visibleSequence,box.x+18); axesUVN(ctx,center,scale*.8);
   drawLayerPlanes(ctx,pts,center,scale); drawLayerBonds(ctx,pts,center,scale);
-  const colors=['teal','amber','purple']; pts.sort((a,b)=>project(a,center,scale).depth-project(b,center,scale).depth).forEach(p=>point(ctx,p,center,scale,colors[p.layer%3],scale*d.atomRadius*.38,p.label));
+  const colors=['teal','amber','purple']; pts.map(p=>({p,pr:project(p,center,scale)})).sort((a,b)=>a.pr.depth-b.pr.depth).forEach(({p,pr})=>point(ctx,p,center,scale,colors[p.layer%3],scale*d.atomRadius*.38,p.label,pr));
   for(let i=0;i<Math.min(6,state.stackLayers);i++){ const sample=pts.find(p=>p.layer===i); if(sample){ const q=project(sample,center,scale);ctx.save();ctx.fillStyle=layerColor(i);ctx.font='700 11px system-ui';ctx.fillText('层 '+(i+1)+' · '+stackLabel(state.structure,i),box.x+18,box.y+42+i*16);ctx.restore(); } }
   ctx.save();ctx.fillStyle='#93a8ba';ctx.font='10px system-ui';ctx.fillText('当前显示 ' + state.stackLayers + ' 层；展开倍数 ' + state.stackExpansion.toFixed(2) + '×（仅视觉）',box.x+18,box.y+box.height-10);ctx.restore();
 }
@@ -205,15 +205,23 @@ function updateModeUI() {
   $('#latticeStageTitle').textContent=labels[state.mode]; $('#sceneNote').textContent=notes[state.mode]; $('#stackControls').classList.toggle('hidden',state.mode!=='stacking'); $('#geometryControls').classList.toggle('hidden',state.mode==='stacking'); $('#extentControl').classList.toggle('hidden',state.mode==='stacking');
 }
 function draw() {
+  state.drawCount=(state.drawCount||0)+1;
   const ctx=state.ctx;ctx.clearRect(0,0,1100,650);const bg=ctx.createLinearGradient(0,0,1100,650);bg.addColorStop(0,'#101e2d');bg.addColorStop(1,'#091420');ctx.fillStyle=bg;ctx.fillRect(0,0,1100,650);ctx.strokeStyle='rgba(151,184,205,.08)';for(let x=0;x<1100;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,650);ctx.stroke();}for(let y=0;y<650;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1100,y);ctx.stroke();}
   if(state.mode==='compare')compare(ctx);else if(state.mode==='reciprocal')reciprocalScene(ctx,{x:18,y:42,width:1064,height:566});else if(state.mode==='stacking')stackingScene(ctx,{x:18,y:42,width:1064,height:566});else realScene(ctx,{x:18,y:42,width:1064,height:566},state.mode);
-  drawStacking2D($('#stackingCanvas'));updateFacts();
+  // 事实卡与下方 2D 堆叠投影只依赖结构/尺寸参数，与旋转缩放无关——按需重绘，避免每帧几十次 DOM 写入拖慢拖拽
+  const sk=[state.structure,state.a,state.stackLayers,state.stackExpansion].join('|');
+  if(sk!==lastStackKey){ lastStackKey=sk; drawStacking2D($('#stackingCanvas')); }
+  const fk=[state.structure,state.a,state.extent,state.stackLayers,state.stackExpansion,state.atomStyle].join('|');
+  if(fk!==lastFactsKey){ lastFactsKey=fk; updateFacts(); }
   if(state.playing&&!state.dragging){state.yaw+=.004;requestAnimationFrame(draw);}
 }
-function setView(name){if(name==='top'){state.yaw=0;state.pitch=1.12;state.roll=0;}else if(name==='front'){state.yaw=0;state.pitch=0;state.roll=0;}else{state.yaw=-.72;state.pitch=.48;state.roll=0;}draw();}
+let frameQueued=false,lastFactsKey='',lastStackKey='';
+// 高频输入（拖拽/滚轮/滑块/按键）经由 rAF 合帧：一帧至多重绘一次；120Hz+ 指针事件不再触发过量重绘
+function requestDraw(){ if(frameQueued) return; frameQueued=true; requestAnimationFrame(()=>{ frameQueued=false; draw(); }); }
+function setView(name){if(name==='top'){state.yaw=0;state.pitch=1.12;state.roll=0;}else if(name==='front'){state.yaw=0;state.pitch=0;state.roll=0;}else{state.yaw=-.72;state.pitch=.48;state.roll=0;}requestDraw();}
 export function initLatticeLab({showToast}) {
   state.canvas=$('#latticeCanvas');state.ctx=resizeCanvas(state.canvas,1100,650);resizeCanvas($('#stackingCanvas'),400,270);
-  const update=()=>{updateModeUI();draw();};
+  const update=()=>{updateModeUI();requestDraw();};
   modeChanger = (m) => { if (['real', 'stacking', 'neighbors', 'compare', 'reciprocal'].includes(m)) { state.mode = m; update(); } };
   $('#latticeA').addEventListener('input',e=>{state.a=Number(e.target.value);update();});
   $('#latticeLayers').addEventListener('input',e=>{state.extent=Number(e.target.value);update();});
@@ -223,20 +231,22 @@ export function initLatticeLab({showToast}) {
   $('#stackExpansion').addEventListener('input',e=>{state.stackExpansion=Number(e.target.value);update();});
   $$('#latticeView [data-lattice-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.latticeMode;update();}));
   $('#openStacking').addEventListener('click',()=>{state.mode='stacking';update();});
-  ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).addEventListener('change',e=>{state[id]=e.target.checked;draw();}));
-  $('#zoomOut').addEventListener('click',()=>{state.zoom=Math.max(.65,state.zoom*.9);draw();});$('#zoomIn').addEventListener('click',()=>{state.zoom=Math.min(1.8,state.zoom*1.1);draw();});
+  ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).addEventListener('change',e=>{state[id]=e.target.checked;requestDraw();}));
+  $('#zoomOut').addEventListener('click',()=>{state.zoom=Math.max(.65,state.zoom*.9);requestDraw();});$('#zoomIn').addEventListener('click',()=>{state.zoom=Math.min(1.8,state.zoom*1.1);requestDraw();});
   $('#viewOblique').addEventListener('click',()=>setView('oblique'));$('#viewTop').addEventListener('click',()=>setView('top'));$('#viewFront').addEventListener('click',()=>setView('front'));
   $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,atomStyle:'small',stackLayers:4,stackExpansion:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});
   $('#playLattice').addEventListener('click',e=>{state.playing=!state.playing;e.currentTarget.textContent=state.playing?'Ⅱ 暂停':'▶ 自动旋转';if(state.playing)draw();});
   $('#snapshotLattice').addEventListener('click',()=>{localStorage.setItem('physics-space-lattice',JSON.stringify({...state,canvas:undefined,ctx:undefined,dragStart:undefined,animationId:undefined}));showToast('当前模型参数已记录');});
   // 预测-判题卡由 quiz.js 统一渲染（app.js 调 initLatticeQuiz）
   state.canvas.addEventListener('pointerdown',e=>{state.dragging=true;state.dragStart={x:e.clientX,y:e.clientY};state.canvas.setPointerCapture(e.pointerId);state.canvas.classList.add('dragging');});
-  state.canvas.addEventListener('pointermove',e=>{if(!state.dragging)return;const dx=e.clientX-state.dragStart.x,dy=e.clientY-state.dragStart.y;state.yaw+=dx*.009;state.pitch=Math.max(-1.15,Math.min(1.15,state.pitch+dy*.009));state.dragStart={x:e.clientX,y:e.clientY};draw();});
+  state.canvas.addEventListener('pointermove',e=>{if(!state.dragging)return;const dx=e.clientX-state.dragStart.x,dy=e.clientY-state.dragStart.y;state.yaw+=dx*.009;state.pitch=Math.max(-1.15,Math.min(1.15,state.pitch+dy*.009));state.dragStart={x:e.clientX,y:e.clientY};requestDraw();});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>state.canvas.addEventListener(t,()=>{const wasDragging=state.dragging;state.dragging=false;state.canvas.classList.remove('dragging');if(wasDragging&&state.playing){state.yaw+=.004;requestAnimationFrame(draw);}}));
-  state.canvas.addEventListener('wheel',e=>{e.preventDefault();state.zoom=Math.max(.65,Math.min(1.8,state.zoom*(e.deltaY>0?.92:1.08)));draw();},{passive:false});
-  state.canvas.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();state.yaw+=(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0)*.08;state.pitch+=(e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0)*.08;draw();}if(e.key==='+'||e.key==='='){state.zoom=Math.min(1.8,state.zoom*1.08);draw();}if(e.key==='-'){state.zoom=Math.max(.65,state.zoom*.92);draw();}});
+  // 普通滚轮留给页面滚动（画布旁就是题目和事实卡，滚动劫持非常卡手）；Ctrl/⌘+滚轮与触控板捏合才缩放模型
+  state.canvas.addEventListener('wheel',e=>{ if(!(e.ctrlKey||e.metaKey)) return; e.preventDefault(); state.zoom=Math.max(.65,Math.min(1.8,state.zoom*(e.deltaY>0?.92:1.08))); requestDraw(); },{passive:false});
+  state.canvas.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();state.yaw+=(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0)*.08;state.pitch+=(e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0)*.08;requestDraw();}if(e.key==='+'||e.key==='='){state.zoom=Math.min(1.8,state.zoom*1.08);requestDraw();}if(e.key==='-'){state.zoom=Math.max(.65,state.zoom*.92);requestDraw();}});
   update();
-  window.addEventListener('resize', () => { state.ctx=resizeCanvas(state.canvas,1100,650); resizeCanvas($('#stackingCanvas'),400,270); draw(); });
+  let resizeQueued=false;
+  window.addEventListener('resize', () => { if(resizeQueued) return; resizeQueued=true; requestAnimationFrame(()=>{ resizeQueued=false; state.ctx=resizeCanvas(state.canvas,1100,650); resizeCanvas($('#stackingCanvas'),400,270); draw(); }); });
 }
 
 
