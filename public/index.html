@@ -128,7 +128,7 @@
             <div class="control-group"><label for="structureSelect">晶格类型</label><select id="structureSelect"><optgroup label="金属常见结构"><option value="sc">简单立方 SC</option><option value="bcc">体心立方 BCC</option><option value="fcc">面心立方 FCC</option><option value="hcp">六方密排 HCP</option></optgroup><optgroup label="典型化合物结构"><option value="nacl">氯化钠 NaCl</option><option value="cscl">氯化铯 CsCl</option><option value="diamond">金刚石 C</option><option value="zns">闪锌矿 ZnS</option></optgroup></select></div>
             <div class="control-group"><div class="range-label"><label for="latticeA">常规晶胞边长 a</label><output id="latticeAValue">1.2 nm</output></div><input id="latticeA" type="range" min="0.4" max="2.4" step="0.1" value="1.2" /></div>
             <div class="control-group" id="extentControl"><div class="range-label"><label for="latticeLayers">点阵范围</label><output id="latticeLayersValue">1 × 1 × 1 晶胞</output></div><input id="latticeLayers" type="range" min="1" max="3" step="1" value="1" /></div>
-            <div class="control-group"><label for="atomStyle">原子显示</label><select id="atomStyle"><option value="small">缩小球 · 看清内部</option><option value="contact">接触球 · 理想硬球半径</option></select><p class="control-help" id="radiusNote">缩小球仅显示 30% 半径，不用于判断接触。</p></div>
+            <div class="control-group"><label for="atomStyle">原子显示</label><select id="atomStyle"><option value="small">缩小球 · 看清内部</option><option value="contact">接触球 · 理想硬球半径</option></select><p class="control-help" id="radiusNote">缩小球仅显示约 1/5 半径，不用于判断接触；判断接触请切「接触球」。</p></div>
             <div class="control-group"><div class="range-label"><label for="rotSpeed">自动旋转速度</label><output id="rotSpeedValue">1.0 ×</output></div><input id="rotSpeed" type="range" min="0.2" max="6" step="0.1" value="1" /></div>
             <div class="control-group" id="geometryControls"><label>几何辅助</label><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="showCell" checked /><span class="toggle-switch"></span><span>常规晶胞（实线）</span></label><label class="toggle-row"><input type="checkbox" id="showVectors" /><span class="toggle-switch"></span><span>原胞与基矢（虚线）</span></label><label class="toggle-row"><input type="checkbox" id="showPlane" /><span class="toggle-switch"></span><span>常规坐标 (111) 截面</span></label></div></div>
             <div class="structure-facts compact" aria-live="polite"><div class="fact-heading"><span>结构档案</span><b id="factStructure"></b></div><p class="control-help" id="factCount"></p><div class="fact-grid"><div class="fact-row"><span>晶胞原子数</span><strong id="factAtoms"></strong></div><div class="fact-row"><span>配位数</span><strong id="factCoordination"></strong></div><div class="fact-row"><span>堆积因子</span><strong id="factPacking"></strong></div><div class="fact-row"><span>接触方向</span><strong id="factContact"></strong></div><div class="fact-row"><span>半径关系</span><strong id="factRadiusRule"></strong></div><div class="fact-row"><span>倒格子</span><strong id="factReciprocal"></strong></div></div></div>
@@ -299,7 +299,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.6.0"></script>
+  <script type="module" src="/app.js?v=0.6.1"></script>
 </body>
 </html>
 

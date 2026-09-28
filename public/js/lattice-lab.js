@@ -19,7 +19,7 @@ import {
   cross,
   unit,
   norm as length
-} from './crystal-model.js?v=0.6.0';
+} from './crystal-model.js?v=0.6.1';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -156,7 +156,8 @@ function realScene(ctx,box,mode) {
   if(state.showVectors) primitiveCell(ctx,center,scale,d.primitive,'rgba(154,244,229,.72)');
   if(state.showPlane) drawPlane111(ctx,center,scale);
   if(mode==='neighbors') neighbors(ctx,center,scale,state.structure); else contact(ctx,center,scale,state.structure);
-  points.map(p=>({p,pr:project(p,center,scale)})).sort((a,b)=>a.pr.depth-b.pr.depth).forEach(({p,pr})=>point(ctx,p,center,scale,p.k==='B'?'amber':'teal',scale*d.atomRadius*(state.atomStyle==='contact'?.44:.22),'',pr));
+  // 接触球：半径 = atomRadius×a（理想硬球，最近邻恰好相切）；缩小球：22% 半径便于看内部
+  points.map(p=>({p,pr:project(p,center,scale)})).sort((a,b)=>a.pr.depth-b.pr.depth).forEach(({p,pr})=>point(ctx,p,center,scale,p.k==='B'?'amber':'teal',scale*d.atomRadius*(state.atomStyle==='contact'?1:.22),'',pr));
   ctx.save();ctx.fillStyle='#74899b';ctx.font='10px system-ui';ctx.fillText('硬球半径仅用于视觉比例；晶胞边长 a=' + state.a.toFixed(1) + ' nm',box.x+18,box.y+box.height-10);ctx.restore();
 }
 function reciprocalScene(ctx,box) {
