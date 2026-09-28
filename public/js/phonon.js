@@ -10,6 +10,12 @@ const state = {
   canvas: null, ctx: null, mu: 1, kappa: 1, kQuanta: 0.38, // k 以 π/a 为单位（−1..1）
   N: 12, playing: true, t: 0, frameQueued: false, drawing: false
 };
+// 只在声子页可见时运行动画循环：隐藏画布的 60fps 重绘会吃满主线程，让其它页面拖不动
+let viewVisible = false;
+export function setPhononVisible(visible) {
+  viewVisible = visible;
+  if (visible && state.playing) draw();
+}
 
 const omegaMax = () => 2 * Math.sqrt(state.kappa / state.mu);
 const kAbs = () => state.kQuanta * Math.PI;      // 物理波数（a=1）
@@ -33,7 +39,7 @@ function draw() {
   drawDispersion(ctx, { x: 60, y: 34, width: W - 100, height: 300 });
   drawChain(ctx, { x: 60, y: 372, width: W - 100, height: 118 });
 
-  if (state.playing) {
+  if (state.playing && viewVisible && !document.hidden) {
     state.t += 0.045;
     requestAnimationFrame(() => draw());
   }

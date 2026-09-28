@@ -1,6 +1,6 @@
-import { initLatticeLab, setLatticeMode } from './js/lattice-lab.js';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js';
 import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js';
-import { initPhononLab, setK } from './js/phonon.js';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -38,6 +38,10 @@ function goTo(viewName) {
   }
   if (viewName === 'record') renderRecordPage();
   if (viewName === 'overview') renderOverviewProgress();
+  // 只让当前可见的模块运行动画：隐藏画布的后台重绘会吃满主线程
+  setLatticeActive(viewName === 'lattice');
+  setPhononVisible(viewName === 'phonon');
+  if (viewName === 'exponential' && exp.playing) drawExp();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -207,7 +211,8 @@ function drawExp() {
   drawWavePlot(ctx, { x: 25, y: 46, width: 402, height: 408 });
   drawComplexPlane(ctx, { x: 495, y: 55, width: 350, height: 350 });
   $('#expRateValue').textContent = exp.rate.toFixed(2); $('#expFrequencyValue').textContent = exp.frequency.toFixed(2); $('#expTimeValue').textContent = exp.time.toFixed(2);
-  if (exp.playing) { exp.time += .02; if (exp.time > 6.28) exp.time = 0; $('#expTime').value = exp.time.toFixed(2); exp.phase += .02; requestAnimationFrame(drawExp); }
+  const expActive = !document.getElementById('exponentialView')?.classList.contains('hidden') && !document.hidden;
+  if (exp.playing && expActive) { exp.time += .02; if (exp.time > 6.28) exp.time = 0; $('#expTime').value = exp.time.toFixed(2); exp.phase += .02; requestAnimationFrame(drawExp); }
 }
 function drawWavePlot(ctx, box) {
   const { x, y, width, height } = box; const left = x + 36; const right = x + width - 12; const top = y + 25; const bottom = y + height - 30;

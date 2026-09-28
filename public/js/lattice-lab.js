@@ -28,6 +28,12 @@ const TAU = Math.PI * 2;
 // 供外部（判题反馈的「→ 去验证」按钮）切换晶格视图模式；init 时注入真正的实现
 let modeChanger = null;
 export function setLatticeMode(mode) { modeChanger?.(mode); }
+// 只在晶格页可见时运行自动旋转循环：隐藏画布的后台重绘会占用主线程
+let latticeActive = true;
+export function setLatticeActive(active) {
+  latticeActive = active;
+  if (active && state.playing && !state.dragging) requestAnimationFrame(draw);
+}
 
 const state = {
   canvas: null, ctx: null, a: 1.2, extent: 1, structure: 'sc', mode: 'real',
@@ -218,7 +224,7 @@ function draw() {
   if(sk!==lastStackKey){ lastStackKey=sk; drawStacking2D($('#stackingCanvas')); }
   const fk=[state.structure,state.a,state.extent,state.stackLayers,state.stackExpansion,state.atomStyle].join('|');
   if(fk!==lastFactsKey){ lastFactsKey=fk; updateFacts(); }
-  if(state.playing&&!state.dragging){state.yaw+=.004;requestAnimationFrame(draw);}
+  if(state.playing&&!state.dragging&&latticeActive&&!document.hidden){state.yaw+=.004;requestAnimationFrame(draw);}
 }
 let frameQueued=false,lastFactsKey='',lastStackKey='';
 // 高频输入（拖拽/滚轮/滑块/按键）经由 rAF 合帧：一帧至多重绘一次；120Hz+ 指针事件不再触发过量重绘
