@@ -94,6 +94,16 @@
             <h3>声子与色散</h3><p>看见原子链如何产生色散关系</p>
             <div class="path-footer"><span>3 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
           </button>
+          <button class="path-card" data-jump="formula">
+            <div class="path-number">04</div><div class="path-status planned" id="pathStatusFormula">即将开放</div>
+            <h3>公式实验台</h3><p>用傅里叶合成把谐波叠成方波</p>
+            <div class="path-footer"><span>2 个概念 · 预计 10 分钟</span><span class="arrow">→</span></div>
+          </button>
+          <button class="path-card" data-jump="band">
+            <div class="path-number">05</div><div class="path-status planned" id="pathStatusBand">即将开放</div>
+            <h3>能带与费米面</h3><p>电子填充决定金属还是绝缘体</p>
+            <div class="path-footer"><span>3 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
+          </button>
         </div>
 
         <div class="dashboard-row">
@@ -218,7 +228,23 @@
         </div>
       </section>
 
-      <section class="page-section hidden placeholder-view" id="placeholderView"><div class="placeholder-card panel"><div class="placeholder-icon">✦</div><div class="eyebrow">ROADMAP</div><h1 id="placeholderTitle">模块规划</h1><ul class="roadmap-list"><li><b>公式实验台</b><span>规划中 —— 傅里叶合成实验：多个正弦叠加逼近方波，与倒格子"周期可分解"是同一个思想</span></li><li><b>能带与费米面</b><span>规划中 —— 一维紧束缚 E(k) 能带曲线；建议先用声子页建立 k 空间直觉</span></li></ul><button class="primary-button" data-jump="phonon">先去声子与色散 <span>→</span></button></div></section>
+      <section class="page-section hidden" id="formulaView">
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MATH LAB · FOURIER SYNTHESIS</div><h1>公式实验台 · 傅里叶合成</h1></div><p class="intro-line">周期函数可以拆成波的叠加，也可以用波把它合成出来——倒格子背后正是这个思想。</p><div class="model-chip">奇次谐波 → 方波</div></div>
+        <div class="experiment-layout exponential-layout">
+          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>合成参数</h3></div><button class="reset-button" id="resetFourier">重置</button></div><div class="control-group"><div class="range-label"><label for="fourierN">最高谐波次数 N（只取奇次）</label><output id="fourierNValue">5 次</output></div><input id="fourierN" type="range" min="1" max="49" step="2" value="5" /></div><p class="control-help">对称方波只含奇次谐波：S_N(x) = (4/π)[sin x + sin 3x/3 + … + sin(Nx)/N]。</p><div class="control-divider"></div><div class="control-group"><div class="range-label"><label>叠加项数</label><output id="fourierCountValue">3 项</output></div></div><div class="mini-note"><span class="note-icon">↻</span><p>注意看跳跃边缘：过冲高度不随 N 消失，只是被压得越来越窄——吉布斯现象。</p></div></aside>
+          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>谐波叠加 ↔ 目标方波</h3></div></div><div class="canvas-wrap"><canvas id="fourierCanvas" width="900" height="400"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>合成曲线 S_N</span><span><i class="legend-dot exp-dot"></i>目标方波</span></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">MATH LENS</span><h3>数学透镜</h3></div></div><div class="formula-block"><div class="formula-label">合成公式</div><div class="formula">S_N = (4/π) Σ sin(nx)/n</div><p>与晶格页互为印证：真实空间的周期性 ↔ 一组波的叠加——倒格子的"倒"字就来自这种分解。</p></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>加谐波</strong><p>N 越大，合成波的整体形状越接近方波。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看边缘</strong><p>跳跃处的过冲约 9%，不随 N 消失——吉布斯现象。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>晶格振动、能带、衍射强度，全部建立在"周期函数 = 波的叠加"之上。</p></div></div><div class="insight-divider"></div><div class="challenge-top" style="margin-bottom:10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="formulaQuizState">未开始</span></div><div id="formulaQuizHost"></div></aside>
+        </div>
+      </section>
+
+      <section class="page-section hidden" id="bandView">
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 04 · ENERGY BANDS</div><h1>能带与费米面</h1></div><p class="intro-line">原子靠拢时，分立能级如何展宽成能带；电子怎么填充，决定了金属还是绝缘体。</p><div class="model-chip">一维紧束缚模型</div></div>
+        <div class="experiment-layout exponential-layout">
+          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>模型参数</h3></div><button class="reset-button" id="resetBand">重置</button></div><div class="control-group"><div class="range-label"><label for="bandT">跳跃积分 t（原子轨道交叠）</label><output id="bandTValue">1.00</output></div><input id="bandT" type="range" min="0.2" max="2" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="bandNe">每原子电子数 ne（计自旋）</label><output id="bandNeValue">1.0</output></div><input id="bandNe" type="range" min="0" max="2" step="0.1" value="1" /></div><p class="control-help">t 由原子间距决定：靠得越近交叠越强、能带越宽；拉远则能带塌缩回孤立原子能级。</p><div class="control-divider"></div><div class="mini-note"><span class="note-icon">↻</span><p>带宽 W = 4t；每个 k 态容纳自旋↑↓ 两个电子——每原子 2 电子恰好填满整条带。</p></div></aside>
+          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>紧束缚能带 ↔ 电子填充</h3></div></div><div class="canvas-wrap"><canvas id="bandCanvas" width="900" height="460"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>已填充态</span><span><i class="legend-dot reciprocal-dot"></i>能带（空态部分）</span><span><i class="legend-dot exp-dot"></i>自由电子抛物线</span></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">PHYSICS LENS</span><h3>物理透镜</h3></div></div><div class="formula-block"><div class="formula-label">紧束缚色散</div><div class="formula">E(k) = −2t·cos(ka)</div></div><div class="fact-row" style="margin-top:14px"><span>带宽 W = 4t</span><strong id="bandWidthValue"></strong></div><div class="fact-row"><span>费米能级 E_F</span><strong id="bandEFValue"></strong></div><div class="fact-row"><span>填充率</span><strong id="bandFillValue"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看带宽</strong><p>t 大 = 交叠强 = 能带宽；t→0 时能带塌缩回孤立原子能级。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看填充</strong><p>满带 = 绝缘体（没有空态可去）；半满 = 金属（E_F 附近全是空态）。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>k 空间语言与声子页一脉相承——固体物理的两大主角在此会师。</p></div></div><div class="insight-divider"></div><div class="challenge-top" style="margin-bottom:10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="bandQuizState">未开始</span></div><div id="bandQuizHost"></div></aside>
+        </div>
+      </section>
 
       <section class="page-section hidden" id="recordView">
         <div class="section-intro compact-intro"><div><div class="eyebrow"><span class="pulse"></span> LEARNING LOG · LOCAL ONLY</div><h1>学习记录</h1><p>你的预测与判题结果只保存在本机浏览器（localStorage），用来追踪每个概念的掌握情况；清除浏览器数据会一并清除记录。</p></div></div>
@@ -240,7 +266,7 @@
             <div class="help-steps">
               <div class="insight-step"><span class="step-index">1</span><div><strong>先预测</strong><p>每个模块都有「预测挑战」卡片：凭直觉先选一个答案。猜错正是学习的开始——反馈会告诉你去哪里验证。</p></div></div>
               <div class="insight-step"><span class="step-index">2</span><div><strong>动手验证</strong><p>点反馈里的「→ 去验证」，或直接拖滑块、切视图、旋转模型，亲眼看物理量怎么变。</p></div></div>
-              <div class="insight-step"><span class="step-index">3</span><div><strong>追踪掌握</strong><p>「学习记录」页实时汇总 9 个概念：亮起 = 已掌握；暗着的概念就是你的下一个目标。</p></div></div>
+              <div class="insight-step"><span class="step-index">3</span><div><strong>追踪掌握</strong><p>「学习记录」页实时汇总全部概念的掌握情况：亮起 = 已掌握；暗着的概念就是你的下一个目标。</p></div></div>
             </div>
             <div id="helpReference" hidden>
               <div class="insight-divider"></div>
@@ -256,7 +282,8 @@
             <div class="help-actions"><button class="primary-button" id="helpStart">开始晶格实验 →</button><button class="outline-button" id="helpBrowse">我自己逛逛</button></div>
           </div>
         </div>
-  <script type="module" src="/app.js"></script>
+  <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
+  <script type="module" src="/app.js?v=0.5.0"></script>
 </body>
 </html>
 

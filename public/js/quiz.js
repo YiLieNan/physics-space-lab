@@ -71,6 +71,60 @@ export const QUESTIONS = {
       ]
     }
   ],
+  formula: [
+    {
+      qid: 'fourier-n', concept: '傅里叶合成',
+      prompt: '增大谐波数 N，合成波形与目标方波的关系会？',
+      go: { act: 'formula-n', label: '去拉大 N 看边缘' },
+      options: [
+        { label: '更接近方波，但边缘 ~9% 过冲永不消失', correct: true, explain: '正确。谐波越多整体越方，但跳跃处始终有约 9% 的过冲振荡——吉布斯现象，加谐波只能把它压窄，压不掉。' },
+        { label: 'N 足够大就变成完美方波', correct: false, explain: '差一点：形状无限逼近，但跳跃边缘的过冲不会消失（吉布斯现象），只是振荡被压得越来越窄。' },
+        { label: '越来越像三角波', correct: false, explain: '三角波是另一种目标——那需要 1/n² 系数。合成方波用的是 1/n 的奇次谐波。' }
+      ]
+    },
+    {
+      qid: 'fourier-odd', concept: '傅里叶合成',
+      prompt: '对称方波的傅里叶级数包含哪些成分？',
+      go: { act: 'formula-n', label: '去数一数谐波' },
+      options: [
+        { label: '只含奇次谐波（1、3、5…），幅度按 1/n 衰减', correct: true, explain: '正确。对称方波的正负半周互相抵消偶次项：S = (4/π)[sin x + sin 3x/3 + sin 5x/5 + …]。' },
+        { label: '奇偶次谐波都有', correct: false, explain: '偶次谐波在对称方波里系数为零。把 N 滑到 6、8 档对比——偶数次不改变波形。' },
+        { label: '只含偶次谐波', correct: false, explain: '偶次不行：2 次谐波在半个周期后是反相的，与方波形状矛盾。' }
+      ]
+    }
+  ],
+  band: [
+    {
+      qid: 'band-width', concept: '能带宽度',
+      prompt: '原子间距变大（交叠积分 t 变小），能带宽度会？',
+      go: { act: 'band-controls', label: '去调 t 滑块验证' },
+      options: [
+        { label: '变窄，趋于孤立原子的分立能级', correct: true, explain: '正确。带宽 W = 4t；t 来自相邻原子轨道的交叠——距离拉远交叠变小，能带塌缩回原子的一个能级。' },
+        { label: '变宽', correct: false, explain: '反了：交叠越强带越宽。原子挤在一起 t 才大；拉开时能带变窄。' },
+        { label: '不变', correct: false, explain: 't 就是"相邻原子波函数交叠程度"的度量，它变了带宽一定变。调 t 滑块看曲线压扁。' }
+      ]
+    },
+    {
+      qid: 'band-fill', concept: '填充与导电',
+      prompt: '每个原子贡献 2 个电子（计入自旋），这条一维能带会被？',
+      go: { act: 'band-fill2', label: '去把电子数调到 2 看' },
+      options: [
+        { label: '恰好填满——满带不导电，是绝缘体', correct: true, explain: '正确。每个 k 态容纳 2 个电子（自旋向上/向下），2 电子/原子恰好填满整条带：没有空态可去，电流为零。' },
+        { label: '半填——是金属', correct: false, explain: '半填对应每原子 1 个电子。2 电子/原子时状态数（每原子 2 个）正好用完。' },
+        { label: '只填了一小部分', correct: false, explain: '能带的状态数 = 2×原子数，2 电子/原子恰好 100% 填满。把"电子数"滑块拉到 2 看填充条。' }
+      ]
+    },
+    {
+      qid: 'band-metal', concept: '填充与导电',
+      prompt: '每个原子贡献 1 个电子时，费米能级在哪里？这种晶体是？',
+      go: { act: 'band-fill1', label: '去把电子数调到 1 看' },
+      options: [
+        { label: '带中央——能带半满，是金属', correct: true, explain: '正确。半满意味着费米能级附近有大量空态，电子稍微获得能量即可移动——这就是金属。' },
+        { label: '在带底——是绝缘体', correct: false, explain: '带底是最低能量，电子先从这里填起；1 电子/原子会一直填到带中央才停下。' },
+        { label: '在带顶以上——不导电', correct: false, explain: '费米能级只会在被填充的最高处：半满时在带中央，不会凭空跑到带外。' }
+      ]
+    }
+  ],
   phonon: [
     {
       qid: 'phonon-boundary', concept: '群速度',
@@ -116,6 +170,8 @@ export function pickDailyQuestion() {
   const all = [
     ...QUESTIONS.lattice.map((q) => ({ q })),
     ...QUESTIONS.exponential.map((q) => ({ q })),
+    ...QUESTIONS.formula.map((q) => ({ q })),
+    ...QUESTIONS.band.map((q) => ({ q })),
     ...QUESTIONS.phonon.map((q) => ({ q }))
   ];
   const mastery = (q) => {
@@ -221,4 +277,12 @@ export function initExponentialQuiz(onAction) {
 export function initPhononQuiz(onAction) {
   const host = $('#phononQuizHost');
   if (host) renderQuiz(host, QUESTIONS.phonon, $('#phononQuizState'), onAction);
+}
+export function initFormulaQuiz(onAction) {
+  const host = $('#formulaQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.formula, $('#formulaQuizState'), onAction);
+}
+export function initBandQuiz(onAction) {
+  const host = $('#bandQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.band, $('#bandQuizState'), onAction);
 }

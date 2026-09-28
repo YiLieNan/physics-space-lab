@@ -1,6 +1,8 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.5.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.5.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.5.0';
+import { initFourierLab } from './js/fourier.js?v=0.5.0';
+import { initBandLab } from './js/band.js?v=0.5.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -11,8 +13,8 @@ const views = {
   systems: { section: 'systemsView', label: '晶系与布拉维' },
   exponential: { section: 'exponentialView', label: '指数与复指数' },
   phonon: { section: 'phononView', label: '声子与色散' },
-  band: { section: 'placeholderView', label: '能带与费米面', title: '能带与费米面', text: '这个模块将把自由电子、紧束缚模型、态密度和费米能级放进同一个可操作的实验台。' },
-  formula: { section: 'placeholderView', label: '公式实验台', title: '公式实验台', text: '这里会收集指数、复数、傅里叶变换、特征值等数学工具，并把它们接回固体物理模型。' },
+  band: { section: 'bandView', label: '能带与费米面' },
+  formula: { section: 'formulaView', label: '公式实验台' },
   record: { section: 'recordView', label: '学习记录' }
 };
 
@@ -33,9 +35,6 @@ function goTo(viewName) {
   Object.values(views).forEach((item) => document.getElementById(item.section)?.classList.add('hidden'));
   document.getElementById(view.section)?.classList.remove('hidden');
   $('#breadcrumbCurrent').textContent = view.label;
-  if (view.section === 'placeholderView') {
-    $('#placeholderTitle').textContent = view.title || view.label;
-  }
   if (viewName === 'record') renderRecordPage();
   if (viewName === 'overview') { renderOverviewProgress(); renderTodayChallenge(); }
   // 只让当前可见的模块运行动画：隐藏画布的后台重绘会吃满主线程
@@ -110,9 +109,27 @@ function resizeCanvasForDpr(canvas, width, height) {
 
 initLatticeLab({ showToast });
 initPhononLab({ showToast });
+initFourierLab({ showToast });
+initBandLab({ showToast });
 initLatticeQuiz(goVerify);
 initExponentialQuiz(goVerify);
 initPhononQuiz(goPhonon);
+initFormulaQuiz(goFormula);
+initBandQuiz(goBand);
+
+// 公式台/能带页「→ 去验证」：按动线调参数
+function goFormula(act) {
+  if (act === 'formula-n') {
+    const el = $('#fourierN'); if (el) { el.value = 49; el.dispatchEvent(new Event('input', { bubbles: true })); }
+  }
+  $('#fourierCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function goBand(act) {
+  if (act === 'band-controls') { $('#bandT')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const el = $('#bandNe'); const target = act === 'band-fill2' ? '2' : act === 'band-fill1' ? '1' : null;
+  if (el && target) { el.value = target; el.dispatchEvent(new Event('input', { bubbles: true })); }
+  $('#bandCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 // 预测挑战抽屉：舞台右上按钮开合；「→ 去验证」先关抽屉再切模式，保证画布可见
 const quizDrawer = $('#quizDrawer');
@@ -159,7 +176,9 @@ function renderOverviewProgress() {
   const nodes = [
     { id: 'pathStatusLattice', concepts: ['倒格子对偶', '配位数', '堆叠层序', '正倒空间联动'] },
     { id: 'pathStatusExp', concepts: ['指数衰减', '复指数旋转'] },
-    { id: 'pathStatusPhonon', concepts: ['色散关系', '群速度', '长波极限'] }
+    { id: 'pathStatusPhonon', concepts: ['色散关系', '群速度', '长波极限'] },
+    { id: 'pathStatusFormula', concepts: ['傅里叶合成'] },
+    { id: 'pathStatusBand', concepts: ['能带宽度', '填充与导电'] }
   ].map((n) => {
     const st = n.concepts.reduce((a, c) => a + find(c).solved, 0);
     const tt = n.concepts.reduce((a, c) => a + find(c).total, 0);
