@@ -19,7 +19,7 @@ import {
   cross,
   unit,
   norm as length
-} from './crystal-model.js?v=0.6.1';
+} from './crystal-model.js?v=0.6.3';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -39,7 +39,7 @@ const state = {
   canvas: null, ctx: null, a: 1.2, extent: 1, structure: 'sc', mode: 'real',
   playing: false, yaw: -0.72, pitch: 0.48, roll: 0, zoom: 1, dragging: false,
   dragStart: null, showCell: true, showVectors: false, showPlane: false,
-  atomStyle: 'small', stackLayers: 4, stackExpansion: 1, animationId: 0, rotSpeed: 1
+  atomStyle: 'small', stackLayers: 4, stackExpansion: 1, animationId: 0, rotSpeed: 1, atomAlpha: 1, atomBrightness: 1
 };
 
 // 向量运算统一来自 crystal-model.js（此前这里复制了一份，且 sub/average 从未使用）
@@ -90,9 +90,10 @@ function primitiveCell(ctx,center,scale,vectors,color) {
 function point(ctx,point,center,scale,color,radius,label='',pre) {
   const p=pre||project(point,center,scale), r=Math.max(2.4,radius*p.perspective);
   const amber=color==='amber';
-  ctx.save(); ctx.globalAlpha=.88; ctx.beginPath(); ctx.arc(p.x,p.y,r+4,0,TAU); ctx.fillStyle=amber?'rgba(255,202,122,.13)':color==='purple'?'rgba(191,156,255,.13)':'rgba(118,227,209,.13)'; ctx.fill();
-  ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fillStyle=amber?'#ffca7a':color==='purple'?'#bf9cff':'#76e3d1';ctx.fill();
-  ctx.beginPath();ctx.arc(p.x-r*.34,p.y-r*.38,Math.max(1,r*.2),0,TAU);ctx.fillStyle='#fff';ctx.globalAlpha=.7;ctx.fill();
+  ctx.save(); ctx.globalAlpha=.88*state.atomAlpha; ctx.beginPath(); ctx.arc(p.x,p.y,r+4,0,TAU); ctx.fillStyle=amber?'rgba(255,202,122,.13)':color==='purple'?'rgba(191,156,255,.13)':'rgba(118,227,209,.13)'; ctx.fill();
+  ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fillStyle=amber?'#ffca7a':color==='purple'?'#bf9cff':'#76e3d1';ctx.globalAlpha=state.atomAlpha;ctx.fill();
+  if(state.atomBrightness<1){ ctx.globalAlpha=state.atomAlpha*(1-state.atomBrightness); ctx.fillStyle='#0a1622'; ctx.fill(); } // 亮度压暗：在球面上叠一层深色
+  ctx.beginPath();ctx.arc(p.x-r*.34,p.y-r*.38,Math.max(1,r*.2),0,TAU);ctx.fillStyle='#fff';ctx.globalAlpha=.7*state.atomAlpha*state.atomBrightness;ctx.fill();
   if(label){ctx.globalAlpha=.95;ctx.fillStyle=amber?'#ffe2b3':color==='purple'?'#d7c5ff':'#bdfcf2';ctx.font='10px system-ui';ctx.fillText(label,p.x+r+5,p.y-r-4);} ctx.restore();
 }
 function layerColor(layer) { return ['#76e3d1','#ffca7a','#bf9cff'][layer%3]; }
@@ -242,13 +243,15 @@ export function initLatticeLab({showToast}) {
   $('#structureSelect').addEventListener('change',e=>{state.structure=e.target.value;syncPlane();update();showToast('已切换为'+crystals[state.structure].label+'模型');});
   $('#atomStyle').addEventListener('change',e=>{state.atomStyle=e.target.value;update();});
   $('#rotSpeed').addEventListener('input',e=>{state.rotSpeed=Number(e.target.value);$('#rotSpeedValue').textContent=state.rotSpeed.toFixed(1)+' ×';});
+  $('#atomAlpha').addEventListener('input',e=>{state.atomAlpha=Number(e.target.value)/100;$('#atomAlphaValue').textContent=e.target.value+'%';requestDraw();});
+  $('#atomBright').addEventListener('input',e=>{state.atomBrightness=Number(e.target.value)/100;$('#atomBrightValue').textContent=e.target.value+'%';requestDraw();});
   $('#stackLayers').addEventListener('input',e=>{state.stackLayers=Number(e.target.value);update();});
   $('#stackExpansion').addEventListener('input',e=>{state.stackExpansion=Number(e.target.value);update();});
   $$('#latticeView [data-lattice-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.latticeMode;update();}));
   ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).addEventListener('change',e=>{state[id]=e.target.checked;requestDraw();}));
   $('#zoomOut').addEventListener('click',()=>{state.zoom=Math.max(.65,state.zoom*.9);requestDraw();});$('#zoomIn').addEventListener('click',()=>{state.zoom=Math.min(1.8,state.zoom*1.1);requestDraw();});
   $('#viewOblique').addEventListener('click',()=>setView('oblique'));$('#viewTop').addEventListener('click',()=>setView('top'));$('#viewFront').addEventListener('click',()=>setView('front'));
-  $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,atomStyle:'small',stackLayers:4,stackExpansion:1,rotSpeed:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);$('#rotSpeed').value=1;$('#rotSpeedValue').textContent='1.0 ×';syncPlane();$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});
+  $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,atomStyle:'small',stackLayers:4,stackExpansion:1,rotSpeed:1,atomAlpha:1,atomBrightness:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);$('#rotSpeed').value=1;$('#rotSpeedValue').textContent='1.0 ×';$('#atomAlpha').value=100;$('#atomAlphaValue').textContent='100%';$('#atomBright').value=100;$('#atomBrightValue').textContent='100%';syncPlane();$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});
   $('#playLattice').addEventListener('click',e=>{state.playing=!state.playing;e.currentTarget.textContent=state.playing?'Ⅱ 暂停':'▶ 自动旋转';if(state.playing)draw();});
   // 记录/恢复闭环：存档后出现「恢复状态」按钮，一键回到保存的视角与参数
   const SNAPSHOT_KEY='physics-space-lattice';
@@ -266,13 +269,15 @@ export function initLatticeLab({showToast}) {
     if(['real','stacking','neighbors','compare','reciprocal'].includes(s.mode)) state.mode=s.mode;
     ['showCell','showVectors','showPlane'].forEach(k=>{ if(typeof s[k]==='boolean'&&!(k==='showPlane'&&state.structure==='hcp')) state[k]=s[k]; });
     if(num(s.rotSpeed)!=null) state.rotSpeed=clampRange(num(s.rotSpeed),.2,6);
+    if(num(s.atomBrightness)!=null) state.atomBrightness=clampRange(num(s.atomBrightness),.3,1);
+    if(num(s.atomAlpha)!=null) state.atomAlpha=clampRange(num(s.atomAlpha),.15,1);
     if(['small','contact'].includes(s.atomStyle)) state.atomStyle=s.atomStyle;
     state.playing=false; $('#playLattice').textContent='▶ 自动旋转';
     $('#latticeA').value=state.a; $('#latticeLayers').value=state.extent; $('#structureSelect').value=state.structure; $('#atomStyle').value=state.atomStyle; $('#stackLayers').value=state.stackLayers; $('#stackExpansion').value=state.stackExpansion;
     ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);
     syncPlane(); update(); showToast('已恢复保存的模型状态');
   }catch{ showToast('存档无法读取'); } };
-  $('#snapshotLattice').addEventListener('click',()=>{ localStorage.setItem(SNAPSHOT_KEY,JSON.stringify({a:state.a,extent:state.extent,structure:state.structure,mode:state.mode,yaw:state.yaw,pitch:state.pitch,roll:state.roll,zoom:state.zoom,showCell:state.showCell,showVectors:state.showVectors,showPlane:state.showPlane,atomStyle:state.atomStyle,stackLayers:state.stackLayers,stackExpansion:state.stackExpansion})); $('#restoreLattice').hidden=false; showToast('模型状态已保存；点「恢复状态」随时取回'); });
+  $('#snapshotLattice').addEventListener('click',()=>{ localStorage.setItem(SNAPSHOT_KEY,JSON.stringify({a:state.a,extent:state.extent,structure:state.structure,mode:state.mode,yaw:state.yaw,pitch:state.pitch,roll:state.roll,zoom:state.zoom,showCell:state.showCell,showVectors:state.showVectors,showPlane:state.showPlane,atomStyle:state.atomStyle,atomAlpha:state.atomAlpha,atomBrightness:state.atomBrightness,rotSpeed:state.rotSpeed,stackLayers:state.stackLayers,stackExpansion:state.stackExpansion})); $('#restoreLattice').hidden=false; showToast('模型状态已保存；点「恢复状态」随时取回'); });
   $('#restoreLattice').addEventListener('click',applySnapshot);
   if(localStorage.getItem(SNAPSHOT_KEY)) $('#restoreLattice').hidden=false;
   // 预测-判题卡由 quiz.js 统一渲染（app.js 调 initLatticeQuiz）
