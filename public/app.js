@@ -1,8 +1,9 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.5.2';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.5.2';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.5.2';
-import { initFourierLab } from './js/fourier.js?v=0.5.2';
-import { initBandLab } from './js/band.js?v=0.5.2';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.6.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, pickDailyQuestion, renderAdaptedQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.6.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.6.0';
+import { initFourierLab } from './js/fourier.js?v=0.6.0';
+import { initBandLab } from './js/band.js?v=0.6.0';
+import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.6.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -37,6 +38,7 @@ function goTo(viewName) {
   $('#breadcrumbCurrent').textContent = view.label;
   if (viewName === 'record') renderRecordPage();
   if (viewName === 'overview') { renderOverviewProgress(); renderTodayChallenge(); }
+  window.__aiContext = buildAIContext();
   // 只让当前可见的模块运行动画：隐藏画布的后台重绘会吃满主线程
   setLatticeActive(viewName === 'lattice');
   setPhononVisible(viewName === 'phonon');
@@ -132,6 +134,9 @@ initLatticeLab({ showToast });
 initPhononLab({ showToast });
 initFourierLab({ showToast });
 initBandLab({ showToast });
+initAIPanel();
+$('#aiButton')?.addEventListener('click', () => openAIPanel());
+window.__aiContext = buildAIContext();
 initLatticeQuiz(goVerify);
 initExponentialQuiz(goVerify);
 initPhononQuiz(goPhonon);
@@ -330,6 +335,40 @@ function renderTodayChallenge() {
     }
   };
 }
+// AI 学伴上下文：把当前页面读数与薄弱概念喂给 AI（红线：AI 只讲解与出题，数值以页面模型为准）
+function buildAIContext() {
+  const pick = (id) => document.getElementById(id)?.textContent || '';
+  const visible = (id) => !document.getElementById(id)?.classList.contains('hidden');
+  const ctx = [];
+  if (visible('latticeView')) ctx.push(`页面=晶格与倒格子；结构=${pick('factStructure')}；配位数=${pick('factCoordination')}；堆积因子=${pick('factPacking')}；接触=${pick('factContact')}；当前视图=${pick('latticeStageTitle')}；a=${pick('overlayA')}nm`);
+  else if (visible('phononView')) ctx.push(`页面=声子与色散；ω_max=${pick('phWmax')}；当前ω=${pick('phOmega')}；群速度=${pick('phVg')}；k=${pick('phKValue')}`);
+  else if (visible('bandView')) ctx.push(`页面=能带与费米面；带宽=${pick('bandWidthValue')}；E_F=${pick('bandEFValue')}；填充率=${pick('bandFillValue')}`);
+  else if (visible('formulaView')) ctx.push(`页面=公式实验台（傅里叶合成）；最高谐波=${pick('fourierNValue')}`);
+  else if (visible('systemsView')) ctx.push('页面=晶系与布拉维（七大晶系/14 种布拉维格子速查表）');
+  else ctx.push('页面=首页总览');
+  const weak = getMastery().filter((m) => m.total > 0 && m.solved < m.total).map((m) => `${m.concept}(${m.solved}/${m.total})`);
+  if (weak.length) ctx.push('薄弱概念：' + weak.join('、'));
+  return ctx.join('；');
+}
+// AI 加练：针对薄弱概念出一题（AI 出题，判题与记录仍在本地）
+$('#aiExtraBtn')?.addEventListener('click', async () => {
+  const btn = $('#aiExtraBtn');
+  if (!aiConfigured()) { openAIPanel(); return; }
+  btn.disabled = true; btn.textContent = '✦ AI 出题中…';
+  try {
+    const mastery = getMastery();
+    const weak = mastery.filter((m) => m.total > 0 && m.solved < m.total).map((m) => m.concept);
+    const { q } = await aiGenerateQuestion(weak.length ? weak : mastery.map((m) => m.concept));
+    renderAdaptedQuestion($('#aiQuizHost'), q, goVerify);
+    btn.textContent = '✦ 再来一题';
+  } catch (e) {
+    btn.disabled = false; btn.textContent = '✦ 让 AI 针对薄弱概念出一题';
+    showToast(e.message, true);
+  }
+});
+function refreshAIExtraBtn() { const b = $('#aiExtraBtn'); if (b) b.hidden = !aiConfigured(); }
+refreshAIExtraBtn();
+window.addEventListener('ai-config-changed', refreshAIExtraBtn);
 renderTodayChallenge();
 
 window.addEventListener('resize', () => { resizeCanvasForDpr(exp.canvas, 900, 520); drawExp(); });

@@ -41,6 +41,7 @@
       <header class="topbar">
         <div class="breadcrumb"><span>学习空间</span><b>/</b><strong id="breadcrumbCurrent">首页总览</strong></div>
         <div class="topbar-actions">
+          <button class="ghost-button" id="aiButton">✦ AI 学伴</button>
           <button class="ghost-button" id="helpButton">？ 使用提示</button>
           <button class="profile-button"><span class="avatar">学</span><span>我的实验台</span><span class="chevron">⌄</span></button>
         </div>
@@ -113,6 +114,8 @@
             <p class="task-question" id="taskQuestionText"></p>
             <div class="task-options" id="todayHost"></div>
             <div class="task-feedback" id="overviewFeedback"></div>
+            <div id="aiQuizHost" style="margin-top:10px"></div>
+            <div style="margin-top:8px"><button class="outline-button" id="aiExtraBtn" hidden>✦ 让 AI 针对薄弱概念出一题</button></div>
           </div>
         </div>
       </section>
@@ -126,6 +129,7 @@
             <div class="control-group"><div class="range-label"><label for="latticeA">常规晶胞边长 a</label><output id="latticeAValue">1.2 nm</output></div><input id="latticeA" type="range" min="0.4" max="2.4" step="0.1" value="1.2" /></div>
             <div class="control-group" id="extentControl"><div class="range-label"><label for="latticeLayers">点阵范围</label><output id="latticeLayersValue">1 × 1 × 1 晶胞</output></div><input id="latticeLayers" type="range" min="1" max="3" step="1" value="1" /></div>
             <div class="control-group"><label for="atomStyle">原子显示</label><select id="atomStyle"><option value="small">缩小球 · 看清内部</option><option value="contact">接触球 · 理想硬球半径</option></select><p class="control-help" id="radiusNote">缩小球仅显示 30% 半径，不用于判断接触。</p></div>
+            <div class="control-group"><div class="range-label"><label for="rotSpeed">自动旋转速度</label><output id="rotSpeedValue">1.0 ×</output></div><input id="rotSpeed" type="range" min="0.2" max="6" step="0.1" value="1" /></div>
             <div class="control-group" id="geometryControls"><label>几何辅助</label><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="showCell" checked /><span class="toggle-switch"></span><span>常规晶胞（实线）</span></label><label class="toggle-row"><input type="checkbox" id="showVectors" /><span class="toggle-switch"></span><span>原胞与基矢（虚线）</span></label><label class="toggle-row"><input type="checkbox" id="showPlane" /><span class="toggle-switch"></span><span>常规坐标 (111) 截面</span></label></div></div>
             <div class="structure-facts compact" aria-live="polite"><div class="fact-heading"><span>结构档案</span><b id="factStructure"></b></div><p class="control-help" id="factCount"></p><div class="fact-grid"><div class="fact-row"><span>晶胞原子数</span><strong id="factAtoms"></strong></div><div class="fact-row"><span>配位数</span><strong id="factCoordination"></strong></div><div class="fact-row"><span>堆积因子</span><strong id="factPacking"></strong></div><div class="fact-row"><span>接触方向</span><strong id="factContact"></strong></div><div class="fact-row"><span>半径关系</span><strong id="factRadiusRule"></strong></div><div class="fact-row"><span>倒格子</span><strong id="factReciprocal"></strong></div></div></div>
           </aside>
@@ -248,6 +252,27 @@
       <footer class="footer"><span>物理空间实验室 · 让模型成为你的第二双眼睛</span></footer>
     </main>
   </div>
+        <div class="ai-drawer" id="aiDrawer" aria-hidden="true">
+          <div class="ai-drawer-head">
+            <div><span class="eyebrow muted">AI STUDY BUDDY</span><h3>AI 学伴</h3></div>
+            <div style="display:flex;gap:6px">
+              <button class="stage-action" id="aiSettingsBtn" aria-label="AI 设置">⚙</button>
+              <button class="stage-action" id="aiClose" aria-label="关闭 AI 学伴">✕</button>
+            </div>
+          </div>
+          <input type="checkbox" id="aiConfigShown" hidden />
+          <div id="aiConfigBox" class="ai-config" hidden>
+            <div class="control-group"><label for="aiPreset">服务商预设</label><select id="aiPreset"><option value="zhipu">智谱 GLM</option><option value="deepseek">DeepSeek</option><option value="openrouter">OpenRouter</option><option value="custom">自定义 / 本地代理</option></select></div>
+            <div class="control-group"><label for="aiBaseUrl">接口地址 Base URL</label><input id="aiBaseUrl" type="text" placeholder="https://…/v1" /></div>
+            <div class="control-group"><label for="aiModel">模型名</label><input id="aiModel" type="text" placeholder="glm-4-flash" /></div>
+            <div class="control-group"><label for="aiKey">API Key（只存本机浏览器）</label><input id="aiKey" type="password" placeholder="粘贴你的密钥" /></div>
+            <button class="button primary" id="aiConfigSave" style="width:100%;margin-top:6px">保存配置</button>
+            <p class="control-help">兼容任意 OpenAI 格式接口。若控制台出现 CORS 报错，说明该服务商不允许浏览器直连——换用 OpenRouter 或自建代理即可。红线：AI 只负责讲解与出题，数值计算永远在本地模型完成。</p>
+          </div>
+          <div id="aiStatus" class="control-help" style="padding:0 16px 8px; margin:0"></div>
+          <div id="aiMsgs" class="ai-msgs"><div class="ai-msg ai-msg-bot">你好，我是 AI 学伴。问吧——比如「为什么 FCC 比 BCC 堆得密？」或者「我现在该学什么？」</div></div>
+          <div class="ai-input-row"><input id="aiInput" type="text" placeholder="问点什么…（回车发送）" /><button class="stage-action" id="aiSend">发送</button></div>
+        </div>
         <div class="toast" id="toast"></div>
         <div class="help-overlay hidden" id="helpOverlay" role="dialog" aria-modal="true">
           <div class="help-card panel">
@@ -274,7 +299,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.5.2"></script>
+  <script type="module" src="/app.js?v=0.6.0"></script>
 </body>
 </html>
 

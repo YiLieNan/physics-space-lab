@@ -19,7 +19,7 @@ import {
   cross,
   unit,
   norm as length
-} from './crystal-model.js?v=0.5.2';
+} from './crystal-model.js?v=0.6.0';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -39,7 +39,7 @@ const state = {
   canvas: null, ctx: null, a: 1.2, extent: 1, structure: 'sc', mode: 'real',
   playing: false, yaw: -0.72, pitch: 0.48, roll: 0, zoom: 1, dragging: false,
   dragStart: null, showCell: true, showVectors: false, showPlane: false,
-  atomStyle: 'small', stackLayers: 4, stackExpansion: 1, animationId: 0
+  atomStyle: 'small', stackLayers: 4, stackExpansion: 1, animationId: 0, rotSpeed: 1
 };
 
 // 向量运算统一来自 crystal-model.js（此前这里复制了一份，且 sub/average 从未使用）
@@ -224,7 +224,7 @@ function draw() {
   if(sk!==lastStackKey){ lastStackKey=sk; drawStacking2D($('#stackingCanvas')); }
   const fk=[state.structure,state.a,state.extent,state.stackLayers,state.stackExpansion,state.atomStyle].join('|');
   if(fk!==lastFactsKey){ lastFactsKey=fk; updateFacts(); }
-  if(state.playing&&!state.dragging&&latticeActive&&!document.hidden){state.yaw+=.004;requestAnimationFrame(draw);}
+  if(state.playing&&!state.dragging&&latticeActive&&!document.hidden){state.yaw+=.004*state.rotSpeed;requestAnimationFrame(draw);}
 }
 let frameQueued=false,lastFactsKey='',lastStackKey='';
 // 高频输入（拖拽/滚轮/滑块/按键）经由 rAF 合帧：一帧至多重绘一次；120Hz+ 指针事件不再触发过量重绘
@@ -240,13 +240,14 @@ export function initLatticeLab({showToast}) {
   $('#latticeLayers').addEventListener('input',e=>{state.extent=Number(e.target.value);update();});
   $('#structureSelect').addEventListener('change',e=>{state.structure=e.target.value;syncPlane();update();showToast('已切换为'+crystals[state.structure].label+'模型');});
   $('#atomStyle').addEventListener('change',e=>{state.atomStyle=e.target.value;update();});
+  $('#rotSpeed').addEventListener('input',e=>{state.rotSpeed=Number(e.target.value);$('#rotSpeedValue').textContent=state.rotSpeed.toFixed(1)+' ×';});
   $('#stackLayers').addEventListener('input',e=>{state.stackLayers=Number(e.target.value);update();});
   $('#stackExpansion').addEventListener('input',e=>{state.stackExpansion=Number(e.target.value);update();});
   $$('#latticeView [data-lattice-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.latticeMode;update();}));
   ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).addEventListener('change',e=>{state[id]=e.target.checked;requestDraw();}));
   $('#zoomOut').addEventListener('click',()=>{state.zoom=Math.max(.65,state.zoom*.9);requestDraw();});$('#zoomIn').addEventListener('click',()=>{state.zoom=Math.min(1.8,state.zoom*1.1);requestDraw();});
   $('#viewOblique').addEventListener('click',()=>setView('oblique'));$('#viewTop').addEventListener('click',()=>setView('top'));$('#viewFront').addEventListener('click',()=>setView('front'));
-  $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,atomStyle:'small',stackLayers:4,stackExpansion:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);syncPlane();$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});
+  $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,atomStyle:'small',stackLayers:4,stackExpansion:1,rotSpeed:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);$('#rotSpeed').value=1;$('#rotSpeedValue').textContent='1.0 ×';syncPlane();$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});
   $('#playLattice').addEventListener('click',e=>{state.playing=!state.playing;e.currentTarget.textContent=state.playing?'Ⅱ 暂停':'▶ 自动旋转';if(state.playing)draw();});
   // 记录/恢复闭环：存档后出现「恢复状态」按钮，一键回到保存的视角与参数
   const SNAPSHOT_KEY='physics-space-lattice';
@@ -263,6 +264,7 @@ export function initLatticeLab({showToast}) {
     ['yaw','pitch','roll'].forEach(k=>{ if(num(s[k])!=null) state[k]=num(s[k]); });
     if(['real','stacking','neighbors','compare','reciprocal'].includes(s.mode)) state.mode=s.mode;
     ['showCell','showVectors','showPlane'].forEach(k=>{ if(typeof s[k]==='boolean'&&!(k==='showPlane'&&state.structure==='hcp')) state[k]=s[k]; });
+    if(num(s.rotSpeed)!=null) state.rotSpeed=clampRange(num(s.rotSpeed),.2,6);
     if(['small','contact'].includes(s.atomStyle)) state.atomStyle=s.atomStyle;
     state.playing=false; $('#playLattice').textContent='▶ 自动旋转';
     $('#latticeA').value=state.a; $('#latticeLayers').value=state.extent; $('#structureSelect').value=state.structure; $('#atomStyle').value=state.atomStyle; $('#stackLayers').value=state.stackLayers; $('#stackExpansion').value=state.stackExpansion;

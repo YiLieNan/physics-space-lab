@@ -1,0 +1,165 @@
+// ai.js —— AI 学伴：接入任意 OpenAI 兼容接口（智谱 / DeepSeek / OpenRouter / 自定义 / 本地代理）。
+// 红线（与开发交接说明一致）：AI 只负责讲解、出题、错因分析；所有数值计算仍在本地模型完成。
+// 密钥只存在本机浏览器 localStorage，除发给你选择的服务商外不传给任何第三方。
+
+const $ = (selector) => document.querySelector(selector);
+const CONFIG_KEY = 'physics-space-ai';
+
+const PRESETS = {
+  zhipu: { name: '智谱 GLM', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash' },
+  deepseek: { name: 'DeepSeek', baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat' },
+  openrouter: { name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini' },
+  custom: { name: '自定义 / 本地代理', baseUrl: '', model: '' }
+};
+
+const SYSTEM_PROMPT = [
+  '你是固体物理学习助手「学伴」，嵌入在一个交互式学习网页里，面向初学者。',
+  '规则：1) 全程中文；2) 回答不超过 180 字，先给直觉解释，再给一句物理图像；',
+  '3) 只讲解概念、思路与方法，绝不代替学生计算精确数值——涉及数值时引导学生在页面模型上动手验证；',
+  '4) 严格基于给定的页面上下文回答，上下文里没有的数值不要编造；',
+  '5) 学生看起来卡住时，给一个可以马上动手的小实验建议。'
+].join('\n');
+
+export function getAIConfig() {
+  try { return JSON.parse(localStorage.getItem(CONFIG_KEY)) || {}; } catch { return {}; }
+}
+export function setAIConfig(c) {
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(c || {}));
+  window.dispatchEvent(new CustomEvent('ai-config-changed'));
+}
+export function aiConfigured() {
+  const c = getAIConfig();
+  return !!(c.baseUrl && c.key && c.model);
+}
+
+async function chat(messages, { maxTokens = 500, temperature = 0.6 } = {}) {
+  const c = getAIConfig();
+  if (!aiConfigured()) throw new Error('还没有配置 AI 接口。点右上角 ⚙ 填写服务商与密钥。');
+  let res;
+  try {
+    res = await fetch(c.baseUrl.replace(/\/+$/, '') + '/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + c.key },
+      body: JSON.stringify({ model: c.model, messages, temperature, max_tokens: maxTokens })
+    });
+  } catch {
+    throw new Error('请求发不出去：可能是网络问题，或该服务商不允许浏览器直连（控制台会有 CORS 报错）。可换用 OpenRouter 等支持跨域的服务商。');
+  }
+  if (!res.ok) {
+    let detail = '';
+    try { const j = await res.json(); detail = String(j.error?.message || j.error || '').slice(0, 140); } catch { /* 忽略 */ }
+    throw new Error(`AI 服务返回 ${res.status}${detail ? '：' + detail : ''}`);
+  }
+  const j = await res.json();
+  return j.choices?.[0]?.message?.content?.trim() || '（AI 返回了空内容，换个问法试试）';
+}
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+let history = []; // 面板生命周期内的对话（发请求时带最近几轮）
+
+// ---------- 面板 ----------
+export function openAIPanel() {
+  $('#aiDrawer')?.classList.add('open');
+  renderConfigState();
+  $('#aiInput')?.focus();
+}
+export function closeAIPanel() { $('#aiDrawer')?.classList.remove('open'); }
+
+function renderConfigState() {
+  try {
+    const c = getAIConfig();
+    const configured = aiConfigured();
+    const shown = $('#aiConfigShown');
+    if (shown) shown.checked = configured ? !!$('#aiConfigShown')?.checked : true;
+    const set = (id, v) => { const e = $(id); if (e) e.value = v; };
+    set('#aiPreset', c.preset || 'zhipu');
+    set('#aiBaseUrl', c.baseUrl || PRESETS.zhipu.baseUrl);
+    set('#aiModel', c.model || PRESETS.zhipu.model);
+    set('#aiKey', c.key || '');
+    const status = $('#aiStatus');
+    if (status) {
+      status.textContent = configured ? `已连接：${c.model}` : '未配置。填入任意 OpenAI 兼容接口即可开启学伴（密钥只保存在本机浏览器）。';
+      status.style.color = configured ? 'var(--cyan)' : 'var(--amber)';
+    }
+    const box = $('#aiConfigBox');
+    if (box) box.hidden = configured && !$('#aiConfigShown')?.checked;
+  } catch { /* 配置区渲染失败不阻断启动 */ }
+}
+
+function renderMsg(role, text) {
+  const box = $('#aiMsgs');
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + (role === 'user' ? 'ai-msg-user' : 'ai-msg-bot');
+  div.innerHTML = role === 'user' ? esc(text) : text.replace(/\n/g, '<br/>');
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+async function send() {
+  const input = $('#aiInput');
+  const text = (input.value || '').trim();
+  if (!text) return;
+  if (!aiConfigured()) { renderConfigState(); $('#aiConfigShown').checked = true; $('#aiConfigBox').hidden = false; }
+  input.value = '';
+  renderMsg('user', text);
+  history.push({ role: 'user', content: text });
+  const busy = renderMsg('assistant', '思考中…');
+  busy.classList.add('ai-busy');
+  try {
+    const answer = await chat([
+      { role: 'system', content: SYSTEM_PROMPT + '\n\n【页面上下文】\n' + (window.__aiContext || '（首页总览）') },
+      ...history.slice(-6)
+    ]);
+    busy.textContent = answer;
+    busy.classList.remove('ai-busy');
+    history.push({ role: 'assistant', content: answer });
+  } catch (e) {
+    busy.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`;
+    busy.classList.remove('ai-busy');
+  }
+}
+
+// 针对薄弱概念出一道单选题（AI 只出题；判题在本地 renderQuiz）
+export async function aiGenerateQuestion(concepts) {
+  const text = await chat([
+    { role: 'system', content: '你是固体物理出题助手。只输出一个 JSON 对象（禁止代码块与解释）：{"question":"中文题干","options":["选项1","选项2","选项3"],"answer":0,"explain":"一句话解析","concept":"考察的概念"}。要求：恰好 3 个选项且仅 1 个正确；考察概念理解而非数值计算；concept 必须从给定概念列表中选。' },
+    { role: 'user', content: '概念列表：' + concepts.join('、') + '。请出一道适合初学者的单选题。' }
+  ], { maxTokens: 400, temperature: 0.8 });
+  const m = text.match(/\{[\s\S]*\}/);
+  const j = JSON.parse(m ? m[0] : text);
+  const answer = Math.max(0, Math.min(2, Number(j.answer) || 0));
+  const options = (Array.isArray(j.options) ? j.options : []).slice(0, 3)
+    .map((label, i) => ({ label: String(label), correct: i === answer, explain: i === answer ? String(j.explain || '') : '' }));
+  if (options.length < 2 || !options.some((o) => o.correct)) throw new Error('AI 出的题格式不对，再试一次');
+  const hash = (s) => { let x = 0; for (const ch of String(s)) x = (x * 31 + ch.charCodeAt(0)) | 0; return Math.abs(x); };
+  return { qid: 'ai-' + hash(j.question), concept: String(j.concept || concepts[0]), prompt: String(j.question), options };
+}
+
+export function initAIPanel() {
+  const presetSel = $('#aiPreset');
+  presetSel.addEventListener('change', () => {
+    const p = PRESETS[presetSel.value] || PRESETS.custom;
+    $('#aiBaseUrl').value = p.baseUrl;
+    $('#aiModel').value = p.model;
+  });
+  $('#aiConfigSave').addEventListener('click', () => {
+    setAIConfig({
+      preset: $('#aiPreset').value,
+      baseUrl: $('#aiBaseUrl').value.trim(),
+      model: $('#aiModel').value.trim(),
+      key: $('#aiKey').value.trim()
+    });
+    renderConfigState();
+  });
+  $('#aiConfigToggle')?.addEventListener('click', () => {
+    $('#aiConfigShown').checked = !$('#aiConfigShown').checked;
+    renderConfigState();
+  });
+  $('#aiSend').addEventListener('click', send);
+  $('#aiInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  $('#aiClose')?.addEventListener('click', closeAIPanel);
+  $('#aiSettingsBtn')?.addEventListener('click', () => { $('#aiConfigShown').checked = true; renderConfigState(); });
+  renderConfigState();
+}

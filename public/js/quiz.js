@@ -286,3 +286,7 @@ export function initBandQuiz(onAction) {
   const host = $('#bandQuizHost');
   if (host) renderQuiz(host, QUESTIONS.band, $('#bandQuizState'), onAction);
 }
+// AI 出题（app.js 把 AI 返回的 JSON 映射为题目对象后调用）；判题与记录仍走本地 renderQuiz
+export function renderAdaptedQuestion(host, question, onAction) {
+  if (host) renderQuiz(host, [question], null, onAction);
+}
