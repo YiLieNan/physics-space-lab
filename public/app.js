@@ -1,5 +1,5 @@
 import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js';
 import { initPhononLab, setK, setPhononVisible } from './js/phonon.js';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -37,7 +37,7 @@ function goTo(viewName) {
     $('#placeholderTitle').textContent = view.title || view.label;
   }
   if (viewName === 'record') renderRecordPage();
-  if (viewName === 'overview') renderOverviewProgress();
+  if (viewName === 'overview') { renderOverviewProgress(); renderTodayChallenge(); }
   // 只让当前可见的模块运行动画：隐藏画布的后台重绘会吃满主线程
   setLatticeActive(viewName === 'lattice');
   setPhononVisible(viewName === 'phonon');
@@ -244,14 +244,52 @@ function bindExpControls() {
 }
 bindExpControls();
 
-$$('#overviewOptions button').forEach((button) => button.addEventListener('click', () => {
-  const feedback = $('#overviewFeedback');
-  $$('#overviewOptions button').forEach((item) => item.classList.remove('correct', 'incorrect'));
-  const right = button.dataset.answer === 'right';
-  addQuizRecord('ov-dual-scale', '正倒空间联动', right);
-  renderOverviewProgress();
-  if (right) { button.classList.add('correct'); feedback.textContent = '正确。因为 |b| ∝ 1/a，真实空间越宽，倒格子越紧。'; feedback.classList.remove('error'); }
-  else { button.classList.add('incorrect'); feedback.textContent = '再想一步：倒格子基矢和真实空间基矢是对偶关系，尺度会反向变化。'; feedback.classList.add('error'); }
-}));
+// ---------- 今日挑战：按掌握度从题库自适应出题（答错的优先，每天轮换） ----------
+const DAILY_KEY = 'physics-space-daily';
+function routeGo(act) {
+  if (String(act).startsWith('phonon')) return goPhonon(act);
+  return goVerify(act);
+}
+function renderTodayChallenge() {
+  const badge = $('#taskBadge'), host = $('#todayHost'), qEl = $('#taskQuestionText');
+  if (!host) return;
+  const { q, allMastered } = pickDailyQuestion();
+  const today = new Date().toISOString().slice(0, 10);
+  let daily = {};
+  try { daily = JSON.parse(localStorage.getItem(DAILY_KEY) || '{}'); } catch { daily = {}; }
+  const doneToday = daily.date === today && !!daily.correct; // 今天答对过即完成，与具体哪题解耦
+  if (badge) {
+    badge.textContent = doneToday ? '今日已完成 ✓' : allMastered ? '复习模式' : '1 个待完成';
+    badge.classList.toggle('done', doneToday || allMastered);
+  }
+  if (qEl) qEl.innerHTML = `${esc(q.prompt)}<br/><span style="font-size:10px;color:#68788d">${doneToday ? '今日挑战已完成 ✓——这题是加餐，可做可不做。' : allMastered ? '全站概念已全部掌握，今天这题是复习。' : '每日一题 · 按你的掌握度从题库挑选：答错的优先，没做过的次之'}</span>`;
+  host.innerHTML = q.options.map((o, i) => `<button data-i="${i}">${esc(o.label)}</button>`).join('');
+  host.onclick = (ev) => {
+    const b = ev.target.closest('button');
+    if (!b || b.disabled) return;
+    const opt = q.options[Number(b.dataset.i)];
+    addQuizRecord(q.qid, q.concept, opt.correct);
+    renderOverviewProgress();
+    [...host.querySelectorAll('button')].forEach((x) => { x.classList.remove('correct', 'incorrect'); if (opt.correct) x.disabled = true; });
+    b.classList.add(opt.correct ? 'correct' : 'incorrect');
+    const fb = $('#overviewFeedback');
+    if (fb) {
+      fb.classList.toggle('error', !opt.correct);
+      fb.textContent = opt.explain;
+      if (q.go) {
+        const gb = document.createElement('button');
+        gb.className = 'quiz-go';
+        gb.textContent = '→ ' + q.go.label;
+        gb.addEventListener('click', () => routeGo(q.go.act));
+        fb.appendChild(gb);
+      }
+    }
+    if (opt.correct) {
+      localStorage.setItem(DAILY_KEY, JSON.stringify({ date: today, correct: true }));
+      renderTodayChallenge(); // 徽章翻转为已完成，并选出下一题作为加餐
+    }
+  };
+}
+renderTodayChallenge();
 
 window.addEventListener('resize', () => { resizeCanvasForDpr(exp.canvas, 900, 520); drawExp(); });

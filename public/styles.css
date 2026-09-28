@@ -218,3 +218,4 @@ details.why p { color: #8a9bad; font-size: 10.5px; line-height: 1.75; margin: 7p
 .newbie-bar .nb-item.done i { color: var(--cyan); }
 .newbie-bar .nb-close { margin-left: auto; border: 0; background: transparent; color: #7b8ba0; font-size: 16px; cursor: pointer; line-height: 1; }
 .newbie-bar .nb-close:hover { color: var(--cyan); }
+.task-badge.done { border-color: rgba(118,227,209,.45); color: var(--cyan); }

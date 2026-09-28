@@ -110,6 +110,25 @@ function load() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { latest: {}, log: [] }; }
   catch { return { latest: {}, log: [] }; }
 }
+// 每日挑战选题主导：优先"最近答错的"，其次"没做过的"，同优先级内按日期种子轮换——每天不一样
+export function pickDailyQuestion() {
+  const state = load();
+  const all = [
+    ...QUESTIONS.lattice.map((q) => ({ q })),
+    ...QUESTIONS.exponential.map((q) => ({ q })),
+    ...QUESTIONS.phonon.map((q) => ({ q }))
+  ];
+  const mastery = (q) => {
+    const l = state.latest[q.qid];
+    return l ? (l.correct ? 1 : 0) : -1; // -1 没做过 / 0 最近答错 / 1 已掌握
+  };
+  const day = Math.floor(Date.now() / 86400000);
+  const hash = (s) => { let x = 0; for (const ch of String(s)) x = (x * 31 + ch.charCodeAt(0)) | 0; return Math.abs(x); };
+  const pool = all.filter((x) => mastery(x.q) < 1);
+  const list = (pool.length ? pool : all).slice()
+    .sort((a, b) => (mastery(a.q) - mastery(b.q)) || ((hash(a.q.qid + day) % 997) - (hash(b.q.qid + day) % 997)));
+  return { ...list[0], allMastered: pool.length === 0 };
+}
 function save(state) {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* 隐私模式等场景下静默 */ }
 }
