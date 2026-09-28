@@ -70,6 +70,38 @@ export const QUESTIONS = {
         { label: '半径变大', correct: false, explain: '半径（模长）只由衰减 e^(−x/λ) 决定；ω 只管转多快。调 ω 时盯住虚线圆的半径。' }
       ]
     }
+  ],
+  phonon: [
+    {
+      qid: 'phonon-boundary', concept: '群速度',
+      prompt: '波数 k 逼近布里渊区边界 ±π/a 时，波包的群速度会？',
+      go: { act: 'phonon-kmax', label: '去把 k 拉到边界看' },
+      options: [
+        { label: '趋于 0（驻波，不传播）', correct: true, explain: '正确。边界处相邻原子完全反相，反射波与入射波叠加成驻波，能量不再向前传——群速度 dω/dk = 0。' },
+        { label: '越来越大', correct: false, explain: '恰恰相反：色散曲线在边界处是平的，斜率（群速度）趋于零。把 k 拉到边界看原子链——那是驻波。' },
+        { label: '保持不变', correct: false, explain: '群速度 = 曲线斜率，而曲线在边界处明显变平。拖 k 滑块盯住 v_g 读数。' }
+      ]
+    },
+    {
+      qid: 'phonon-longwave', concept: '长波极限',
+      prompt: 'k → 0（波长极长）时，色散曲线如何变化？',
+      go: { act: 'phonon-k0', label: '去把 k 拉到 0 附近看' },
+      options: [
+        { label: 'ω ≈ 0 且近似直线', correct: true, explain: '正确。长波时相邻原子相位几乎相同，整条链像刚体一样整体运动，恢复力极小 → ω→0；曲线在原点的斜率就是声速。' },
+        { label: 'ω 趋于最大值', correct: false, explain: '最大频率在布里渊区边界（相邻原子反相、弹簧拉伸最狠）。k=0 是"整链一起动"，几乎不需要恢复力。' },
+        { label: '曲线突然截止', correct: false, explain: '曲线在 k=0 平滑穿过零点并近似线性延伸，没有截止。把 k 滑到 0 附近看曲线形状。' }
+      ]
+    },
+    {
+      qid: 'phonon-mass', concept: '色散关系',
+      prompt: '把原子质量 m 调大（劲度不变），最高频率 ω_max 会？',
+      go: { act: 'phonon-controls', label: '去调 μ 滑块验证' },
+      options: [
+        { label: '变低（整条曲线压扁）', correct: true, explain: '正确。ω_max = 2√(K/m)：惯性越大、同样弹簧越拉不动，频率整体下降。调 μ 滑块看纵轴压缩、曲线形状不变。' },
+        { label: '变高', correct: false, explain: '反了——质量在分母上。调大 μ 看 ω_max 读数往下掉。' },
+        { label: '不变', correct: false, explain: 'ω_max = 2√(K/m) 直接依赖质量。调 μ 滑块，纵轴立刻缩放。' }
+      ]
+    }
   ]
 };
 
@@ -164,4 +196,8 @@ export function initLatticeQuiz(onAction) {
 export function initExponentialQuiz(onAction) {
   const host = $('#expQuizHost');
   if (host) renderQuiz(host, QUESTIONS.exponential, $('#expQuizState'), onAction);
+}
+export function initPhononQuiz(onAction) {
+  const host = $('#phononQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.phonon, $('#phononQuizState'), onAction);
 }

@@ -242,7 +242,30 @@ export function initLatticeLab({showToast}) {
   $('#viewOblique').addEventListener('click',()=>setView('oblique'));$('#viewTop').addEventListener('click',()=>setView('top'));$('#viewFront').addEventListener('click',()=>setView('front'));
   $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,atomStyle:'small',stackLayers:4,stackExpansion:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);syncPlane();$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});
   $('#playLattice').addEventListener('click',e=>{state.playing=!state.playing;e.currentTarget.textContent=state.playing?'Ⅱ 暂停':'▶ 自动旋转';if(state.playing)draw();});
-  $('#snapshotLattice').addEventListener('click',()=>{localStorage.setItem('physics-space-lattice',JSON.stringify({...state,canvas:undefined,ctx:undefined,dragStart:undefined,animationId:undefined}));showToast('当前模型参数已记录');});
+  // 记录/恢复闭环：存档后出现「恢复状态」按钮，一键回到保存的视角与参数
+  const SNAPSHOT_KEY='physics-space-lattice';
+  const clampRange=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
+  const applySnapshot=()=>{ try{
+    const s=JSON.parse(localStorage.getItem(SNAPSHOT_KEY)||'null'); if(!s){ showToast('没有可恢复的存档'); return; }
+    const num=x=>Number.isFinite(Number(x))?Number(x):null;
+    if(s.structure&&crystals[s.structure]) state.structure=s.structure;
+    if(num(s.a)!=null) state.a=clampRange(num(s.a),.4,2.4);
+    if(num(s.extent)!=null) state.extent=clampRange(Math.round(num(s.extent)),1,3);
+    if(num(s.stackLayers)!=null) state.stackLayers=clampRange(Math.round(num(s.stackLayers)),1,6);
+    if(num(s.stackExpansion)!=null) state.stackExpansion=clampRange(num(s.stackExpansion),1,2.5);
+    if(num(s.zoom)!=null) state.zoom=clampRange(num(s.zoom),.65,1.8);
+    ['yaw','pitch','roll'].forEach(k=>{ if(num(s[k])!=null) state[k]=num(s[k]); });
+    if(['real','stacking','neighbors','compare','reciprocal'].includes(s.mode)) state.mode=s.mode;
+    ['showCell','showVectors','showPlane'].forEach(k=>{ if(typeof s[k]==='boolean'&&!(k==='showPlane'&&state.structure==='hcp')) state[k]=s[k]; });
+    if(['small','contact'].includes(s.atomStyle)) state.atomStyle=s.atomStyle;
+    state.playing=false; $('#playLattice').textContent='▶ 自动旋转';
+    $('#latticeA').value=state.a; $('#latticeLayers').value=state.extent; $('#structureSelect').value=state.structure; $('#atomStyle').value=state.atomStyle; $('#stackLayers').value=state.stackLayers; $('#stackExpansion').value=state.stackExpansion;
+    ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);
+    syncPlane(); update(); showToast('已恢复保存的模型状态');
+  }catch{ showToast('存档无法读取'); } };
+  $('#snapshotLattice').addEventListener('click',()=>{ localStorage.setItem(SNAPSHOT_KEY,JSON.stringify({a:state.a,extent:state.extent,structure:state.structure,mode:state.mode,yaw:state.yaw,pitch:state.pitch,roll:state.roll,zoom:state.zoom,showCell:state.showCell,showVectors:state.showVectors,showPlane:state.showPlane,atomStyle:state.atomStyle,stackLayers:state.stackLayers,stackExpansion:state.stackExpansion})); $('#restoreLattice').hidden=false; showToast('模型状态已保存；点「恢复状态」随时取回'); });
+  $('#restoreLattice').addEventListener('click',applySnapshot);
+  if(localStorage.getItem(SNAPSHOT_KEY)) $('#restoreLattice').hidden=false;
   // 预测-判题卡由 quiz.js 统一渲染（app.js 调 initLatticeQuiz）
   state.canvas.addEventListener('pointerdown',e=>{state.dragging=true;state.dragStart={x:e.clientX,y:e.clientY};state.canvas.setPointerCapture(e.pointerId);state.canvas.classList.add('dragging');});
   state.canvas.addEventListener('pointermove',e=>{if(!state.dragging)return;const dx=e.clientX-state.dragStart.x,dy=e.clientY-state.dragStart.y;state.yaw-=dx*.009;state.pitch=Math.max(-1.15,Math.min(1.15,state.pitch+dy*.009));state.dragStart={x:e.clientX,y:e.clientY};requestDraw();});

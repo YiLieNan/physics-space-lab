@@ -1,5 +1,6 @@
 import { initLatticeLab, setLatticeMode } from './js/lattice-lab.js';
-import { initLatticeQuiz, initExponentialQuiz, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js';
+import { initPhononLab, setK } from './js/phonon.js';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -9,7 +10,7 @@ const views = {
   lattice: { section: 'latticeView', label: '晶格与倒格子' },
   systems: { section: 'systemsView', label: '晶系与布拉维' },
   exponential: { section: 'exponentialView', label: '指数与复指数' },
-  phonon: { section: 'placeholderView', label: '声子与色散', title: '声子与色散', text: '这个模块已经写入产品路线图，下一步将加入一维原子链、色散关系和群速度实验。' },
+  phonon: { section: 'phononView', label: '声子与色散' },
   band: { section: 'placeholderView', label: '能带与费米面', title: '能带与费米面', text: '这个模块将把自由电子、紧束缚模型、态密度和费米能级放进同一个可操作的实验台。' },
   formula: { section: 'placeholderView', label: '公式实验台', title: '公式实验台', text: '这里会收集指数、复数、傅里叶变换、特征值等数学工具，并把它们接回固体物理模型。' },
   record: { section: 'recordView', label: '学习记录' }
@@ -34,9 +35,9 @@ function goTo(viewName) {
   $('#breadcrumbCurrent').textContent = view.label;
   if (view.section === 'placeholderView') {
     $('#placeholderTitle').textContent = view.title || view.label;
-    $('#placeholderText').textContent = view.text || '模块正在设计中。';
   }
   if (viewName === 'record') renderRecordPage();
+  if (viewName === 'overview') renderOverviewProgress();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -55,8 +56,10 @@ function resizeCanvasForDpr(canvas, width, height) {
 }
 
 initLatticeLab({ showToast });
+initPhononLab({ showToast });
 initLatticeQuiz(goVerify);
 initExponentialQuiz(goVerify);
+initPhononQuiz(goPhonon);
 
 // 预测挑战抽屉：舞台右上按钮开合；「→ 去验证」先关抽屉再切模式，保证画布可见
 const quizDrawer = $('#quizDrawer');
@@ -76,6 +79,56 @@ function goVerify(act) {
   setLatticeMode(act);
   $('#latticeCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
+
+// 声子页「→ 去验证」：直接把模型拉到要验证的 k 位置
+function goPhonon(act) {
+  const view = document.getElementById('phononView');
+  if (view?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="phonon"]')?.click();
+  if (act === 'phonon-kmax') setK(1);
+  else if (act === 'phonon-k0') setK(0.02);
+  $('#phononCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// 指数页「提示」：基于当前参数读数的动态说理（本地规则，不装 AI）
+$('#expHint')?.addEventListener('click', () => {
+  const box = $('#expHintBox');
+  if (!box) return;
+  if (!box.hidden) { box.hidden = true; return; }
+  const mag = Math.exp(-exp.rate * (exp.time / 2)), theta = exp.frequency * exp.time + exp.phase * 0.2;
+  box.innerHTML = `此刻读数：|z| = <b>${mag.toFixed(2)}</b>，θ = <b>${theta.toFixed(2)}</b>。看半径——模长只由衰减 e<sup>−x/λ</sup> 决定，调 λ⁻¹ 滑块；看转圈——角速度就是 ω，调 ω 滑块。先预测，再拖动验证。`;
+  box.hidden = false;
+});
+
+// 首页学习进度：概念掌握度聚合（晶格 4 + 指数 2 + 声子 3 = 9 个概念节点）
+function renderOverviewProgress() {
+  const mastery = getMastery();
+  const find = (c) => mastery.find((m) => m.concept === c) || { solved: 0, total: 0 };
+  const nodes = [
+    { id: 'pathStatusLattice', concepts: ['倒格子对偶', '配位数', '堆叠层序', '正倒空间联动'] },
+    { id: 'pathStatusExp', concepts: ['指数衰减', '复指数旋转'] },
+    { id: 'pathStatusPhonon', concepts: ['色散关系', '群速度', '长波极限'] }
+  ].map((n) => {
+    const st = n.concepts.reduce((a, c) => a + find(c).solved, 0);
+    const tt = n.concepts.reduce((a, c) => a + find(c).total, 0);
+    return { ...n, st, tt, done: tt > 0 && st >= tt };
+  });
+  const firstOpen = nodes.find((n) => !n.done);
+  nodes.forEach((n, i) => {
+    const el = document.getElementById(n.id);
+    if (!el) return;
+    el.classList.toggle('planned', !n.done);
+    el.textContent = n.done ? '已完成 ✓'
+      : n.st > 0 ? `学习中 ${n.st}/${n.tt}`
+      : (nodes.findIndex((m) => !m.done) === i ? '正在学习' : '推荐下一步');
+  });
+  const note = $('#progressNote');
+  if (note) {
+    const solved = nodes.reduce((a, n) => a + Math.min(n.st, n.tt), 0);
+    const total = nodes.reduce((a, n) => a + n.tt, 0);
+    note.textContent = `概念掌握 ${solved} / ${total}`;
+  }
+}
+renderOverviewProgress();
 
 // 学习记录页：概念掌握度（每题取最近一次结果）+ 最近答题历史
 function renderRecordPage() {
@@ -142,6 +195,7 @@ $$('#overviewOptions button').forEach((button) => button.addEventListener('click
   $$('#overviewOptions button').forEach((item) => item.classList.remove('correct', 'incorrect'));
   const right = button.dataset.answer === 'right';
   addQuizRecord('ov-dual-scale', '正倒空间联动', right);
+  renderOverviewProgress();
   if (right) { button.classList.add('correct'); feedback.textContent = '正确。因为 |b| ∝ 1/a，真实空间越宽，倒格子越紧。'; feedback.classList.remove('error'); }
   else { button.classList.add('incorrect'); feedback.textContent = '再想一步：倒格子基矢和真实空间基矢是对偶关系，尺度会反向变化。'; feedback.classList.add('error'); }
 }));

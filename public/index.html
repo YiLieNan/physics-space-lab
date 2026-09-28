@@ -76,29 +76,29 @@
 
         <div class="section-heading">
           <div><span class="eyebrow muted">LEARNING PATH</span><h2>从看见，到理解</h2></div>
-          <span class="progress-note">已完成 1 / 6 个学习节点</span>
+          <span class="progress-note" id="progressNote">概念掌握 0 / 9</span>
         </div>
         <div class="learning-grid">
           <button class="path-card featured" data-jump="lattice">
-            <div class="path-number">01</div><div class="path-status">正在学习</div>
+            <div class="path-number">01</div><div class="path-status" id="pathStatusLattice">正在学习</div>
             <h3>晶格与倒格子</h3><p>理解真实空间和倒空间之间的对应关系</p>
-            <div class="path-footer"><span>预计 15 分钟</span><span class="arrow">→</span></div>
+            <div class="path-footer"><span>4 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="exponential">
-            <div class="path-number">02</div><div class="path-status planned">推荐下一步</div>
+            <div class="path-number">02</div><div class="path-status planned" id="pathStatusExp">推荐下一步</div>
             <h3>指数与复指数</h3><p>从旋转和衰减直觉理解 e<sup>x</sup> 与 e<sup>iθ</sup></p>
-            <div class="path-footer"><span>预计 12 分钟</span><span class="arrow">→</span></div>
+            <div class="path-footer"><span>2 个概念 · 预计 12 分钟</span><span class="arrow">→</span></div>
           </button>
-          <button class="path-card locked">
-            <div class="path-number">03</div><div class="path-status planned">即将开放</div>
-            <h3>一维声子</h3><p>看见原子链如何产生色散关系</p>
-            <div class="path-footer"><span>开发中</span><span class="arrow">···</span></div>
+          <button class="path-card" data-jump="phonon">
+            <div class="path-number">03</div><div class="path-status planned" id="pathStatusPhonon">即将开放</div>
+            <h3>声子与色散</h3><p>看见原子链如何产生色散关系</p>
+            <div class="path-footer"><span>3 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
           </button>
         </div>
 
         <div class="dashboard-row">
           <div class="panel concept-panel">
-            <div class="panel-head"><div><span class="eyebrow muted">CONCEPT MAP</span><h3>你的概念地图</h3></div><button class="icon-button">↗</button></div>
+            <div class="panel-head"><div><span class="eyebrow muted">CONCEPT MAP</span><h3>你的概念地图</h3></div></div>
             <div class="concept-map">
               <div class="concept-line line-one"></div><div class="concept-line line-two"></div><div class="concept-line line-three"></div>
               <div class="concept-node node-main"><span>晶体<br />周期性</span></div>
@@ -131,7 +131,7 @@
             <div class="structure-facts compact" aria-live="polite"><div class="fact-heading"><span>结构档案</span><b id="factStructure"></b></div><p class="control-help" id="factCount"></p><div class="fact-grid"><div class="fact-row"><span>晶胞原子数</span><strong id="factAtoms"></strong></div><div class="fact-row"><span>配位数</span><strong id="factCoordination"></strong></div><div class="fact-row"><span>堆积因子</span><strong id="factPacking"></strong></div><div class="fact-row"><span>接触方向</span><strong id="factContact"></strong></div><div class="fact-row"><span>半径关系</span><strong id="factRadiusRule"></strong></div><div class="fact-row"><span>倒格子</span><strong id="factReciprocal"></strong></div></div></div>
           </aside>
           <div class="stage-col panel">
-            <div class="stage-top"><div><span class="eyebrow muted">EXPLORE THE STRUCTURE</span><h3 id="latticeStageTitle">常规晶胞 · 原子在哪里</h3></div><div class="stage-actions"><button class="stage-action" id="playLattice">▶ 自动旋转</button><button class="stage-action" id="snapshotLattice">◎ 记录状态</button><button class="stage-action quiz-toggle" id="quizToggle" aria-expanded="false"><span class="material-quiz">✦</span>预测挑战 <span class="challenge-state" id="latticeQuizState">未开始</span></button></div></div>
+            <div class="stage-top"><div><span class="eyebrow muted">EXPLORE THE STRUCTURE</span><h3 id="latticeStageTitle">常规晶胞 · 原子在哪里</h3></div><div class="stage-actions"><button class="stage-action" id="playLattice">▶ 自动旋转</button><button class="stage-action" id="restoreLattice" hidden>↺ 恢复状态</button><button class="stage-action" id="snapshotLattice">◎ 记录状态</button><button class="stage-action quiz-toggle" id="quizToggle" aria-expanded="false"><span class="material-quiz">✦</span>预测挑战 <span class="challenge-state" id="latticeQuizState">未开始</span></button></div></div>
             <div class="explore-tabs" role="group" aria-label="观察方式"><button data-lattice-mode="real" class="active" aria-pressed="true">01 晶胞</button><button data-lattice-mode="stacking" aria-pressed="false">02 分层堆叠</button><button data-lattice-mode="neighbors" aria-pressed="false">03 最近邻</button><button data-lattice-mode="compare" aria-pressed="false">04 双空间</button><button data-lattice-mode="reciprocal" aria-pressed="false">05 倒格子</button></div>
             <div class="stage-body">
               <div class="canvas-col">
@@ -201,16 +201,25 @@
         <section class="panel" style="padding:16px;margin-top:14px"><div class="sys-head"><h3 style="margin:0;font-size:14px">与晶格实验台对照</h3></div><p class="control-help" style="margin-top:8px">晶格页可选结构对应的布拉维格子：SC = 立方 P；BCC = 立方 I；FCC、金刚石、NaCl、闪锌矿 = 立方 F（后三者是"FCC 点阵 + 多原子基元"）；CsCl = 立方 P（基元含两种离子，体心与角点不同种，所以不是体心格子！）；HCP = 六方 P（基元含两个原子）。<button class="outline-button" data-jump="lattice" style="margin-left:8px">去晶格页实验 →</button></p></section>
       </section>
 
+      <section class="page-section hidden" id="phononView">
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 03 · LATTICE VIBRATIONS</div><h1>声子与色散</h1></div><p class="intro-line">一维原子链上的集体振动，怎样变成一条 ω(k) 色散曲线——这正是"k 空间"威力的第一课。</p><div class="model-chip">一维单原子链</div></div>
+        <div class="experiment-layout phonon-layout">
+          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>模型参数</h3></div><button class="reset-button" id="resetPhonon">重置</button></div><div class="control-group"><div class="range-label"><label for="phMass">原子质量 μ（相对）</label><output id="phMassValue">1.00</output></div><input id="phMass" type="range" min="0.2" max="3" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="phKappa">弹簧劲度 κ（相对）</label><output id="phKappaValue">1.00</output></div><input id="phKappa" type="range" min="0.2" max="3" step="0.05" value="1" /></div><div class="control-divider"></div><div class="control-group"><div class="range-label"><label for="phK">波数 k（第一布里渊区内）</label><output id="phKValue">0.38 π/a</output></div><input id="phK" type="range" min="-1" max="1" step="0.01" value="0.38" /></div><div class="control-group"><div class="range-label"><label for="phN">链上原子数 N</label><output id="phNValue">12</output></div><input id="phN" type="range" min="4" max="32" step="1" value="12" /></div><p class="control-help">k 以 π/a 为单位滑（±1 即布里渊区边界）；μ、κ 是相对值，只改变频率尺度。</p><div class="mini-note"><span class="note-icon">↻</span><p>质量越大频率越低；劲度越大频率越高——都只缩放纵轴，不改变曲线形状。</p></div></aside>
+          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>色散曲线 ↔ 原子链振动</h3></div><div class="stage-actions"><button class="stage-action active" id="playPhonon">▶ 动画</button></div></div><div class="canvas-wrap"><canvas id="phononCanvas" width="900" height="520"></canvas><div class="canvas-overlay"><span class="overlay-tag">ω(k) = 2√(κ/μ)·|sin(ka/2)|</span></div></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>色散曲线 ω(k)</span><span><i class="legend-dot phase-dot"></i>当前 k 的行波</span><span><i class="legend-line"></i>虚线 = 布里渊区边界</span></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">PHYSICS LENS</span><h3>物理透镜</h3></div></div><div class="formula-block"><div class="formula-label">色散关系</div><div class="formula">ω(k) = 2√(K/m)·|sin(ka/2)|</div></div><div class="fact-row" style="margin-top:14px"><span>最高频率 ω_max（区边界）</span><strong id="phWmax"></strong></div><div class="fact-row"><span>当前 ω(k)</span><strong id="phOmega"></strong></div><div class="fact-row"><span>群速度 v_g = dω/dk</span><strong id="phVg"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看边界</strong><p>k = ±π/a：相邻原子完全反相，是驻波——群速度为零。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看长波</strong><p>k → 0：整条链一起动，ω ≈ (√(K/m)a)·k，近似直线（声速）。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>这份振动的能量量子就是声子；k 空间和布里渊区从这里开始统治固体物理。</p></div></div><div class="insight-divider"></div><div class="challenge-top" style="margin-bottom:10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="phononQuizState">未开始</span></div><div id="phononQuizHost"></div></aside>
+        </div>
+      </section>
+
       <section class="page-section hidden" id="exponentialView">
         <div class="section-intro compact-intro"><div><div class="eyebrow"><span class="pulse"></span> MODEL 02 · MATHEMATICAL INTUITION</div><h1>指数与复指数</h1><p>让 e<sup>x</sup> 不再只是一个符号：它可以是衰减、增长，也可以是复平面上的旋转。</p></div><div class="model-chip"><span class="chip-dot"></span>可交互模型</div></div>
         <div class="experiment-layout exponential-layout">
           <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>参数实验</h3></div><button class="reset-button" id="resetExponential">重置</button></div><div class="control-group"><div class="range-label"><label for="expRate">衰减系数 λ⁻¹</label><output id="expRateValue">0.60</output></div><input id="expRate" type="range" min="0.1" max="1.4" step="0.05" value="0.6" /></div><div class="control-group"><div class="range-label"><label for="expFrequency">旋转频率 ω</label><output id="expFrequencyValue">1.00</output></div><input id="expFrequency" type="range" min="0.2" max="2.5" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="expTime">时间 t</label><output id="expTimeValue">2.00</output></div><input id="expTime" type="range" min="0" max="6.28" step="0.05" value="2" /></div><div class="control-divider"></div><div class="mini-note"><span class="note-icon">↻</span><p>复指数的模长可以衰减，角度可以旋转；这就是波函数和相位语言的直觉入口。</p></div></aside>
           <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>衰减曲线 ↔ 复平面旋转</h3></div><div class="stage-actions"><button class="stage-action active" id="playExp">▶ 动画</button></div></div><div class="canvas-wrap"><canvas id="expCanvas" width="900" height="520"></canvas><div class="canvas-overlay"><span class="overlay-tag">e<sup>−x/λ</sup> · e<sup>iωt</sup></span></div></div><div class="stage-legend"><span><i class="legend-dot exp-dot"></i>指数衰减</span><span><i class="legend-dot phase-dot"></i>复平面相位</span><span><i class="legend-line"></i>实时参数</span></div></div>
-          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">MATH LENS</span><h3>数学透镜</h3></div><span class="ai-tag">可追问</span></div><div class="formula-block"><div class="formula-label">两种语言</div><div class="formula">e<sup>−x/λ</sup>　·　e<sup>iθ</sup></div><p>左边描述“大小”如何变化，右边描述“方向/相位”如何变化。</p></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看模长</strong><p>指数衰减决定向量还有多长。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看相位</strong><p>复指数决定向量在复平面转到哪里。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>波函数、振荡和玻尔兹曼因子都可以从这里继续。</p></div></div><div class="insight-divider"></div><div class="challenge-top" style="margin-bottom:10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="expQuizState">未开始</span></div><div id="expQuizHost"></div></aside>
+          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">MATH LENS</span><h3>数学透镜</h3></div><button class="stage-action" id="expHint">提示</button></div><div class="formula-block"><div class="formula-label">两种语言</div><div class="formula">e<sup>−x/λ</sup>　·　e<sup>iθ</sup></div><p>左边描述“大小”如何变化，右边描述“方向/相位”如何变化。</p></div><div id="expHintBox" class="hint-box" hidden></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看模长</strong><p>指数衰减决定向量还有多长。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看相位</strong><p>复指数决定向量在复平面转到哪里。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>波函数、振荡和玻尔兹曼因子都可以从这里继续。</p></div></div><div class="insight-divider"></div><div class="challenge-top" style="margin-bottom:10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="expQuizState">未开始</span></div><div id="expQuizHost"></div></aside>
         </div>
       </section>
 
-      <section class="page-section hidden placeholder-view" id="placeholderView"><div class="placeholder-card panel"><div class="placeholder-icon">✦</div><div class="eyebrow">MODULE IN DESIGN</div><h1 id="placeholderTitle">声子与色散</h1><p id="placeholderText">这个模块已经写入产品路线图，下一步将加入一维原子链、色散关系和群速度实验。</p><button class="primary-button" data-jump="lattice">返回晶格实验 <span>→</span></button></div></section>
+      <section class="page-section hidden placeholder-view" id="placeholderView"><div class="placeholder-card panel"><div class="placeholder-icon">✦</div><div class="eyebrow">ROADMAP</div><h1 id="placeholderTitle">模块规划</h1><ul class="roadmap-list"><li><b>公式实验台</b><span>规划中 —— 傅里叶合成实验：多个正弦叠加逼近方波，与倒格子"周期可分解"是同一个思想</span></li><li><b>能带与费米面</b><span>规划中 —— 一维紧束缚 E(k) 能带曲线；建议先用声子页建立 k 空间直觉</span></li></ul><button class="primary-button" data-jump="phonon">先去声子与色散 <span>→</span></button></div></section>
 
       <section class="page-section hidden" id="recordView">
         <div class="section-intro compact-intro"><div><div class="eyebrow"><span class="pulse"></span> LEARNING LOG · LOCAL ONLY</div><h1>学习记录</h1><p>你的预测与判题结果只保存在本机浏览器（localStorage），用来追踪每个概念的掌握情况；清除浏览器数据会一并清除记录。</p></div></div>

@@ -193,3 +193,11 @@ details.why p { color: #8a9bad; font-size: 10.5px; line-height: 1.75; margin: 7p
 .bravais-row { display:flex; align-items:center; gap:6px; }
 .bravais-row b { color:#8a9bad; font-size:11px; min-width:34px; font-weight:600; }
 .bravais-row .chip { border:1px solid rgba(118,227,209,.3); color:var(--cyan); border-radius:5px; padding:3px 9px; font-size:11px; font-family:ui-monospace,Consolas,monospace; }
+
+/* ---------- 0.4.0 壳闭环 + 声子页 ---------- */
+.hint-box { margin-top: 12px; padding: 10px 12px; border-left: 2px solid var(--cyan); background: rgba(118,227,209,.05); color: #b3c6d5; font-size: 11px; line-height: 1.7; }
+.hint-box b { color: var(--cyan); }
+.roadmap-list { list-style: none; margin: 18px 0 22px; padding: 0; text-align: left; }
+.roadmap-list li { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+.roadmap-list b { color: var(--cyan); font-size: 12px; }
+.roadmap-list span { color: #8a9bad; font-size: 11px; line-height: 1.6; }
