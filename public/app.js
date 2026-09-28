@@ -1,9 +1,9 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.6.4';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, pickDailyQuestion, renderAdaptedQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.6.4';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.6.4';
-import { initFourierLab } from './js/fourier.js?v=0.6.4';
-import { initBandLab } from './js/band.js?v=0.6.4';
-import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.6.4';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.6.5';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, pickDailyQuestion, renderAdaptedQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.6.5';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.6.5';
+import { initFourierLab } from './js/fourier.js?v=0.6.5';
+import { initBandLab } from './js/band.js?v=0.6.5';
+import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.6.5';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

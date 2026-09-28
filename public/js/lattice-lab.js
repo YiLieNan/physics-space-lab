@@ -19,7 +19,7 @@ import {
   cross,
   unit,
   norm as length
-} from './crystal-model.js?v=0.6.4';
+} from './crystal-model.js?v=0.6.5';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -166,8 +166,16 @@ function reciprocalScene(ctx,box) {
   const center={x:box.x+box.width/2,y:box.y+box.height/2+18}, conventionalHalf=d.reciprocalClass==='SC'?1:2;
   const world=Math.max(conventionalHalf+.6,state.extent+1), scale=Math.min(box.width,box.height)*.35/world*state.zoom*(1.2/state.a);
   sceneLabel(ctx,'倒空间 · ' + d.reciprocalClass + '（G = h b₁ + k b₂ + l b₃）',box.x+18); axes(ctx,center,scale*1.03);
-  if(state.showCell) cube(ctx,center,scale,conventionalHalf,'rgba(191,156,255,.45)');
   const rv=reciprocalVectors(primitiveVectors(state.structure,1)).map(v=>mul(v,1/(2*Math.PI)));
+  if(state.showCell) {
+    if(state.structure==='hcp') {
+      // 六方点阵的常规倒晶胞是菱方棱柱（b1、b2 夹 120°，沿 b3 拉伸）——立方线框对 HCP 是误导
+      const [b1,b2,b3]=rv;
+      const C=(i,j,k)=>({x:(i-.5)*b1.x+(j-.5)*b2.x+(k-.5)*b3.x,y:(i-.5)*b1.y+(j-.5)*b2.y+(k-.5)*b3.y,z:(i-.5)*b1.z+(j-.5)*b2.z+(k-.5)*b3.z});
+      const P=[C(0,0,0),C(1,0,0),C(1,1,0),C(0,1,0),C(0,0,1),C(1,0,1),C(1,1,1),C(0,1,1)];
+      [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b])=>line(ctx,P[a],P[b],center,scale,'rgba(191,156,255,.45)',1.2));
+    } else cube(ctx,center,scale,conventionalHalf,'rgba(191,156,255,.45)');
+  }
   if(state.showVectors) primitiveCell(ctx,center,scale,rv,'rgba(215,188,255,.75)');
   points.map(p=>({p,pr:project(p,center,scale)})).sort((a,b)=>a.pr.depth-b.pr.depth).forEach(({p,pr})=>point(ctx,p,center,scale,'purple',4.2,p.indices.every(v=>v===0)?'G=0':'',pr));
   ctx.save();ctx.fillStyle='#8791ab';ctx.font='10px system-ui';ctx.fillText('真实倒格子数值带 2π/a；画面按单位化坐标显示',box.x+18,box.y+box.height-10);ctx.restore();

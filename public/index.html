@@ -150,7 +150,7 @@
                   <div class="mode-head"><span class="eyebrow muted">UNIT CELL</span><h4>接触与堆积</h4></div>
                   <div class="fact-row"><span>接触方向</span><strong id="pnContact"></strong></div>
                   <div class="fact-row"><span>半径关系</span><strong id="pnRadius"></strong></div>
-                  <details class="why"><summary>堆积因子怎么算？</summary><p>堆积因子 = 晶胞内所有原子的体积之和 ÷ 晶胞体积 = N·(4/3)πr³ / a³。把半径关系代入：SC（N=1，2r=a）得 π/6 ≈ 52.4%；BCC（N=2，4r=√3a）得 √3π/8 ≈ 68.0%；FCC（N=4，4r=√2a）得 π/(3√2) ≈ 74.0%。FCC 最高——这就是"最密堆积"的来历。</p></details>
+                  <details class="why"><summary>堆积因子怎么算？</summary><p>堆积因子 = 晶胞内所有原子的体积之和 ÷ 晶胞体积 = N·(4/3)πr³ / a³。把半径关系代入：SC（N=1，2r=a）得 π/6 ≈ 52.4%；BCC（N=2，4r=√3a）得 √3π/8 ≈ 68.0%；FCC（N=4，4r=√2a）得 π/(3√2) ≈ 74.0%。FCC 与 HCP 并列最高（同为 74%）——"最密堆积"有立方（ABCABC）与六方（ABAB）两种堆叠方式，差别只在层序。</p></details>
                   <p class="control-help">勾选左侧「常规坐标 (111) 截面」可在画面中显示米勒指数 (111) 的三角截面；「接触球」显示方式下球面相切即对应半径关系。</p>
                 </div>
                 <div class="mode-panel hidden" data-mode-panel="stacking">
@@ -201,7 +201,7 @@
           <section class="panel system-card"><div class="sys-head"><h3>正交 orthorhombic</h3><span class="sys-bravais">P · C · I · F</span></div><svg viewBox="0 0 120 92" class="sys-svg" aria-label="正交晶胞示意"><polygon points="18,34 68,34 68,80 18,80" class="s-front"/><polygon points="18,34 36,16 86,16 68,34" class="s-top"/><polygon points="68,34 86,16 86,62 68,80" class="s-side"/></svg><dl><dt>晶胞参数</dt><dd>a ≠ b ≠ c；α = β = γ = 90°</dd><dt>特征对称</dt><dd>3 条二次轴（互相垂直）</dd><dt>实例</dt><dd>斜方硫、K₂SO₄</dd></dl></section>
           <section class="panel system-card"><div class="sys-head"><h3>单斜 monoclinic</h3><span class="sys-bravais">P · C</span></div><svg viewBox="0 0 120 92" class="sys-svg" aria-label="单斜晶胞示意"><polygon points="24,36 70,32 76,78 30,82" class="s-front"/><polygon points="24,36 40,14 86,10 70,32" class="s-top"/><polygon points="70,32 86,10 92,56 76,78" class="s-side"/></svg><dl><dt>晶胞参数</dt><dd>a ≠ b ≠ c；α = γ = 90° ≠ β</dd><dt>特征对称</dt><dd>1 条二次轴</dd><dt>实例</dt><dd>单斜硫、石膏</dd></dl></section>
           <section class="panel system-card"><div class="sys-head"><h3>三斜 triclinic</h3><span class="sys-bravais">P</span></div><svg viewBox="0 0 120 92" class="sys-svg" aria-label="三斜晶胞示意"><polygon points="26,40 68,30 80,66 38,76" class="s-front"/><polygon points="26,40 42,24 84,14 68,30" class="s-top"/><polygon points="68,30 84,14 96,50 80,66" class="s-side"/></svg><dl><dt>晶胞参数</dt><dd>a ≠ b ≠ c；α ≠ β ≠ γ ≠ 90°</dd><dt>特征对称</dt><dd>无对称轴（至多对称心）</dd><dt>实例</dt><dd>K₂Cr₂O₇</dd></dl></section>
-          <section class="panel system-card bravais-card"><div class="sys-head"><h3>14 种布拉维格子</h3><span class="sys-bravais">按晶系</span></div><div class="bravais-groups"><div class="bravais-row"><b>立方</b><span class="chip">P</span><span class="chip">I</span><span class="chip">F</span></div><div class="bravais-row"><b>四方</b><span class="chip">P</span><span class="chip">I</span></div><div class="bravais-row"><b>正交</b><span class="chip">P</span><span class="chip">C</span><span class="chip">I</span><span class="chip">F</span></div><div class="bravais-row"><b>单斜</b><span class="chip">P</span><span class="chip">C</span></div><div class="bravais-row"><b>三斜</b><span class="chip">P</span></div><div class="bravais-row"><b>三方</b><span class="chip">R</span></div><div class="bravais-row"><b>六方</b><span class="chip">P</span></div></div><p class="control-help">P 简单 · I 体心 · F 面心 · C 底心 · R 菱方（三方按六方轴表达的体心记法）。</p></section>
+          <section class="panel system-card bravais-card"><div class="sys-head"><h3>14 种布拉维格子</h3><span class="sys-bravais">按晶系</span></div><div class="bravais-groups"><div class="bravais-row"><b>立方</b><span class="chip">P</span><span class="chip">I</span><span class="chip">F</span></div><div class="bravais-row"><b>四方</b><span class="chip">P</span><span class="chip">I</span></div><div class="bravais-row"><b>正交</b><span class="chip">P</span><span class="chip">C</span><span class="chip">I</span><span class="chip">F</span></div><div class="bravais-row"><b>单斜</b><span class="chip">P</span><span class="chip">C</span></div><div class="bravais-row"><b>三斜</b><span class="chip">P</span></div><div class="bravais-row"><b>三方</b><span class="chip">R</span></div><div class="bravais-row"><b>六方</b><span class="chip">P</span></div></div><p class="control-help">P 简单 · I 体心 · F 面心 · C 底心 · R 菱方心（三方格子按六方轴描述时，阵点位于 (⅔,⅓,⅓) 等处——注意 R 不是体心）。</p></section>
         </div>
         <section class="panel" style="padding:16px;margin-top:14px"><div class="sys-head"><h3 style="margin:0;font-size:14px">与晶格实验台对照</h3></div><p class="control-help" style="margin-top:8px">晶格页可选结构对应的布拉维格子：SC = 立方 P；BCC = 立方 I；FCC、金刚石、NaCl、闪锌矿 = 立方 F（后三者是"FCC 点阵 + 多原子基元"）；CsCl = 立方 P（基元含两种离子，体心与角点不同种，所以不是体心格子！）；HCP = 六方 P（基元含两个原子）。<button class="outline-button" data-jump="lattice" style="margin-left:8px">去晶格页实验 →</button></p></section>
       </section>
@@ -300,7 +300,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.6.4"></script>
+  <script type="module" src="/app.js?v=0.6.5"></script>
 </body>
 </html>
 
