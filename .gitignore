@@ -2,3 +2,4 @@
 .zcode/
 *.log
 node_modules/
+.deploy.tgz
