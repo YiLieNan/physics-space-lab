@@ -43,7 +43,56 @@ function goTo(viewName) {
 
 $$('.nav-item').forEach((item) => item.addEventListener('click', () => goTo(item.dataset.view)));
 $$('[data-jump]').forEach((item) => item.addEventListener('click', () => goTo(item.dataset.jump)));
-$('#helpButton').addEventListener('click', () => showToast('先选择一个模型，调整参数前先写下自己的预测。'));
+
+// ---------- 帮助中心 + 首次访问引导 ----------
+const helpOverlay = $('#helpOverlay');
+function openHelp(fullReference) {
+  helpOverlay?.classList.remove('hidden');
+  const ref = $('#helpReference');
+  if (ref) ref.hidden = !fullReference;
+}
+function closeHelp() {
+  helpOverlay?.classList.add('hidden');
+  localStorage.setItem('physics-space-onboarded', '1');
+}
+$('#helpClose')?.addEventListener('click', closeHelp);
+$('#helpBrowse')?.addEventListener('click', closeHelp);
+$('#helpStart')?.addEventListener('click', () => { closeHelp(); goTo('lattice'); });
+helpOverlay?.addEventListener('click', (e) => { if (e.target === helpOverlay) closeHelp(); });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && helpOverlay && !helpOverlay.classList.contains('hidden')) closeHelp(); });
+$('#helpButton').addEventListener('click', () => openHelp(true));
+if (!localStorage.getItem('physics-space-onboarded')) openHelp(false); // 首次访问：只弹三步引导
+
+// ---------- 晶格页新手任务清单（四步打勾，全部完成或手动收起后不再出现） ----------
+const TASK_KEY = 'physics-space-tasks';
+const TASKS_HIDDEN_KEY = 'physics-space-tasks-hidden';
+const taskState = Object.assign({ predict: false, slider: false, mode: false, correct: false }, JSON.parse(localStorage.getItem(TASK_KEY) || '{}'));
+function renderTaskBar() {
+  const bar = $('#newbieBar');
+  if (!bar) return;
+  if (localStorage.getItem(TASKS_HIDDEN_KEY)) { bar.hidden = true; return; }
+  const allDone = Object.values(taskState).every(Boolean);
+  if (allDone) { bar.hidden = true; localStorage.setItem(TASKS_HIDDEN_KEY, '1'); return; }
+  const items = [['predict', '做一道预测'], ['slider', '拖一次 a 滑块'], ['mode', '切一个视图'], ['correct', '答对一题']];
+  bar.innerHTML = `<b class="nb-title">新手任务</b>` + items.map(([k, label]) =>
+    `<span class="nb-item${taskState[k] ? ' done' : ''}"><i>${taskState[k] ? '✓' : '□'}</i>${label}</span>`).join('')
+    + `<button class="nb-close" id="nbClose" aria-label="收起新手任务">×</button>`;
+  bar.hidden = false;
+  $('#nbClose')?.addEventListener('click', () => { localStorage.setItem(TASKS_HIDDEN_KEY, '1'); bar.hidden = true; });
+}
+function completeTask(key) {
+  if (taskState[key]) return;
+  taskState[key] = true;
+  localStorage.setItem(TASK_KEY, JSON.stringify(taskState));
+  renderTaskBar();
+}
+window.addEventListener('quiz-answer', (e) => {
+  completeTask('predict');
+  if (e.detail?.correct) completeTask('correct');
+});
+$('#latticeA')?.addEventListener('input', () => completeTask('slider'), { once: false });
+$$('#latticeView [data-lattice-mode]').forEach((b) => b.addEventListener('click', () => completeTask('mode')));
+renderTaskBar();
 
 function resizeCanvasForDpr(canvas, width, height) {
   const dpr = window.devicePixelRatio || 1;

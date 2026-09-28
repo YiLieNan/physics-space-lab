@@ -135,6 +135,7 @@
             <div class="explore-tabs" role="group" aria-label="观察方式"><button data-lattice-mode="real" class="active" aria-pressed="true">01 晶胞</button><button data-lattice-mode="stacking" aria-pressed="false">02 分层堆叠</button><button data-lattice-mode="neighbors" aria-pressed="false">03 最近邻</button><button data-lattice-mode="compare" aria-pressed="false">04 双空间</button><button data-lattice-mode="reciprocal" aria-pressed="false">05 倒格子</button></div>
             <div class="stage-body">
               <div class="canvas-col">
+                <div class="newbie-bar" id="newbieBar" hidden></div>
                 <div class="canvas-wrap three-d-canvas-wrap"><canvas id="latticeCanvas" width="1100" height="650" tabindex="0" role="img" aria-label="可旋转的晶体模型：拖动或方向键旋转，加减键缩放"></canvas><div class="canvas-overlay"><span class="overlay-tag">a = <b id="overlayA">1.2</b> nm</span><span class="overlay-tag">|b₁| = <b id="overlayB"></b> nm⁻¹</span></div></div>
                 <div class="view-toolbar"><span>拖动 / 方向键旋转 · Ctrl+滚轮 / ± 缩放（普通滚轮滚动页面）</span><div><button id="zoomOut" aria-label="缩小模型">−</button><button id="zoomIn" aria-label="放大模型">＋</button><button id="viewOblique">斜视</button><button id="viewTop">俯视</button><button id="viewFront">正视</button></div></div>
                 <p class="model-status" id="sceneNote" aria-live="polite"></p>
@@ -232,7 +233,31 @@
       <footer class="footer"><span>物理空间实验室 · 让模型成为你的第二双眼睛</span><span>本地运行 · 核心功能无需 AI</span></footer>
     </main>
   </div>
-  <div class="toast" id="toast"></div>
+        <div class="toast" id="toast"></div>
+        <div class="help-overlay hidden" id="helpOverlay" role="dialog" aria-modal="true">
+          <div class="help-card panel">
+            <button class="help-close" id="helpClose" aria-label="关闭帮助">×</button>
+            <div class="eyebrow"><span class="pulse"></span> HOW TO USE</div>
+            <h2 style="margin:10px 0 4px;font-size:24px;letter-spacing:-.03em">三步上手物理空间实验室</h2>
+            <div class="help-steps">
+              <div class="insight-step"><span class="step-index">1</span><div><strong>先预测</strong><p>每个模块都有「预测挑战」卡片：凭直觉先选一个答案。猜错正是学习的开始——反馈会告诉你去哪里验证。</p></div></div>
+              <div class="insight-step"><span class="step-index">2</span><div><strong>动手验证</strong><p>点反馈里的「→ 去验证」，或直接拖滑块、切视图、旋转模型，亲眼看物理量怎么变。</p></div></div>
+              <div class="insight-step"><span class="step-index">3</span><div><strong>追踪掌握</strong><p>「学习记录」页实时汇总 9 个概念：亮起 = 已掌握；暗着的概念就是你的下一个目标。</p></div></div>
+            </div>
+            <div id="helpReference" hidden>
+              <div class="insight-divider"></div>
+              <h3 style="font-size:13px;margin:0 0 8px">模块速查</h3>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">晶格与倒格子</b> —— 左栏调参数；右侧五个视图（晶胞/分层堆叠/最近邻/双空间/倒格子）随便切，数据就在画布旁的模式侧栏。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">晶系与布拉维</b> —— 七大晶系与 14 种布拉维格子速查，配合晶格页食用。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">指数与复指数</b> —— 左侧滑块调 λ 与 ω，右侧「提示」按钮随时给你当前读数的说理。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">声子与色散</b> —— 调质量/劲度/波数/链长，看色散曲线和原子链动画（拉到边界会变成驻波）。</p>
+              <p class="control-help" style="margin:0 0 10px"><b style="color:#b9c7d4">学习记录</b> —— 概念掌握度与答题历史，只存在你的浏览器本机。</p>
+              <h3 style="font-size:13px;margin:0 0 6px">晶格画布快捷操作</h3>
+              <p class="control-help" style="margin:0 0 10px">拖动或方向键旋转 · Ctrl+滚轮 或 ± 缩放 · 普通滚轮滚动页面 · 「◎ 记录状态」保存视角，之后可一键恢复</p>
+            </div>
+            <div class="help-actions"><button class="primary-button" id="helpStart">开始晶格实验 →</button><button class="outline-button" id="helpBrowse">我自己逛逛</button></div>
+          </div>
+        </div>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

@@ -201,3 +201,20 @@ details.why p { color: #8a9bad; font-size: 10.5px; line-height: 1.75; margin: 7p
 .roadmap-list li { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
 .roadmap-list b { color: var(--cyan); font-size: 12px; }
 .roadmap-list span { color: #8a9bad; font-size: 11px; line-height: 1.6; }
+
+/* ---------- 0.4.1 新手引导：帮助浮层 + 任务清单 ---------- */
+.help-overlay { position: fixed; inset: 0; background: rgba(4,10,17,.72); backdrop-filter: blur(3px); z-index: 40; display: grid; place-items: center; padding: 20px; }
+.help-overlay.hidden { display: none; }
+.help-card { position: relative; width: min(580px, 94vw); max-height: 88vh; overflow-y: auto; padding: 26px 28px; }
+.help-close { position: absolute; top: 12px; right: 14px; border: 0; background: transparent; color: #7b8ba0; font-size: 22px; cursor: pointer; line-height: 1; }
+.help-close:hover { color: var(--cyan); }
+.help-steps { margin-top: 14px; }
+.help-actions { display: flex; gap: 12px; align-items: center; margin-top: 20px; }
+.newbie-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 8px 12px; margin-bottom: 10px; border: 1px dashed rgba(118,227,209,.35); border-radius: 8px; background: rgba(118,227,209,.05); font-size: 11px; color: #a5b3c1; }
+.newbie-bar .nb-title { color: var(--cyan); font-weight: 700; letter-spacing: .06em; }
+.newbie-bar .nb-item { display: inline-flex; align-items: center; gap: 5px; }
+.newbie-bar .nb-item i { font-style: normal; color: #65758c; }
+.newbie-bar .nb-item.done { color: var(--cyan); }
+.newbie-bar .nb-item.done i { color: var(--cyan); }
+.newbie-bar .nb-close { margin-left: auto; border: 0; background: transparent; color: #7b8ba0; font-size: 16px; cursor: pointer; line-height: 1; }
+.newbie-bar .nb-close:hover { color: var(--cyan); }

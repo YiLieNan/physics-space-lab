@@ -119,6 +119,8 @@ export function addQuizRecord(qid, concept, correct) {
   state.log.unshift({ qid, concept, correct: !!correct, at: new Date().toISOString() });
   if (state.log.length > 300) state.log.length = 300;
   save(state);
+  // 广播给新手任务清单等监听者
+  window.dispatchEvent(new CustomEvent('quiz-answer', { detail: { qid, concept, correct: !!correct } }));
 }
 export function clearQuizRecords() {
   save({ latest: {}, log: [] });
