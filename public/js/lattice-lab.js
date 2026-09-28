@@ -195,6 +195,7 @@ function updateFacts() {
   const set=(id,value)=>{const e=document.getElementById(id);if(e)e.textContent=value;};
   set('factStructure',d.label+' · '+state.structure.toUpperCase()); set('factAtoms',String(d.conventionalAtoms));set('factCount',d.count);set('factCoordination',String(d.coordination));set('factPacking',(d.packingFraction*100).toFixed(1)+'%');set('factContact',d.contactDirection);set('factRadiusRule',d.radiusRule);set('factLayerSpacing','沿 '+d.direction+' · '+d.layerGeometry+' · 层间距 '+d.layerSpacing);set('stackingDirection',d.direction+' · '+d.layerGeometry);set('stackSequence',Array.from({length:Math.min(6,state.stackLayers)},(_,i)=>stackLabel(state.structure,i)).join(' → '));set('stackingNote',d.stackNote);set('factReciprocal',state.structure.toUpperCase()+' ↔ '+d.reciprocalClass);set('factReciprocalText',state.structure==='sc'?'SC 的倒格子仍是 SC。':state.structure==='bcc'?'BCC 的倒格子为 FCC。':'FCC 的倒格子为 BCC。');set('factModelCheck',dualityError(state.structure,state.a).toExponential(1));set('reciprocalSideValue',side.toFixed(2)+' nm⁻¹');set('primitiveVolumeValue',cellVolume(primitiveVectors(state.structure,state.a)).toFixed(3)+' nm³');set('overlayA',state.a.toFixed(1));set('overlayB',length(rv[0]).toFixed(2));set('latticeAValue',state.a.toFixed(1)+' nm');set('latticeLayersValue',state.extent+' × '+state.extent+' × '+state.extent+' 晶胞');
   set('vectorReadout',rv.map((v,i)=>'b'+(i+1)+' = ('+v.x.toFixed(3)+', '+v.y.toFixed(3)+', '+v.z.toFixed(3)+') nm⁻¹').join('\n'));
+  set('pnContact',d.contactDirection);set('pnRadius',d.radiusRule);set('pnCoordination',String(d.coordination));
   const note=document.getElementById('radiusNote');if(note)note.textContent=state.atomStyle==='contact'?'按理想硬球半径绘制；接触线与球面仅用于教学观察。':'缩小球只为避免遮住内部点位；是否接触请看接触线和公式。';
   const sl=document.getElementById('stackLayersValue');if(sl)sl.textContent=state.stackLayers+' 层'; const se=document.getElementById('stackExpansionValue');if(se)se.textContent=state.stackExpansion.toFixed(2)+' ×';
 }
@@ -202,6 +203,7 @@ function updateModeUI() {
   const labels={real:'常规晶胞 · 原子在哪里',stacking:'分层堆叠 · 相邻层怎样错开',neighbors:'最近邻 · 配位数来自哪里',compare:'真实空间 ↔ 倒空间',reciprocal:'倒格子 · 周期性的波矢点'};
   const notes={real:'先确认常规晶胞中角点、体心和面心的位置。',stacking:'每一层来自同一个三维晶格；拉开层间距只是为了看清错位。',neighbors:'虚线连接中心原子和最近邻，数量应与结构档案一致。',compare:'左右不是两种材料，而是同一个周期性在 r 空间与 k 空间的两种表达。',reciprocal:'倒格点不是原子；它们由原胞基矢的叉乘关系生成。'};
   $$('#latticeView [data-lattice-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.latticeMode===state.mode);b.setAttribute('aria-pressed',String(b.dataset.latticeMode===state.mode));});
+  $$('#latticeView .mode-panel').forEach(p=>p.classList.toggle('hidden',p.dataset.modePanel!==state.mode));
   $('#latticeStageTitle').textContent=labels[state.mode]; $('#sceneNote').textContent=notes[state.mode]; $('#stackControls').classList.toggle('hidden',state.mode!=='stacking'); $('#geometryControls').classList.toggle('hidden',state.mode==='stacking'); $('#extentControl').classList.toggle('hidden',state.mode==='stacking');
 }
 function draw() {
@@ -230,7 +232,6 @@ export function initLatticeLab({showToast}) {
   $('#stackLayers').addEventListener('input',e=>{state.stackLayers=Number(e.target.value);update();});
   $('#stackExpansion').addEventListener('input',e=>{state.stackExpansion=Number(e.target.value);update();});
   $$('#latticeView [data-lattice-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.latticeMode;update();}));
-  $('#openStacking').addEventListener('click',()=>{state.mode='stacking';update();});
   ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).addEventListener('change',e=>{state[id]=e.target.checked;requestDraw();}));
   $('#zoomOut').addEventListener('click',()=>{state.zoom=Math.max(.65,state.zoom*.9);requestDraw();});$('#zoomIn').addEventListener('click',()=>{state.zoom=Math.min(1.8,state.zoom*1.1);requestDraw();});
   $('#viewOblique').addEventListener('click',()=>setView('oblique'));$('#viewTop').addEventListener('click',()=>setView('top'));$('#viewFront').addEventListener('click',()=>setView('front'));

@@ -118,31 +118,70 @@
       </section>
 
       <section class="page-section hidden" id="latticeView">
-        <div class="section-intro compact-intro"><div><div class="eyebrow"><span class="pulse"></span> MODEL 01 · CRYSTAL GEOMETRY</div><h1>先看结构，再理解倒空间</h1><p>拆开原子层，观察相邻原子，再把真实晶格与倒格子逐一对应。</p></div><div class="model-chip">三维坐标 · 透视投影</div></div>
-        <div class="experiment-layout crystal-layout">
-          <aside class="control-panel panel">
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 01 · CRYSTAL GEOMETRY</div><h1>先看结构，再理解倒空间</h1></div><p class="intro-line">拆开原子层，观察相邻原子，再把真实晶格与倒格子逐一对应。</p><div class="model-chip">三维坐标 · 透视投影</div></div>
+        <div class="lab-grid">
+          <aside class="control-rail panel">
             <div class="panel-head"><div><span class="eyebrow muted">MODEL SETTINGS</span><h3>选择你的晶体</h3></div><button class="reset-button" id="resetLattice">重置</button></div>
             <div class="control-group"><label for="structureSelect">晶格类型</label><select id="structureSelect"><option value="sc">简单立方 SC</option><option value="bcc">体心立方 BCC</option><option value="fcc">面心立方 FCC</option></select></div>
             <div class="control-group"><div class="range-label"><label for="latticeA">常规晶胞边长 a</label><output id="latticeAValue">1.2 nm</output></div><input id="latticeA" type="range" min="0.4" max="2.4" step="0.1" value="1.2" /></div>
             <div class="control-group" id="extentControl"><div class="range-label"><label for="latticeLayers">点阵范围</label><output id="latticeLayersValue">1 × 1 × 1 晶胞</output></div><input id="latticeLayers" type="range" min="1" max="3" step="1" value="1" /></div>
             <div class="control-group"><label for="atomStyle">原子显示</label><select id="atomStyle"><option value="small">缩小球 · 看清内部</option><option value="contact">接触球 · 理想硬球半径</option></select><p class="control-help" id="radiusNote">缩小球仅显示 30% 半径，不用于判断接触。</p></div>
             <div class="control-group" id="geometryControls"><label>几何辅助</label><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="showCell" checked /><span class="toggle-switch"></span><span>常规晶胞（实线）</span></label><label class="toggle-row"><input type="checkbox" id="showVectors" /><span class="toggle-switch"></span><span>原胞与基矢（虚线）</span></label><label class="toggle-row"><input type="checkbox" id="showPlane" /><span class="toggle-switch"></span><span>常规坐标 (111) 截面</span></label></div></div>
-            <div id="stackControls" class="hidden"><div class="control-group"><div class="range-label"><label for="stackLayers">逐层搭建</label><output id="stackLayersValue">4 层</output></div><input id="stackLayers" type="range" min="1" max="6" step="1" value="4" /></div><div class="control-group"><div class="range-label"><label for="stackExpansion">分层展开</label><output id="stackExpansionValue">1.00 ×</output></div><input id="stackExpansion" type="range" min="1" max="2.5" step="0.05" value="1" /><p class="control-help">1× 为真实层距；拉开只方便观察，不是晶体变形实验。</p></div></div>
-            <div class="structure-facts" aria-live="polite"><div class="fact-heading"><span>结构档案</span><b id="factStructure"></b></div><div class="fact-row"><span>晶胞有效原子数</span><strong id="factAtoms"></strong></div><p class="control-help" id="factCount"></p><div class="fact-row"><span>最近邻配位数</span><strong id="factCoordination"></strong></div><details class="why"><summary>为什么是 6 / 8 / 12？</summary><p>配位数 = 最近邻原子的个数，由最近邻落在哪个方向决定：SC 的最近邻沿立方边（2r = a），一个原子有 ±x、±y、±z 共 6 个；BCC 的最近邻沿 4 条体对角线（4r = √3a），角点到体心共 8 个；FCC 的最近邻沿面对角线（4r = √2a），每个面心周围共 12 个。切到「最近邻」模式数连线即可核对。</p></details><div class="fact-row"><span>硬球堆积因子</span><strong id="factPacking"></strong></div><details class="why"><summary>堆积因子怎么算？</summary><p>堆积因子 = 晶胞内所有原子的体积之和 ÷ 晶胞体积 = N·(4/3)πr³ / a³。把半径关系代入：SC（N=1，2r=a）得 π/6 ≈ 52.4%；BCC（N=2，4r=√3a）得 √3π/8 ≈ 68.0%；FCC（N=4，4r=√2a）得 π/(3√2) ≈ 74.0%。FCC 最高——这就是"最密堆积"的来历。</p></details><div class="fact-row"><span>接触方向</span><strong id="factContact"></strong></div><div class="fact-row"><span>半径关系</span><strong id="factRadiusRule"></strong></div></div>
-            <div class="quiz-side"><div class="challenge-top"><span class="eyebrow muted">PREDICT FIRST</span><span class="challenge-state" id="latticeQuizState">未开始</span></div><div id="latticeQuizHost"></div><p class="control-help">答错不要紧：按反馈里的引导去操作验证，再回来重答。</p></div>
+            <div class="structure-facts compact" aria-live="polite"><div class="fact-heading"><span>结构档案</span><b id="factStructure"></b></div><p class="control-help" id="factCount"></p><div class="fact-grid"><div class="fact-row"><span>晶胞原子数</span><strong id="factAtoms"></strong></div><div class="fact-row"><span>配位数</span><strong id="factCoordination"></strong></div><div class="fact-row"><span>堆积因子</span><strong id="factPacking"></strong></div><div class="fact-row"><span>接触方向</span><strong id="factContact"></strong></div><div class="fact-row"><span>半径关系</span><strong id="factRadiusRule"></strong></div><div class="fact-row"><span>倒格子</span><strong id="factReciprocal"></strong></div></div></div>
           </aside>
-          <div class="lab-stage panel crystal-stage">
-            <div class="stage-top"><div><span class="eyebrow muted">EXPLORE THE STRUCTURE</span><h3 id="latticeStageTitle">常规晶胞 · 原子在哪里</h3></div><div class="stage-actions"><button class="stage-action" id="playLattice">▶ 自动旋转</button><button class="stage-action" id="snapshotLattice">◎ 记录状态</button></div></div>
+          <div class="stage-col panel">
+            <div class="stage-top"><div><span class="eyebrow muted">EXPLORE THE STRUCTURE</span><h3 id="latticeStageTitle">常规晶胞 · 原子在哪里</h3></div><div class="stage-actions"><button class="stage-action" id="playLattice">▶ 自动旋转</button><button class="stage-action" id="snapshotLattice">◎ 记录状态</button><button class="stage-action quiz-toggle" id="quizToggle" aria-expanded="false"><span class="material-quiz">✦</span>预测挑战 <span class="challenge-state" id="latticeQuizState">未开始</span></button></div></div>
             <div class="explore-tabs" role="group" aria-label="观察方式"><button data-lattice-mode="real" class="active" aria-pressed="true">01 晶胞</button><button data-lattice-mode="stacking" aria-pressed="false">02 分层堆叠</button><button data-lattice-mode="neighbors" aria-pressed="false">03 最近邻</button><button data-lattice-mode="compare" aria-pressed="false">04 双空间</button><button data-lattice-mode="reciprocal" aria-pressed="false">05 倒格子</button></div>
-            <div class="canvas-wrap three-d-canvas-wrap"><canvas id="latticeCanvas" width="1100" height="650" tabindex="0" role="img" aria-label="可旋转的晶体模型：拖动或方向键旋转，加减键缩放"></canvas><div class="canvas-overlay"><span class="overlay-tag">a = <b id="overlayA">1.2</b> nm</span><span class="overlay-tag">|b₁| = <b id="overlayB"></b> nm⁻¹</span></div></div>
-            <div class="view-toolbar"><span>拖动 / 方向键旋转 · Ctrl+滚轮 / ± 缩放（普通滚轮滚动页面）</span><div><button id="zoomOut" aria-label="缩小模型">−</button><button id="zoomIn" aria-label="放大模型">＋</button><button id="viewOblique">斜视</button><button id="viewTop">俯视</button><button id="viewFront">正视</button></div></div>
-            <p class="model-status" id="sceneNote" aria-live="polite"></p>
-            <div class="stage-legend"><span><i class="legend-dot real-dot"></i>角点 / A 层</span><span><i class="legend-dot exp-dot"></i>体心、面心 / B 层</span><span><i class="legend-dot reciprocal-dot"></i>倒格点 / C 层</span><span>辅助线透视可见；球面遮挡为近似</span></div>
+            <div class="stage-body">
+              <div class="canvas-col">
+                <div class="canvas-wrap three-d-canvas-wrap"><canvas id="latticeCanvas" width="1100" height="650" tabindex="0" role="img" aria-label="可旋转的晶体模型：拖动或方向键旋转，加减键缩放"></canvas><div class="canvas-overlay"><span class="overlay-tag">a = <b id="overlayA">1.2</b> nm</span><span class="overlay-tag">|b₁| = <b id="overlayB"></b> nm⁻¹</span></div></div>
+                <div class="view-toolbar"><span>拖动 / 方向键旋转 · Ctrl+滚轮 / ± 缩放（普通滚轮滚动页面）</span><div><button id="zoomOut" aria-label="缩小模型">−</button><button id="zoomIn" aria-label="放大模型">＋</button><button id="viewOblique">斜视</button><button id="viewTop">俯视</button><button id="viewFront">正视</button></div></div>
+                <p class="model-status" id="sceneNote" aria-live="polite"></p>
+                <div class="stage-legend"><span><i class="legend-dot real-dot"></i>角点 / A 层</span><span><i class="legend-dot exp-dot"></i>体心、面心 / B 层</span><span><i class="legend-dot reciprocal-dot"></i>倒格点 / C 层</span><span>辅助线透视可见；球面遮挡为近似</span></div>
+              </div>
+              <aside class="mode-rail" aria-live="polite">
+                <div class="mode-panel" data-mode-panel="real">
+                  <div class="mode-head"><span class="eyebrow muted">UNIT CELL</span><h4>接触与堆积</h4></div>
+                  <div class="fact-row"><span>接触方向</span><strong id="pnContact"></strong></div>
+                  <div class="fact-row"><span>半径关系</span><strong id="pnRadius"></strong></div>
+                  <details class="why"><summary>堆积因子怎么算？</summary><p>堆积因子 = 晶胞内所有原子的体积之和 ÷ 晶胞体积 = N·(4/3)πr³ / a³。把半径关系代入：SC（N=1，2r=a）得 π/6 ≈ 52.4%；BCC（N=2，4r=√3a）得 √3π/8 ≈ 68.0%；FCC（N=4，4r=√2a）得 π/(3√2) ≈ 74.0%。FCC 最高——这就是"最密堆积"的来历。</p></details>
+                  <p class="control-help">勾选左侧「常规坐标 (111) 截面」可在画面中显示米勒指数 (111) 的三角截面；「接触球」显示方式下球面相切即对应半径关系。</p>
+                </div>
+                <div class="mode-panel hidden" data-mode-panel="stacking">
+                  <div class="mode-head"><span class="eyebrow muted">STACKING</span><h4>层序与层距</h4></div>
+                  <div id="stackControls"><div class="control-group"><div class="range-label"><label for="stackLayers">逐层搭建</label><output id="stackLayersValue">4 层</output></div><input id="stackLayers" type="range" min="1" max="6" step="1" value="4" /></div><div class="control-group"><div class="range-label"><label for="stackExpansion">分层展开</label><output id="stackExpansionValue">1.00 ×</output></div><input id="stackExpansion" type="range" min="1" max="2.5" step="0.05" value="1" /><p class="control-help">1× 为真实层距；拉开只方便观察，不是晶体变形实验。</p></div></div>
+                  <b class="stack-sequence" id="stackSequence"></b>
+                  <div class="fact-row"><span>堆叠方向</span><strong id="stackingDirection"></strong></div>
+                  <div class="fact-row"><span>层间距</span><strong id="factLayerSpacing"></strong></div>
+                  <canvas id="stackingCanvas" width="400" height="270" role="img" aria-label="各层沿堆叠法向投影，颜色区分 A B C；相同层位置重合"></canvas>
+                  <p id="stackingNote"></p>
+                  <p class="control-help">下图把各层投影到同一平面，没有人为横移；同位置重复层会重合。不同颜色是层位，不是不同元素。</p>
+                </div>
+                <div class="mode-panel hidden" data-mode-panel="neighbors">
+                  <div class="mode-head"><span class="eyebrow muted">NEAREST NEIGHBORS</span><h4>配位数</h4></div>
+                  <div class="big-fact"><b id="pnCoordination"></b><span>个最近邻</span></div>
+                  <details class="why" open><summary>为什么是 6 / 8 / 12？</summary><p>配位数 = 最近邻原子的个数，由最近邻落在哪个方向决定：SC 的最近邻沿立方边（2r = a），一个原子有 ±x、±y、±z 共 6 个；BCC 的最近邻沿 4 条体对角线（4r = √3a），角点到体心共 8 个；FCC 的最近邻沿面对角线（4r = √2a），每个面心周围共 12 个。切结构数连线即可核对。</p></details>
+                </div>
+                <div class="mode-panel hidden" data-mode-panel="compare">
+                  <div class="mode-head"><span class="eyebrow muted">REAL ↔ RECIPROCAL</span><h4>一个周期性，两种空间</h4></div>
+                  <div class="formula">a ↔ 1/a</div>
+                  <p id="factReciprocalText"></p>
+                  <p class="control-help">左右不是两种材料，而是同一个周期性在 r 空间与 k 空间的两种表达。拖动 a 滑块：左侧变宽的同时右侧变紧。</p>
+                </div>
+                <div class="mode-panel hidden" data-mode-panel="reciprocal">
+                  <div class="mode-head"><span class="eyebrow muted">RECIPROCAL LATTICE</span><h4>倒格子不是另一堆原子</h4></div>
+                  <div class="formula">aᵢ · bⱼ = 2πδᵢⱼ</div>
+                  <div class="fact-row"><span>常规倒晶胞边长</span><strong id="reciprocalSideValue"></strong></div>
+                  <div class="fact-row"><span>原胞体积 V</span><strong id="primitiveVolumeValue"></strong></div>
+                  <div class="fact-row"><span>对偶残差（非全模型认证）</span><strong id="factModelCheck"></strong></div>
+                  <details><summary>查看当前基矢与约定</summary><pre id="vectorReadout"></pre><p>真实空间 nm，倒空间 nm⁻¹，采用 2π 约定。(111) 指常规立方坐标，不是原胞指标。</p></details>
+                  <details class="why"><summary>为什么 BCC ↔ FCC 互为倒格子？</summary><p>倒格子基矢由原胞基矢叉乘而来（b₁ = 2π(a₂×a₃)/V）：对 BCC 的原胞做叉乘，得到的 b₁/b₂/b₃ 恰好构成一张 FCC 点阵；反之亦然。直觉版本：正格子越"密"（点越多），倒格子越"疏"（点越少），SC 的倒格子仍是 SC 就是"不变则不变"。</p></details>
+                  <p class="control-help">每个点是满足周期条件的波矢 G；小球只标位置，不代表原子半径。未模拟电子云、衍射强度或热振动；AI 不参与几何计算。</p>
+                </div>
+              </aside>
+            </div>
+            <div class="quiz-drawer" id="quizDrawer" aria-hidden="true"><div class="quiz-drawer-head"><span class="eyebrow muted">PREDICT BEFORE YOU DRAG</span><button class="stage-action" id="quizDrawerClose" aria-label="关闭预测挑战">✕ 关闭</button></div><p class="control-help">答错不要紧：按反馈里的引导去操作验证（会自动关掉抽屉并切换视图），再回来重答。</p><div id="latticeQuizHost"></div></div>
           </div>
-        </div>
-        <div class="crystal-explain-grid">
-          <section class="panel layer-explanation"><div class="panel-head"><div><span class="eyebrow muted">LAYER REGISTRY</span><h3>为什么不是同一种堆叠？</h3></div><b id="stackingDirection"></b></div><div class="layer-explanation-body"><canvas id="stackingCanvas" width="400" height="270" role="img" aria-label="各层沿堆叠法向投影，颜色区分 A B C；相同层位置重合"></canvas><div><div class="stack-sequence" id="stackSequence"></div><p id="stackingNote"></p><p id="factLayerSpacing"></p><p class="control-help">左图把各层投影到同一平面，没有人为横移。不同颜色是层位，不是不同元素；同位置重复层会重合。三维分层视图可拉开观察。</p><button class="outline-button" id="openStacking">打开分层堆叠 →</button></div></div></section>
-          <section class="panel verification-panel"><div class="panel-head"><div><span class="eyebrow muted">CHECK THE GEOMETRY</span><h3>倒格子不是另一堆原子</h3></div><b id="factReciprocal"></b></div><p>每个点是满足周期条件的波矢 G；小球只标位置，不代表原子半径。</p><div class="formula">aᵢ · bⱼ = 2πδᵢⱼ</div><p id="factReciprocalText"></p><details class="why"><summary>为什么 BCC ↔ FCC 互为倒格子？</summary><p>倒格子基矢由原胞基矢叉乘而来（b₁ = 2π(a₂×a₃)/V）：对 BCC 的原胞做叉乘，得到的 b₁/b₂/b₃ 恰好构成一张 FCC 点阵；反之亦然。直觉版本：正格子越"密"（点越多），倒格子越"疏"（点越少），SC 的倒格子仍是 SC 就是"不变则不变"。切到「倒格子」模式看三种结构的点阵形状。</p></details><div class="fact-row"><span>常规倒晶胞边长</span><strong id="reciprocalSideValue"></strong></div><div class="fact-row"><span>原胞体积 V</span><strong id="primitiveVolumeValue"></strong></div><div class="fact-row"><span>数值对偶残差（不是全模型认证）</span><strong id="factModelCheck"></strong></div><details><summary>查看当前基矢与约定</summary><pre id="vectorReadout"></pre><p>真实空间 nm，倒空间 nm⁻¹，采用 2π 约定。(111) 指常规立方坐标，不是原胞指标。</p></details><p class="control-help">仅含单原子 SC / BCC / FCC 理想周期晶格；未模拟材料电子云、衍射强度或热振动。AI 不参与几何计算。</p></section>
         </div>
       </section>
 

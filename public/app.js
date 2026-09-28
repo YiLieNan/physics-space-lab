@@ -57,8 +57,20 @@ initLatticeLab({ showToast });
 initLatticeQuiz(goVerify);
 initExponentialQuiz(goVerify);
 
-// 判题反馈的「→ 去验证」动线：一键切换到对应视图并滚到画布；晶格页题卡就在画布旁，答题验证零滚动
+// 预测挑战抽屉：舞台右上按钮开合；「→ 去验证」先关抽屉再切模式，保证画布可见
+const quizDrawer = $('#quizDrawer');
+const quizToggle = $('#quizToggle');
+function setQuizDrawer(open) {
+  quizDrawer?.classList.toggle('open', open);
+  quizDrawer?.setAttribute('aria-hidden', String(!open));
+  quizToggle?.setAttribute('aria-expanded', String(open));
+}
+quizToggle?.addEventListener('click', () => setQuizDrawer(!quizDrawer?.classList.contains('open')));
+$('#quizDrawerClose')?.addEventListener('click', () => setQuizDrawer(false));
+
+// 判题反馈的「→ 去验证」动线：一键切换到对应视图并滚到画布；晶格页题卡在抽屉里，跳转前先收起
 function goVerify(act) {
+  setQuizDrawer(false);
   if (act === 'exp-controls') { $('#expCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   setLatticeMode(act);
   $('#latticeCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
