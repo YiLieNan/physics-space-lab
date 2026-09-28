@@ -1,8 +1,8 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.5.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.5.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.5.0';
-import { initFourierLab } from './js/fourier.js?v=0.5.0';
-import { initBandLab } from './js/band.js?v=0.5.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.5.1';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.5.1';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.5.1';
+import { initFourierLab } from './js/fourier.js?v=0.5.1';
+import { initBandLab } from './js/band.js?v=0.5.1';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
