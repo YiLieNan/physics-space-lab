@@ -1,8 +1,8 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.5.1';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.5.1';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.5.1';
-import { initFourierLab } from './js/fourier.js?v=0.5.1';
-import { initBandLab } from './js/band.js?v=0.5.1';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.5.2';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.5.2';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.5.2';
+import { initFourierLab } from './js/fourier.js?v=0.5.2';
+import { initBandLab } from './js/band.js?v=0.5.2';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -76,12 +76,33 @@ function renderTaskBar() {
   if (localStorage.getItem(TASKS_HIDDEN_KEY)) { bar.hidden = true; return; }
   const allDone = Object.values(taskState).every(Boolean);
   if (allDone) { bar.hidden = true; localStorage.setItem(TASKS_HIDDEN_KEY, '1'); return; }
-  const items = [['predict', '做一道预测'], ['slider', '拖一次 a 滑块'], ['mode', '切一个视图'], ['correct', '答对一题']];
-  bar.innerHTML = `<b class="nb-title">新手任务</b>` + items.map(([k, label]) =>
-    `<span class="nb-item${taskState[k] ? ' done' : ''}"><i>${taskState[k] ? '✓' : '□'}</i>${label}</span>`).join('')
+  // 未完成的任务可以点击：自动高亮对应控件（或打开预测抽屉），不用猜"a 滑块"是什么
+  const items = [
+    ['predict', '做一道预测', '在「预测挑战」抽屉里凭直觉选一个答案', () => setQuizDrawer(true)],
+    ['slider', '拖一次「晶胞边长」滑块', '就是左栏的 a 滑块：拖动它，看模型变大、右上角 |b₁| 变小', () => pulseControl($('#latticeA')?.closest('.control-group'))],
+    ['mode', '换一个观察视图', '画布上方的 01–05 标签：晶胞 / 分层堆叠 / 最近邻 / 双空间 / 倒格子', () => pulseControl($('.explore-tabs'))],
+    ['correct', '答对一题', '答错也没关系，反馈会告诉你去哪验证', () => setQuizDrawer(true)]
+  ];
+  bar.innerHTML = `<b class="nb-title">新手任务</b>` + items.map(([k, label, tip]) => {
+    if (taskState[k]) return `<span class="nb-item done"><i>✓</i>${label}</span>`;
+    const it = items.find(([kk]) => kk === k);
+    return `<button class="nb-item" data-task="${k}" title="${it[2]}">□ ${label}</button>`;
+  }).join('')
     + `<button class="nb-close" id="nbClose" aria-label="收起新手任务">×</button>`;
   bar.hidden = false;
+  bar.querySelectorAll('.nb-item[data-task]').forEach((b) => b.addEventListener('click', () => {
+    items.find(([k]) => k === b.dataset.task)[3]?.();
+  }));
   $('#nbClose')?.addEventListener('click', () => { localStorage.setItem(TASKS_HIDDEN_KEY, '1'); bar.hidden = true; });
+}
+// 把视线引到目标控件：闪两下描边并滚动到可见位置
+function pulseControl(el) {
+  if (!el) return;
+  el.classList.remove('task-hint-pulse');
+  void el.offsetWidth; // 重置动画
+  el.classList.add('task-hint-pulse');
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  setTimeout(() => el.classList.remove('task-hint-pulse'), 2600);
 }
 function completeTask(key) {
   if (taskState[key]) return;
