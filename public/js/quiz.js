@@ -71,6 +71,38 @@ export const QUESTIONS = {
       ]
     }
   ],
+  ft: [
+    {
+      qid: 'ft-peak-spacing', concept: '傅里叶变换',
+      prompt: '一维原子链（间距 a）的傅里叶变换里，峰与峰的间距是多少？',
+      go: { act: 'ft-peaks', label: '去数一数峰间距' },
+      options: [
+        { label: '2π/a', correct: true, explain: '正确。间距 a 的 δ 串，变换仍是间距 2π/a 的 δ 串——这串峰就是一维倒格子。"倒"字的数学来源正是傅里叶变换。' },
+        { label: 'π/a', correct: false, explain: 'π/a 是布里渊区边界，不是峰间距。对比晶格页：常规倒晶胞边长是 2π/a。' },
+        { label: '1/a', correct: false, explain: '差一个 2π：傅里叶变换约定里带的 2π 正是倒格矢 G=2π/a 的来源。' }
+      ]
+    },
+    {
+      qid: 'ft-size', concept: '傅里叶变换',
+      prompt: '原子数 N 变小（晶体变小），倒空间的峰会？',
+      go: { act: 'ft-small', label: '去把 N 调小看峰宽' },
+      options: [
+        { label: '变宽——峰宽 ∝ 1/N', correct: true, explain: '正确。有限长链的峰宽约 4π/(Na)：晶粒越小，衍射峰越宽。这是 XRD 测晶粒大小的原理。' },
+        { label: '变窄变尖', correct: false, explain: '反了——N 越大峰越尖，N→∞ 才回到理想 δ。无限晶体的完美周期性在现实中不存在。' },
+        { label: '峰的位置移动', correct: false, explain: '峰位只由周期 a 决定（2π/a 的整数倍），N 只影响峰的宽窄。' }
+      ]
+    },
+    {
+      qid: 'ft-scaling', concept: '傅里叶变换',
+      prompt: '原子间距 a 变大，倒空间的峰间距会？',
+      go: { act: 'ft-peaks', label: '去调 a 验证' },
+      options: [
+        { label: '变小（峰靠得更近）', correct: true, explain: '正确。峰间距 = 2π/a：正空间拉长，倒空间压缩。傅里叶变换的尺度反变关系。' },
+        { label: '变大', correct: false, explain: '尺度反变——a 在分母上。这与晶格页"a 增大 → |b| 变小"是同一件事的数学根源。' },
+        { label: '不变', correct: false, explain: 'a 只出现在分母 2π/a 里，峰间距必然随之变化。' }
+      ]
+    }
+  ],
   formula: [
     {
       qid: 'fourier-n', concept: '傅里叶合成',
@@ -172,6 +204,7 @@ export function pickDailyQuestion() {
     ...QUESTIONS.exponential.map((q) => ({ q })),
     ...QUESTIONS.formula.map((q) => ({ q })),
     ...QUESTIONS.band.map((q) => ({ q })),
+    ...QUESTIONS.ft.map((q) => ({ q })),
     ...QUESTIONS.phonon.map((q) => ({ q }))
   ];
   const mastery = (q) => {
@@ -285,6 +318,10 @@ export function initFormulaQuiz(onAction) {
 export function initBandQuiz(onAction) {
   const host = $('#bandQuizHost');
   if (host) renderQuiz(host, QUESTIONS.band, $('#bandQuizState'), onAction);
+}
+export function initFTQuiz(onAction) {
+  const host = $('#ftQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.ft, $('#ftQuizState'), onAction);
 }
 // AI 出题（app.js 把 AI 返回的 JSON 映射为题目对象后调用）；判题与记录仍走本地 renderQuiz
 export function renderAdaptedQuestion(host, question, onAction) {

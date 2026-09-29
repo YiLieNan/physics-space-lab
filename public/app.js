@@ -1,9 +1,10 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.6.5';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, pickDailyQuestion, renderAdaptedQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.6.5';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.6.5';
-import { initFourierLab } from './js/fourier.js?v=0.6.5';
-import { initBandLab } from './js/band.js?v=0.6.5';
-import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.6.5';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.7.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.7.0';
+import { initFourierFTLab, setFTG } from './js/fourierFT.js?v=0.7.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.7.0';
+import { initFourierLab } from './js/fourier.js?v=0.7.0';
+import { initBandLab } from './js/band.js?v=0.7.0';
+import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.7.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -11,6 +12,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const views = {
   overview: { section: 'overviewView', label: '首页总览' },
   lattice: { section: 'latticeView', label: '晶格与倒格子' },
+  ft: { section: 'ftView', label: '倒格子与傅里叶' },
   systems: { section: 'systemsView', label: '晶系与布拉维' },
   exponential: { section: 'exponentialView', label: '指数与复指数' },
   phonon: { section: 'phononView', label: '声子与色散' },
@@ -134,6 +136,7 @@ initLatticeLab({ showToast });
 initPhononLab({ showToast });
 initFourierLab({ showToast });
 initBandLab({ showToast });
+initFourierFTLab({ showToast });
 initAIPanel();
 $('#aiButton')?.addEventListener('click', () => openAIPanel());
 window.__aiContext = buildAIContext();
@@ -142,6 +145,7 @@ initExponentialQuiz(goVerify);
 initPhononQuiz(goPhonon);
 initFormulaQuiz(goFormula);
 initBandQuiz(goBand);
+initFTQuiz(goFT);
 
 // 公式台/能带页「→ 去验证」：按动线调参数
 function goFormula(act) {
@@ -155,6 +159,13 @@ function goBand(act) {
   const el = $('#bandNe'); const target = act === 'band-fill2' ? '2' : act === 'band-fill1' ? '1' : null;
   if (el && target) { el.value = target; el.dispatchEvent(new Event('input', { bubbles: true })); }
   $('#bandCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function goFT(act) {
+  const view = document.getElementById('ftView');
+  if (view?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="ft"]')?.click();
+  if (act === 'ft-small') { const el = $('#ftN'); if (el) { el.value = 2; el.dispatchEvent(new Event('input', { bubbles: true })); } }
+  else if (act === 'ft-peaks') { const el = $('#ftG'); if (el) { el.value = 1; el.dispatchEvent(new Event('input', { bubbles: true })); } }
+  $('#ftCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 // 预测挑战抽屉：舞台右上按钮开合；「→ 去验证」先关抽屉再切模式，保证画布可见
@@ -195,7 +206,7 @@ $('#expHint')?.addEventListener('click', () => {
   box.hidden = false;
 });
 
-// 首页学习进度：概念掌握度聚合（晶格 4 + 指数 2 + 声子 3 = 9 个概念节点）
+// 首页学习进度：概念掌握度聚合（17 个概念节点，随模块扩展自动纳入）
 function renderOverviewProgress() {
   const mastery = getMastery();
   const find = (c) => mastery.find((m) => m.concept === c) || { solved: 0, total: 0 };
@@ -204,7 +215,8 @@ function renderOverviewProgress() {
     { id: 'pathStatusExp', concepts: ['指数衰减', '复指数旋转'] },
     { id: 'pathStatusPhonon', concepts: ['色散关系', '群速度', '长波极限'] },
     { id: 'pathStatusFormula', concepts: ['傅里叶合成'] },
-    { id: 'pathStatusBand', concepts: ['能带宽度', '填充与导电'] }
+    { id: 'pathStatusBand', concepts: ['能带宽度', '填充与导电'] },
+    { id: 'pathStatusFT', concepts: ['傅里叶变换'] }
   ].map((n) => {
     const st = n.concepts.reduce((a, c) => a + find(c).solved, 0);
     const tt = n.concepts.reduce((a, c) => a + find(c).total, 0);
@@ -341,6 +353,7 @@ function buildAIContext() {
   const visible = (id) => !document.getElementById(id)?.classList.contains('hidden');
   const ctx = [];
   if (visible('latticeView')) ctx.push(`页面=晶格与倒格子；结构=${pick('factStructure')}；配位数=${pick('factCoordination')}；堆积因子=${pick('factPacking')}；接触=${pick('factContact')}；当前视图=${pick('latticeStageTitle')}；a=${pick('overlayA')}nm`);
+  else if (visible('ftView')) ctx.push(`页面=倒格子与傅里叶（正空间 δ 串 ↔ 倒空间 |FT|）；N=${pick('ftNValue')}；a=${pick('ftAValue')}；峰间距=${pick('ftPeak')}；峰宽=${pick('ftWidth')}`);
   else if (visible('phononView')) ctx.push(`页面=声子与色散；ω_max=${pick('phWmax')}；当前ω=${pick('phOmega')}；群速度=${pick('phVg')}；k=${pick('phKValue')}`);
   else if (visible('bandView')) ctx.push(`页面=能带与费米面；带宽=${pick('bandWidthValue')}；E_F=${pick('bandEFValue')}；填充率=${pick('bandFillValue')}`);
   else if (visible('formulaView')) ctx.push(`页面=公式实验台（傅里叶合成）；最高谐波=${pick('fourierNValue')}`);

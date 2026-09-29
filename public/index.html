@@ -22,7 +22,8 @@
       <nav class="nav-list" aria-label="主导航">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>首页总览</span><small>01</small></button>
         <button class="nav-item" data-view="lattice"><span class="nav-icon">◈</span><span>晶格与倒格子</span><small>02</small></button>
-        <button class="nav-item" data-view="systems"><span class="nav-icon">◇</span><span>晶系与布拉维</span><small>03</small></button>
+        <button class="nav-item" data-view="ft"><span class="nav-icon">∬</span><span>倒格子与傅里叶</span><small>03</small></button>
+        <button class="nav-item" data-view="systems"><span class="nav-icon">◇</span><span>晶系与布拉维</span><small>04</small></button>
         <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span><small>04</small></button>
         <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span><small>05</small></button>
         <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span><small>06</small></button>
@@ -95,6 +96,11 @@
             <div class="path-number">05</div><div class="path-status planned" id="pathStatusBand">即将开放</div>
             <h3>能带与费米面</h3><p>电子填充决定金属还是绝缘体</p>
             <div class="path-footer"><span>3 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
+          </button>
+          <button class="path-card" data-jump="ft">
+            <div class="path-number">06</div><div class="path-status planned" id="pathStatusFT">即将开放</div>
+            <h3>倒格子与傅里叶</h3><p>亲手做一次正空间的傅里叶变换</p>
+            <div class="path-footer"><span>3 个概念 · 预计 12 分钟</span><span class="arrow">→</span></div>
           </button>
         </div>
 
@@ -188,6 +194,15 @@
             </div>
             <div class="quiz-drawer" id="quizDrawer" aria-hidden="true"><div class="quiz-drawer-head"><span class="eyebrow muted">PREDICT BEFORE YOU DRAG</span><button class="stage-action" id="quizDrawerClose" aria-label="关闭预测挑战">✕ 关闭</button></div><p class="control-help">答错不要紧：按反馈里的引导去操作验证（会自动关掉抽屉并切换视图），再回来重答。</p><div id="latticeQuizHost"></div></div>
           </div>
+        </div>
+      </section>
+
+      <section class="page-section hidden" id="ftView">
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 02B · FOURIER VIEW</div><h1>倒格子与傅里叶</h1></div><p class="intro-line">「倒格子是正格子的傅里叶变换」——这句话动手看一遍就懂：周期性的 δ 串，变换后还是周期性的 δ 串。</p><div class="model-chip">一维演示 · 通向衍射</div></div>
+        <div class="experiment-layout exponential-layout">
+          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>模型参数</h3></div><button class="reset-button" id="resetFT">重置</button></div><div class="control-group"><div class="range-label"><label for="ftN">原子数 N（链长）</label><output id="ftNValue">8 个</output></div><input id="ftN" type="range" min="2" max="32" step="1" value="8" /></div><div class="control-group"><div class="range-label"><label for="ftA">原子间距 a</label><output id="ftAValue">1.0 nm</output></div><input id="ftA" type="range" min="0.6" max="1.6" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="ftG">探针 G（π/a 为单位）</label><output id="ftGValue">1.00</output></div><input id="ftG" type="range" min="-2" max="2" step="0.02" value="1" /></div><div class="control-divider"></div><div class="mini-note"><span class="note-icon">↻</span><p>试一试：把 N 从 2 拉到 32，看峰从宽包变成尖峰；再数一数峰间距是不是 2π/a。</p></div></aside>
+          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>正空间 δ 串 ↔ 倒空间 |FT|</h3></div></div><div class="canvas-wrap"><canvas id="ftCanvas" width="900" height="470"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>|FT| 曲线</span><span><i class="legend-dot exp-dot"></i>倒格点 G=2πm/a</span><span><i class="legend-dot phase-dot"></i>探针</span></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">PHYSICS LENS</span><h3>数学透镜</h3></div></div><div class="formula-block"><div class="formula-label">有限链的变换</div><div class="formula">|FT| ∝ |sin(Nka/2)/sin(ka/2)|</div></div><div class="fact-row" style="margin-top:14px"><span>峰间距（= 倒格子周期）</span><strong id="ftPeak"></strong></div><div class="fact-row"><span>峰宽 FWHM ≈ 2.78/(Na)</span><strong id="ftWidth"></strong></div><div class="fact-row"><span>探针处 |FT|</span><strong id="ftProbe"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>周期进，周期出</strong><p>间距 a 的 δ 串，变换是间距 2π/a 的 δ 串——倒格子就是正格子的傅里叶像。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>有限 = 展宽</strong><p>真实晶体有限大，峰宽 ∝ 1/N。晶粒越小衍射峰越宽——XRD 测晶粒大小的原理。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到晶格页</strong><p>把 N 拉大，峰逼近 δ——三维晶体的倒格点在衍射实验里就是这么被"拍"出来的。</p></div></div><div class="insight-divider"></div><div class="challenge-top" style="margin-bottom:10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="ftQuizState">未开始</span></div><div id="ftQuizHost"></div></aside>
         </div>
       </section>
 
@@ -291,6 +306,7 @@
               <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">晶格与倒格子</b> —— 左栏调参数；右侧五个视图（晶胞/分层堆叠/最近邻/双空间/倒格子）随便切，数据就在画布旁的模式侧栏。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">晶系与布拉维</b> —— 七大晶系与 14 种布拉维格子速查，配合晶格页食用。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">指数与复指数</b> —— 左侧滑块调 λ 与 ω，右侧「提示」按钮随时给你当前读数的说理。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">倒格子与傅里叶</b> —— 一维 δ 串的傅里叶变换演示：调链长 N 与间距 a，看倒格峰的位置与宽窄。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">声子与色散</b> —— 调质量/劲度/波数/链长，看色散曲线和原子链动画（拉到边界会变成驻波）。</p>
               <p class="control-help" style="margin:0 0 10px"><b style="color:#b9c7d4">学习记录</b> —— 概念掌握度与答题历史，只存在你的浏览器本机。</p>
               <h3 style="font-size:13px;margin:0 0 6px">晶格画布快捷操作</h3>
@@ -300,7 +316,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.6.5"></script>
+  <script type="module" src="/app.js?v=0.7.0"></script>
 </body>
 </html>
 
