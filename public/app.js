@@ -1,11 +1,12 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.8.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.8.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN } from './js/fourierFT.js?v=0.8.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.8.0';
-import { initFourierLab } from './js/fourier.js?v=0.8.0';
-import { initBandLab } from './js/band.js?v=0.8.0';
-import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.8.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.8.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.9.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.9.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN } from './js/fourierFT.js?v=0.9.0';
+import { initDiffractionLab } from './js/diffraction.js?v=0.9.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.9.0';
+import { initFourierLab } from './js/fourier.js?v=0.9.0';
+import { initBandLab } from './js/band.js?v=0.9.0';
+import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.9.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.9.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -14,6 +15,7 @@ const views = {
   overview: { section: 'overviewView', label: '首页总览' },
   lattice: { section: 'latticeView', label: '晶格与倒格子' },
   ft: { section: 'ftView', label: '倒格子与傅里叶' },
+  diff: { section: 'diffView', label: '衍射与布拉格' },
   systems: { section: 'systemsView', label: '晶系与布拉维' },
   exponential: { section: 'exponentialView', label: '指数与复指数' },
   phonon: { section: 'phononView', label: '声子与色散' },
@@ -138,6 +140,7 @@ initPhononLab({ showToast });
 initFourierLab({ showToast });
 initBandLab({ showToast });
 initFourierFTLab({ showToast });
+initDiffractionLab({ showToast });
 initAIPanel();
 $('#aiButton')?.addEventListener('click', () => openAIPanel());
 initCloudSync({ showToast, onSynced: () => { renderOverviewProgress(); if (!document.getElementById('recordView')?.classList.contains('hidden')) renderRecordPage(); }, mergeRemote: (r) => mergeRemoteProgress(r) });
@@ -150,6 +153,15 @@ initPhononQuiz(goPhonon);
 initFormulaQuiz(goFormula);
 initBandQuiz(goBand);
 initFTQuiz(goFT);
+function goDiff(act) {
+  const view = document.getElementById('diffView');
+  if (view?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="diff"]')?.click();
+  if (act === 'diff-bragg') { const el = $('#dgTheta'); if (el) { el.value = 14; el.dispatchEvent(new Event('input', { bubbles: true })); } $('#dgCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (act === 'diff-spec') { $('#dgCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (act === 'diff-thermal') { const el = $('#dgA'); if (el) { el.value = 1.6; el.dispatchEvent(new Event('input', { bubbles: true })); } $('#dgCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  $('#dgCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+initDiffractionQuiz(goDiff);
 
 // 公式台/能带页「→ 去验证」：按动线调参数
 function goFormula(act) {
@@ -222,7 +234,8 @@ function renderOverviewProgress() {
     { id: 'pathStatusPhonon', concepts: ['色散关系', '群速度', '长波极限'] },
     { id: 'pathStatusFormula', concepts: ['傅里叶合成'] },
     { id: 'pathStatusBand', concepts: ['能带宽度', '填充与导电'] },
-    { id: 'pathStatusFT', concepts: ['傅里叶变换'] }
+    { id: 'pathStatusFT', concepts: ['傅里叶变换'] },
+    { id: 'pathStatusDiff', concepts: ['布拉格衍射', '结构因子与消光'] }
   ].map((n) => {
     const st = n.concepts.reduce((a, c) => a + find(c).solved, 0);
     const tt = n.concepts.reduce((a, c) => a + find(c).total, 0);
@@ -364,6 +377,7 @@ function buildAIContext() {
   else if (visible('bandView')) ctx.push(`页面=能带与费米面；带宽=${pick('bandWidthValue')}；E_F=${pick('bandEFValue')}；填充率=${pick('bandFillValue')}`);
   else if (visible('formulaView')) ctx.push(`页面=公式实验台（傅里叶合成）；最高谐波=${pick('fourierNValue')}`);
   else if (visible('systemsView')) ctx.push('页面=晶系与布拉维（七大晶系/14 种布拉维格子速查表）');
+  else if (visible('diffView')) ctx.push(`页面=衍射与布拉格；λ=${pick('dgLambdaValue')}；a=${pick('dgAValue')}；当前2θ=${pick('dgThetaValue')}；结构=${document.getElementById('dgStruct')?.value || 'nacl'}`);
   else ctx.push('页面=首页总览');
   const weak = getMastery().filter((m) => m.total > 0 && m.solved < m.total).map((m) => `${m.concept}(${m.solved}/${m.total})`);
   if (weak.length) ctx.push('薄弱概念：' + weak.join('、'));

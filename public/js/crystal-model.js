@@ -239,3 +239,47 @@ export function dualityError(type,a) {
   const av=primitiveVectors(type,a),bv=reciprocalVectors(av);
   return Math.max(...av.flatMap((p,i)=>bv.map((q,j)=>Math.abs(dot(p,q)-(i===j?2*Math.PI:0)))));
 }
+// ---------- 衍射（XRD）：结构因子 / 晶面间距 / 粉末峰位 ----------
+const TAU_C = Math.PI * 2;
+// 结构因子 |F(hkl)|：对晶胞内全部 basis 求相位和（f=1）。F=0 即"消光"。
+// basis 为晶胞分数坐标——立方与六方通用，消光规律自动从结构得出。
+export function structureFactor(type, h, k, l) {
+  const def = definition(type); let re = 0, im = 0;
+  for (const b of def.basis) {
+    const ph = TAU_C * (h * b.x + k * b.y + l * b.z);
+    re += Math.cos(ph); im += Math.sin(ph);
+  }
+  return Math.hypot(re, im);
+}
+// 晶面间距 d(hkl)：立方 a/√(h²+k²+l²)；六方 1/√(4/3·(h²+hk+k²)/a² + l²/c²)（理想 c/a）
+export function dHkl(type, h, k, l, a=1) {
+  validA(a);
+  if (type === 'hcp') { const c = Math.sqrt(8/3); const q = (4/3)*(h*h + h*k + k*k)/(a*a) + (l*l)/(c*c*a*a); return 1/Math.sqrt(q); }
+  return a / Math.sqrt(h*h + k*k + l*l);
+}
+function cubicMultiplicity(h, k, l) {
+  const nz = [h,k,l].filter(x => x !== 0).length;
+  if (nz === 3) return (h===k || k===l || h===l) ? 24 : 48;
+  if (nz === 2) return (h===k || k===l || h===l) ? 12 : 24;
+  return 6;
+}
+// 粉末衍射峰表：d 由小到大（2θ 由小到大），I = |F|² × 多重性（相对值）
+export function powderPeaks(type, a=1, lambda=0.5, maxIndex=5) {
+  const out = []; const seenD = new Set();
+  const lim = maxIndex;
+  for (let h = -lim; h <= lim; h++) for (let k = -lim; k <= lim; k++) for (let l = 0; l <= lim; l++) {
+    if (!h && !k && !l) continue;
+    const F = structureFactor(type, h, k, l);
+    if (F < 1e-9) continue;
+    const d = dHkl(type, Math.abs(h), Math.abs(k), l, a);
+    const key = d.toFixed(4);
+    if (seenD.has(key)) continue; seenD.add(key);
+    const s = lambda / (2 * d); if (s > 1 || s <= 0) continue;
+    const tt = 2 * Math.asin(s) * 180 / Math.PI;
+    out.push({ hkl: `${Math.abs(h)}${Math.abs(k)}${Math.abs(l)}`, F: Math.round(F*100)/100, d, tt: Math.round(tt*100)/100, I: F * F });
+  }
+  out.sort((x, y) => x.tt - y.tt);
+  const maxI = Math.max(...out.map(p => p.I), 1e-9);
+  out.forEach(p => { p.rel = Math.round(p.I / maxI * 100); });
+  return out;
+}

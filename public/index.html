@@ -23,7 +23,8 @@
         <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>首页总览</span><small>01</small></button>
         <button class="nav-item" data-view="lattice"><span class="nav-icon">◈</span><span>晶格与倒格子</span><small>02</small></button>
         <button class="nav-item" data-view="ft"><span class="nav-icon">∬</span><span>倒格子与傅里叶</span><small>03</small></button>
-        <button class="nav-item" data-view="systems"><span class="nav-icon">◇</span><span>晶系与布拉维</span><small>04</small></button>
+        <button class="nav-item" data-view="diff"><span class="nav-icon">☄</span><span>衍射与布拉格</span><small>04</small></button>
+        <button class="nav-item" data-view="systems"><span class="nav-icon">◇</span><span>晶系与布拉维</span><small>05</small></button>
         <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span><small>04</small></button>
         <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span><small>05</small></button>
         <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span><small>06</small></button>
@@ -243,6 +244,15 @@
         </div>
       </section>
 
+      <section class="page-section hidden" id="diffView">
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 02C · DIFFRACTION</div><h1>衍射与布拉格</h1></div><p class="intro-line">晶体的原子排列看不见，但衍射峰看得见——从峰位反推晶体结构，正是倒格子最重要的应用。</p><div class="model-chip">粉末衍射 · XRD 原理</div></div>
+        <div class="experiment-layout exponential-layout">
+          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>实验参数</h3></div><button class="reset-button" id="resetDG">重置</button></div><div class="control-group"><label for="dgStruct">晶体结构（决定消光规律）</label><select id="dgStruct"><option value="nacl">氯化钠 NaCl</option><option value="cscl">氯化铯 CsCl</option><option value="sc">简单立方 SC</option><option value="bcc">体心立方 BCC</option><option value="fcc">面心立方 FCC</option><option value="diamond">金刚石</option><option value="zns">闪锌矿 ZnS</option><option value="hcp">六方密排 HCP</option></select></div><div class="control-group"><div class="range-label"><label for="dgLambda">X 射线波长 λ</label><output id="dgLambdaValue">0.60 Å</output></div><input id="dgLambda" type="range" min="0.3" max="1.2" step="0.02" value="0.6" /></div><div class="control-group"><div class="range-label"><label for="dgA">晶格常数 a</label><output id="dgAValue">1.0 Å</output></div><input id="dgA" type="range" min="0.6" max="1.6" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="dgTheta">转动晶体（改变 θ）</label><output id="dgThetaValue">28.0°</output></div><input id="dgTheta" type="range" min="5" max="45" step="0.5" value="14" /></div><div class="mini-note"><span class="note-icon">↻</span><p>转 θ 时注意：只有满足布拉格条件的角度才出现亮线（衍射峰），其余角度一片黑。</p></div></aside>
+          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>布拉格几何 ↔ 粉末衍射谱</h3></div></div><div class="canvas-wrap"><canvas id="dgCanvas" width="900" height="470"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>晶面族</span><span><i class="legend-dot phase-dot"></i>入射/衍射线</span><span><i class="legend-dot exp-dot"></i>衍射峰 (hkl)</span></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">PHYSICS LENS</span><h3>物理透镜</h3></div></div><div class="formula-block"><div class="formula-label">布拉格定律</div><div class="formula">nλ = 2d·sinθ</div></div><div class="fact-row" style="margin-top:14px"><span>当前 2θ</span><strong id="dgThetaValue"></strong></div><div class="fact-row"><span>消光规律（随结构变化）</span><strong id="dgExtinct"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>为什么有暗角</strong><p>不满足布拉格条件的方向，散射波互相抵消——衍射是"选择性相长"。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>结构因子</strong><p>晶胞内多个原子的散射波会互相干涉——某些 (hkl) 因此整体消失（消光）。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到倒格子</strong><p>每个衍射峰对应一个倒格点；峰的消缺规律就是结构的"指纹"。</p></div></div><div class="insight-divider"></div><div class="challenge-top" style="margin-bottom:10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="diffQuizState">未开始</span></div><div id="diffQuizHost"></div></aside>
+        </div>
+      </section>
+
       <section class="page-section hidden" id="systemsView">
         <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> CRYSTALLOGRAPHY BASICS</div><h1>七大晶系与 14 种布拉维格子</h1></div><p class="intro-line">所有晶体按对称性只能归入七个晶系；布拉维证明点阵只有 14 种。晶格实验台里的 SC/BCC/FCC 就是立方晶系的 P/I/F 三种格子。</p></div>
         <div class="systems-grid">
@@ -371,7 +381,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.8.0"></script>
+  <script type="module" src="/app.js?v=0.9.0"></script>
 </body>
 </html>
 

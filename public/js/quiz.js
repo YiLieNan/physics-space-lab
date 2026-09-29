@@ -123,6 +123,38 @@ export const QUESTIONS = {
       ]
     }
   ],
+  diff: [
+    {
+      qid: 'diff-bragg', concept: '布拉格衍射',
+      prompt: '布拉格定律 nλ = 2d·sinθ 里的 d 指的是？',
+      go: { act: 'diff-bragg', label: '去衍射页看几何' },
+      options: [
+        { label: '相邻平行晶面的间距', correct: true, explain: '正确。d 是晶面族中相邻两面的间距（立方晶系 d = a/√(h²+k²+l²)）。光程差 2d·sinθ 来自两层晶面反射波的路径差。' },
+        { label: '晶格常数 a', correct: false, explain: 'a 与 d 不同——d 取决于具体的 (hkl) 晶面族，比如 (100) 的 d = a，(111) 的 d = a/√3。' },
+        { label: '原子半径', correct: false, explain: '原子半径决定堆积，不决定衍射角；衍射角由晶面间距决定。' }
+      ]
+    },
+    {
+      qid: 'diff-extinct', concept: '结构因子与消光',
+      prompt: 'FCC 晶体（如铜）的 (100) 晶面，会出现在衍射谱里吗？',
+      go: { act: 'diff-spec', label: '去谱里验证 (100) 缺席' },
+      options: [
+        { label: '不会——结构因子为零（消光）', correct: true, explain: '正确。FCC 中面心原子与顶点原子的散射波在 (100) 方向恰好相消：F = 1 + e^{iπ}·2 = 0。消光规律是鉴别结构的指纹。' },
+        { label: '会，而且是最强的峰', correct: false, explain: '(110) 在 BCC 里才是强峰。FCC 的 (100) 因面心原子的贡献恰好相消而消光。' },
+        { label: '只在 λ 很大时出现', correct: false, explain: '消光与 λ 无关——它由晶胞内原子的相位关系决定，对所有波长都成立。' }
+      ]
+    },
+    {
+      qid: 'diff-shift', concept: '布拉格衍射',
+      prompt: '晶格常数 a 变大（如热膨胀），各衍射峰的 2θ 会？',
+      go: { act: 'diff-thermal', label: '去调 a 看峰移动' },
+      options: [
+        { label: '变小（向低角方向移动）', correct: true, explain: '正确。d 变大 → sinθ = λ/2d 变小 → 2θ 变小。这就是测晶格常数的衍射法：从峰位反推 d。' },
+        { label: '变大（向高角移动）', correct: false, explain: '反了——d 在分母上。晶胞变大，对应的衍射角变小。' },
+        { label: '峰消失', correct: false, explain: '峰不会消失，只是位置移动。消光才让峰消失（结构因子为零）。' }
+      ]
+    }
+  ],
   formula: [
     {
       qid: 'fourier-n', concept: '傅里叶合成',
@@ -368,6 +400,10 @@ export function initFormulaQuiz(onAction) {
 export function initBandQuiz(onAction) {
   const host = $('#bandQuizHost');
   if (host) renderQuiz(host, QUESTIONS.band, $('#bandQuizState'), onAction);
+}
+export function initDiffractionQuiz(onAction) {
+  const host = $('#diffQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.diff, $('#diffQuizState'), onAction);
 }
 export function initFTQuiz(onAction) {
   const host = $('#ftQuizHost');
