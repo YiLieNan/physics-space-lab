@@ -137,7 +137,7 @@
             <div class="control-group"><label for="atomStyle">原子显示</label><select id="atomStyle"><option value="small">缩小球 · 看清内部</option><option value="contact">接触球 · 理想硬球半径</option></select><p class="control-help" id="radiusNote">缩小球仅显示约 1/5 半径，不用于判断接触；判断接触请切「接触球」。</p></div>
             <div class="control-group" id="atomLookGroup"><div class="range-label"><label for="atomAlpha">球体不透明度</label><output id="atomAlphaValue">100%</output></div><input id="atomAlpha" type="range" min="15" max="100" step="5" value="100" /><div class="range-label" style="margin-top:10px"><label for="atomBright">球体亮度</label><output id="atomBrightValue">100%</output></div><input id="atomBright" type="range" min="30" max="100" step="5" value="100" /><p class="control-help">接触球调低不透明度可透视内部；太亮就压一压亮度。</p></div>
             <div class="control-group"><div class="range-label"><label for="rotSpeed">自动旋转速度</label><output id="rotSpeedValue">1.0 ×</output></div><input id="rotSpeed" type="range" min="0.2" max="6" step="0.1" value="1" /></div>
-            <div class="control-group" id="geometryControls"><label>几何辅助</label><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="showCell" checked /><span class="toggle-switch"></span><span>常规晶胞（实线）</span></label><label class="toggle-row"><input type="checkbox" id="showVectors" /><span class="toggle-switch"></span><span>原胞与基矢（虚线）</span></label><label class="toggle-row"><input type="checkbox" id="showPlane" /><span class="toggle-switch"></span><span>常规坐标 (111) 截面</span></label></div></div>
+            <div class="control-group" id="geometryControls"><label>几何辅助</label><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="showCell" checked /><span class="toggle-switch"></span><span>常规晶胞（实线）</span></label><label class="toggle-row"><input type="checkbox" id="showVectors" /><span class="toggle-switch"></span><span>原胞与基矢（虚线）</span></label><label class="toggle-row"><input type="checkbox" id="showPlane" /><span class="toggle-switch"></span><span>常规坐标 (111) 截面</span></label><label class="toggle-row"><input type="checkbox" id="showBZ" /><span class="toggle-switch"></span><span>第一布里渊区（倒空间）</span></label></div></div>
             <div class="structure-facts compact" aria-live="polite"><div class="fact-heading"><span>结构档案</span><b id="factStructure"></b></div><p class="control-help" id="factCount"></p><div class="fact-grid"><div class="fact-row"><span>晶胞原子数</span><strong id="factAtoms"></strong></div><div class="fact-row"><span>配位数</span><strong id="factCoordination"></strong></div><div class="fact-row"><span>堆积因子</span><strong id="factPacking"></strong></div><div class="fact-row"><span>接触方向</span><strong id="factContact"></strong></div><div class="fact-row"><span>半径关系</span><strong id="factRadiusRule"></strong></div><div class="fact-row"><span>倒格子</span><strong id="factReciprocal"></strong></div></div></div>
           </aside>
           <div class="stage-col panel">
@@ -352,7 +352,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.7.1"></script>
+  <script type="module" src="/app.js?v=0.7.2"></script>
 </body>
 </html>
 

@@ -11,6 +11,7 @@ import {
   stackNormal,
   cellVolume,
   dualityError,
+  brillouinZone,
   contactPath,
   plane111,
   add,
@@ -19,7 +20,7 @@ import {
   cross,
   unit,
   norm as length
-} from './crystal-model.js?v=0.7.1';
+} from './crystal-model.js?v=0.7.2';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -38,7 +39,7 @@ export function setLatticeActive(active) {
 const state = {
   canvas: null, ctx: null, a: 1.2, extent: 1, structure: 'sc', mode: 'real',
   playing: false, yaw: -0.72, pitch: 0.48, roll: 0, zoom: 1, dragging: false,
-  dragStart: null, showCell: true, showVectors: false, showPlane: false,
+  dragStart: null, showCell: true, showVectors: false, showPlane: false, showBZ: false,
   atomStyle: 'small', stackLayers: 4, stackExpansion: 1, animationId: 0, rotSpeed: 1, atomAlpha: 1, atomBrightness: 1
 };
 
@@ -178,6 +179,15 @@ function reciprocalScene(ctx,box) {
   }
   if(state.showVectors) primitiveCell(ctx,center,scale,rv,'rgba(215,188,255,.75)');
   points.map(p=>({p,pr:project(p,center,scale)})).sort((a,b)=>a.pr.depth-b.pr.depth).forEach(({p,pr})=>point(ctx,p,center,scale,'purple',4.2,p.indices.every(v=>v===0)?'G=0':'',pr));
+  // 第一布里渊区（Wigner–Seitz 胞）金色线框 + Γ 点标注
+  if(state.showBZ) {
+    const bz=brillouinZone(state.structure,1);
+    ctx.setLineDash([]); ctx.strokeStyle='rgba(255,202,122,.95)'; ctx.lineWidth=2;
+    bz.E.forEach(([i,j])=>line(ctx,bz.V[i],bz.V[j],center,scale,'rgba(255,202,122,.95)',2));
+    const g=project({x:0,y:0,z:0},center,scale);
+    ctx.beginPath();ctx.arc(g.x,g.y,4,0,TAU);ctx.fillStyle='#ffca7a';ctx.fill();
+    ctx.fillStyle='#ffca7a';ctx.font='700 12px Georgia, serif';ctx.fillText('Γ',g.x+7,g.y-7);
+  }
   ctx.save();ctx.fillStyle='#8791ab';ctx.font='10px system-ui';ctx.fillText('真实倒格子数值带 2π/a；画面按单位化坐标显示',box.x+18,box.y+box.height-10);ctx.restore();
 }
 function compare(ctx) {
@@ -256,10 +266,10 @@ export function initLatticeLab({showToast}) {
   $('#stackLayers').addEventListener('input',e=>{state.stackLayers=Number(e.target.value);update();});
   $('#stackExpansion').addEventListener('input',e=>{state.stackExpansion=Number(e.target.value);update();});
   $$('#latticeView [data-lattice-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.latticeMode;update();}));
-  ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).addEventListener('change',e=>{state[id]=e.target.checked;requestDraw();}));
+  ['showCell','showVectors','showPlane','showBZ'].forEach(id=>$('#'+id).addEventListener('change',e=>{state[id]=e.target.checked;requestDraw();}));
   $('#zoomOut').addEventListener('click',()=>{state.zoom=Math.max(.65,state.zoom*.9);requestDraw();});$('#zoomIn').addEventListener('click',()=>{state.zoom=Math.min(1.8,state.zoom*1.1);requestDraw();});
   $('#viewOblique').addEventListener('click',()=>setView('oblique'));$('#viewTop').addEventListener('click',()=>setView('top'));$('#viewFront').addEventListener('click',()=>setView('front'));
-  $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,atomStyle:'small',stackLayers:4,stackExpansion:1,rotSpeed:1,atomAlpha:1,atomBrightness:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);$('#rotSpeed').value=1;$('#rotSpeedValue').textContent='1.0 ×';$('#atomAlpha').value=100;$('#atomAlphaValue').textContent='100%';$('#atomBright').value=100;$('#atomBrightValue').textContent='100%';syncPlane();$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});
+  $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,showBZ:false,atomStyle:'small',stackLayers:4,stackExpansion:1,rotSpeed:1,atomAlpha:1,atomBrightness:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane','showBZ'].forEach(id=>$('#'+id).checked=state[id]);$('#rotSpeed').value=1;$('#rotSpeedValue').textContent='1.0 ×';$('#atomAlpha').value=100;$('#atomAlphaValue').textContent='100%';$('#atomBright').value=100;$('#atomBrightValue').textContent='100%';syncPlane();$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});
   $('#playLattice').addEventListener('click',e=>{state.playing=!state.playing;e.currentTarget.textContent=state.playing?'Ⅱ 暂停':'▶ 自动旋转';if(state.playing)draw();});
   // 记录/恢复闭环：存档后出现「恢复状态」按钮，一键回到保存的视角与参数
   const SNAPSHOT_KEY='physics-space-lattice';
@@ -275,14 +285,14 @@ export function initLatticeLab({showToast}) {
     if(num(s.zoom)!=null) state.zoom=clampRange(num(s.zoom),.65,1.8);
     ['yaw','pitch','roll'].forEach(k=>{ if(num(s[k])!=null) state[k]=num(s[k]); });
     if(['real','stacking','neighbors','compare','reciprocal'].includes(s.mode)) state.mode=s.mode;
-    ['showCell','showVectors','showPlane'].forEach(k=>{ if(typeof s[k]==='boolean'&&!(k==='showPlane'&&state.structure==='hcp')) state[k]=s[k]; });
+    ['showCell','showVectors','showPlane','showBZ'].forEach(k=>{ if(typeof s[k]==='boolean'&&!(k==='showPlane'&&state.structure==='hcp')) state[k]=s[k]; });
     if(num(s.rotSpeed)!=null) state.rotSpeed=clampRange(num(s.rotSpeed),.2,6);
     if(num(s.atomBrightness)!=null) state.atomBrightness=clampRange(num(s.atomBrightness),.3,1);
     if(num(s.atomAlpha)!=null) state.atomAlpha=clampRange(num(s.atomAlpha),.15,1);
     if(['small','contact'].includes(s.atomStyle)) state.atomStyle=s.atomStyle;
     state.playing=false; $('#playLattice').textContent='▶ 自动旋转';
     $('#latticeA').value=state.a; $('#latticeLayers').value=state.extent; $('#structureSelect').value=state.structure; $('#atomStyle').value=state.atomStyle; $('#stackLayers').value=state.stackLayers; $('#stackExpansion').value=state.stackExpansion;
-    ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).checked=state[id]);
+    ['showCell','showVectors','showPlane','showBZ'].forEach(id=>$('#'+id).checked=state[id]);
     syncPlane(); update(); showToast('已恢复保存的模型状态');
   }catch{ showToast('存档无法读取'); } };
   $('#snapshotLattice').addEventListener('click',()=>{ localStorage.setItem(SNAPSHOT_KEY,JSON.stringify({a:state.a,extent:state.extent,structure:state.structure,mode:state.mode,yaw:state.yaw,pitch:state.pitch,roll:state.roll,zoom:state.zoom,showCell:state.showCell,showVectors:state.showVectors,showPlane:state.showPlane,atomStyle:state.atomStyle,atomAlpha:state.atomAlpha,atomBrightness:state.atomBrightness,rotSpeed:state.rotSpeed,stackLayers:state.stackLayers,stackExpansion:state.stackExpansion})); $('#restoreLattice').hidden=false; showToast('模型状态已保存；点「恢复状态」随时取回'); });

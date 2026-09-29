@@ -101,6 +101,26 @@ export const QUESTIONS = {
         { label: '变窄变尖', correct: false, explain: '反了——N 越大峰越尖，N→∞ 才回到理想 δ。无限晶体的完美周期性在现实中不存在。' },
         { label: '峰的位置移动', correct: false, explain: '峰位只由周期 a 决定（2π/a 的整数倍），N 只影响峰的宽窄。' }
       ]
+    },
+    {
+      qid: 'lat-bz', concept: '布里渊区',
+      prompt: '倒空间里的「第一布里渊区」到底是什么？',
+      go: { act: 'reciprocal', label: '去倒格子视图打开它' },
+      options: [
+        { label: '倒格子的 Wigner–Seitz 原胞', correct: true, explain: '正确。围绕 Γ 点、由最近邻倒格点中垂面围成的最小区域——k 空间里每个点都唯一归属它，是能带论的舞台。晶格页打开「第一布里渊区」开关即可看到。' },
+        { label: '正格子的最小重复单元', correct: false, explain: '那是正空间的原胞（Wigner–Seitz 原胞）。布里渊区是它在倒空间的对应物——对倒格子做 WS 构造。' },
+        { label: '衍射最强的球面', correct: false, explain: '混淆了：布里渊区边界确实与布拉格反射条件相关，但它本身是 k 空间中的多面体区域，不是球面。' }
+      ]
+    },
+    {
+      qid: 'lat-bz-shape', concept: '布里渊区',
+      prompt: 'BCC 晶体（如铁）的第一布里渊区是什么形状？',
+      go: { act: 'reciprocal', label: '去切到 BCC 看看' },
+      options: [
+        { label: '截角八面体（14 个面）', correct: true, explain: '正确。BCC 的倒格子是 FCC，其 WS 胞为截角八面体——6 个正方形面 + 8 个正六边形面。' },
+        { label: '立方体', correct: false, explain: '立方体是 SC 的第一布里渊区。BCC 的倒格子是 FCC，WS 胞要复杂一级。' },
+        { label: '菱形十二面体', correct: false, explain: '菱形十二面体是 FCC 晶体的第一布里渊区。注意区分：BCC↔截角八面体，FCC↔菱形十二面体。' }
+      ]
     }
   ],
   formula: [

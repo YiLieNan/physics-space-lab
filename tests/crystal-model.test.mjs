@@ -6,6 +6,7 @@ import {
   packingFraction,
   nearestShell,
   reciprocalPoints,
+  brillouinZone,
   stackingPoints,
   stackingLayer,
   stackLabel,
@@ -115,6 +116,22 @@ for (const type of ['sc', 'bcc', 'fcc']) {
     const nearest = Math.min(...distances);
     const expectedInPlane = type === 'fcc' ? 2 / Math.sqrt(2) : 2;
     assert.ok(Math.abs(nearest - expectedInPlane) < 1e-10, type + ' in-plane nearest spacing');
+  }
+}
+
+// 第一布里渊区（Wigner–Seitz 胞）：顶点/棱数与教科书形状一致
+const bzExpect = { sc: [8, 12], bcc: [14, 24], fcc: [24, 36], hcp: [12, 18] };
+for (const [type, [vCount, eCount]] of Object.entries(bzExpect)) {
+  const bz = brillouinZone(type, 1);
+  assert.equal(bz.V.length, vCount, `${type} BZ vertices`);
+  assert.equal(bz.E.length, eCount, `${type} BZ edges`);
+  // WS 定义性质：全部顶点到 Γ 的距离 ≤ 到任何倒格点的距离
+  for (const v of bz.V) {
+    const dG = Math.hypot(v.x, v.y, v.z);
+    for (const p of reciprocalPoints(type, 1, -2, 2)) {
+      const dP = Math.hypot(v.x - p.x / (2 * Math.PI), v.y - p.y / (2 * Math.PI), v.z - p.z / (2 * Math.PI));
+      assert.ok(dG <= dP + 1e-9, `${type} WS property violated at (${v.x},${v.y},${v.z})`);
+    }
   }
 }
 

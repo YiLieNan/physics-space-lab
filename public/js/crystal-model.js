@@ -197,6 +197,44 @@ export function stackingPoints(type,a=1,layers=4) {
   return points;
 }
 export const stackNormal = type => type==='fcc'?unit(v(1,1,1)):v(0,0,1);
+// 第一布里渊区 = 倒格子的 Wigner–Seitz 原胞。归一化到 2π/a 单位（SC 胞棱 = 1）。
+// 通用构造：对全部近邻倒格点的中垂面取三三交点，保留满足所有半空间约束的顶点；
+// 棱 = 恰好共享 ≥2 个紧致面的顶点对。
+export function brillouinZone(type, a=1) {
+  validA(a); definition(type);
+  const pts = reciprocalPoints(type, 1, -3, 3).map(p => mul(p, a/(2*Math.PI))).filter(p => norm(p) > 1e-9);
+  const minD = Math.min(...pts.map(norm));
+  let planes = pts.filter(p => norm(p) <= minD*2.2 + 1e-9).map(p => ({ n: p, d2: dot(p,p)/2 }));
+  if (type === 'hcp') {
+    // 理想 c/a 下，(h,k,l≠0) 型混合平面的中垂面恰好穿过六方棱柱的棱（相切，不切割）——
+    // 数值上属退化构型，会产生多余顶点；剔除后体积不变、形状即教科书六方棱柱
+    planes = planes.filter(p => Math.hypot(p.n.x, p.n.y) < 1e-9 || Math.abs(p.n.z) < 1e-9);
+  }
+  const tol = 1e-7;
+  const seen = {}; const verts = []; const tight = [];
+  const seenHas = (k) => Object.hasOwn(seen, k); // seen 存的是顶点索引，索引 0 是合法值——不能用 falsy 判断
+  const det3 = (u,v,w) => dot(u, cross(v,w));
+  for (let i=0;i<planes.length;i++) for (let j=i+1;j<planes.length;j++) for (let k=j+1;k<planes.length;k++) {
+    const A=planes[i].n, B=planes[j].n, C=planes[k].n;
+    const det = det3(A,B,C);
+    if (Math.abs(det) < 1e-9) continue;
+    const d1=planes[i].d2, d2=planes[j].d2, d3=planes[k].d2;
+    // v = (d1 (B×C) + d2 (C×A) + d3 (A×B)) / det（Cramer 法则）
+    const v = mul(add(add(mul(cross(B,C),d1), mul(cross(C,A),d2)), mul(cross(A,B),d3)), 1/det);
+    if (planes.every(pl => dot(v, pl.n) <= pl.d2 + tol)) {
+      const key = [v.x,v.y,v.z].map(x => x.toFixed(5)).join('|');
+      if (!seenHas(key)) { seen[key] = verts.length; verts.push(v); tight.push(new Set()); }
+      const idx = seen[key];
+      tight[idx].add(i); tight[idx].add(j); tight[idx].add(k);
+    }
+  }
+  const edges = [];
+  for (let i=0;i<verts.length;i++) for (let j=i+1;j<verts.length;j++) {
+    let shared = 0; for (const s of tight[i]) if (tight[j].has(s)) shared++;
+    if (shared >= 2) edges.push([i,j]);
+  }
+  return { V: verts, E: edges };
+}
 export function dualityError(type,a) {
   const av=primitiveVectors(type,a),bv=reciprocalVectors(av);
   return Math.max(...av.flatMap((p,i)=>bv.map((q,j)=>Math.abs(dot(p,q)-(i===j?2*Math.PI:0)))));

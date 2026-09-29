@@ -1,10 +1,10 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.7.1';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.7.1';
-import { initFourierFTLab, setActFT, setFTF, setFTN } from './js/fourierFT.js?v=0.7.1';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.7.1';
-import { initFourierLab } from './js/fourier.js?v=0.7.1';
-import { initBandLab } from './js/band.js?v=0.7.1';
-import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.7.1';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.7.2';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.7.2';
+import { initFourierFTLab, setActFT, setFTF, setFTN } from './js/fourierFT.js?v=0.7.2';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.7.2';
+import { initFourierLab } from './js/fourier.js?v=0.7.2';
+import { initBandLab } from './js/band.js?v=0.7.2';
+import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.7.2';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -166,6 +166,7 @@ function goFT(act) {
   if (act === 'ft-act1') { setActFT(1); $('#ftAct1Canvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (act === 'ft-wind') { setActFT(2); setFTF(1); $('#ftAct2Canvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (act === 'ft-small') { setActFT(3); setFTN(2); $('#ftCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  setLatticeMode('reciprocal');
   $('#ftCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
@@ -212,7 +213,7 @@ function renderOverviewProgress() {
   const mastery = getMastery();
   const find = (c) => mastery.find((m) => m.concept === c) || { solved: 0, total: 0 };
   const nodes = [
-    { id: 'pathStatusLattice', concepts: ['倒格子对偶', '配位数', '堆叠层序', '正倒空间联动'] },
+    { id: 'pathStatusLattice', concepts: ['倒格子对偶', '配位数', '堆叠层序', '正倒空间联动', '布里渊区'] },
     { id: 'pathStatusExp', concepts: ['指数衰减', '复指数旋转'] },
     { id: 'pathStatusPhonon', concepts: ['色散关系', '群速度', '长波极限'] },
     { id: 'pathStatusFormula', concepts: ['傅里叶合成'] },
