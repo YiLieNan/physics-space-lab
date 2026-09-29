@@ -198,11 +198,47 @@
       </section>
 
       <section class="page-section hidden" id="ftView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 02B · FOURIER VIEW</div><h1>倒格子与傅里叶</h1></div><p class="intro-line">「倒格子是正格子的傅里叶变换」——这句话动手看一遍就懂：周期性的 δ 串，变换后还是周期性的 δ 串。</p><div class="model-chip">一维演示 · 通向衍射</div></div>
-        <div class="experiment-layout exponential-layout">
-          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>模型参数</h3></div><button class="reset-button" id="resetFT">重置</button></div><div class="control-group"><div class="range-label"><label for="ftN">原子数 N（链长）</label><output id="ftNValue">8 个</output></div><input id="ftN" type="range" min="2" max="32" step="1" value="8" /></div><div class="control-group"><div class="range-label"><label for="ftA">原子间距 a</label><output id="ftAValue">1.0 nm</output></div><input id="ftA" type="range" min="0.6" max="1.6" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="ftG">探针 G（π/a 为单位）</label><output id="ftGValue">1.00</output></div><input id="ftG" type="range" min="-2" max="2" step="0.02" value="1" /></div><div class="control-divider"></div><div class="mini-note"><span class="note-icon">↻</span><p>试一试：把 N 从 2 拉到 32，看峰从宽包变成尖峰；再数一数峰间距是不是 2π/a。</p></div></aside>
-          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>正空间 δ 串 ↔ 倒空间 |FT|</h3></div></div><div class="canvas-wrap"><canvas id="ftCanvas" width="900" height="470"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>|FT| 曲线</span><span><i class="legend-dot exp-dot"></i>倒格点 G=2πm/a</span><span><i class="legend-dot phase-dot"></i>探针</span></div></div>
-          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">PHYSICS LENS</span><h3>数学透镜</h3></div></div><div class="formula-block"><div class="formula-label">有限链的变换</div><div class="formula">|FT| ∝ |sin(Nka/2)/sin(ka/2)|</div></div><div class="fact-row" style="margin-top:14px"><span>峰间距（= 倒格子周期）</span><strong id="ftPeak"></strong></div><div class="fact-row"><span>峰宽 FWHM ≈ 2.78/(Na)</span><strong id="ftWidth"></strong></div><div class="fact-row"><span>探针处 |FT|</span><strong id="ftProbe"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>周期进，周期出</strong><p>间距 a 的 δ 串，变换是间距 2π/a 的 δ 串——倒格子就是正格子的傅里叶像。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>有限 = 展宽</strong><p>真实晶体有限大，峰宽 ∝ 1/N。晶粒越小衍射峰越宽——XRD 测晶粒大小的原理。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到晶格页</strong><p>把 N 拉大，峰逼近 δ——三维晶体的倒格点在衍射实验里就是这么被"拍"出来的。</p></div></div><div class="insight-divider"></div><div class="challenge-top" style="margin-bottom:10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="ftQuizState">未开始</span></div><div id="ftQuizHost"></div></aside>
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 02B · FOURIER VIEW</div><h1>倒格子与傅里叶</h1></div><p class="intro-line">三幕式：先直觉，后公式。看完你就明白"倒格子是正格子的傅里叶变换"到底在说什么。</p><div class="model-chip">一维演示 · 通向衍射</div></div>
+        <div class="ft-stage panel">
+          <div class="ft-stepper">
+            <button class="stage-action" id="ftPrev">← 上一幕</button>
+            <div class="ft-dots">
+              <button class="ft-dot active" data-act="1">① 波的配方</button>
+              <button class="ft-dot" data-act="2">② 缠绕机</button>
+              <button class="ft-dot" data-act="3">③ 从波到倒格子</button>
+            </div>
+            <button class="stage-action" id="ftNext">下一幕 →</button>
+            <button class="reset-button" id="resetFT">重置</button>
+          </div>
+          <div class="ft-act" data-ft-act="1">
+            <p class="ft-copy">任何波都是<b>纯波的叠加</b>——就像和弦由几个纯音组成。开关下面的成分、拖动幅度，看合成波怎么变。下面那排"配方条"记录了每个纯音的用量——<b>这张配方表，就是傅里叶变换</b>。</p>
+            <div class="canvas-wrap"><canvas id="ftAct1Canvas" width="900" height="380"></canvas></div>
+            <div class="ft-controls">
+              <div class="ft-ctrl-row"><label class="toggle-row"><input type="checkbox" id="ftC0on" checked /><span class="toggle-switch"></span></label><span class="ft-ctrl-name">纯音 f=1</span><input type="range" id="ftC0amp" min="0" max="1.5" step="0.05" value="1" /><output id="ftC0ampVal">1.0</output></div>
+              <div class="ft-ctrl-row"><label class="toggle-row"><input type="checkbox" id="ftC1on" checked /><span class="toggle-switch"></span></label><span class="ft-ctrl-name">纯音 f=3</span><input type="range" id="ftC1amp" min="0" max="1.5" step="0.05" value="0.6" /><output id="ftC1ampVal">0.6</output></div>
+              <div class="ft-ctrl-row"><label class="toggle-row"><input type="checkbox" id="ftC2on" /><span class="toggle-switch"></span></label><span class="ft-ctrl-name">纯音 f=5</span><input type="range" id="ftC2amp" min="0" max="1.5" step="0.05" value="0.5" /><output id="ftC2ampVal">0.5</output></div>
+            </div>
+          </div>
+          <div class="ft-act hidden" data-ft-act="2">
+            <p class="ft-copy">傅里叶变换在对每个频率问同一个问题：<b>「信号里含不含你？」</b>问法很巧妙——把信号<b>绕到圆上</b>（缠绕频率 = 问题里的频率）。不匹配时，图形均匀摊开、质心缩在圆心；<b>恰好匹配时，所有点转到同一侧，质心飞出圆心</b>——飞出的那一刻，就是谱上的一根峰。</p>
+            <div class="canvas-wrap"><canvas id="ftAct2Canvas" width="900" height="420"></canvas></div>
+            <div class="ft-controls">
+              <div class="ft-ctrl-row"><span class="ft-ctrl-name">缠绕频率 f</span><input type="range" id="ftF" min="0" max="6.3" step="0.01" value="0.2" /><output id="ftFValue">0.20</output></div>
+              <div class="ft-ctrl-row"><span class="ft-ctrl-name">质心距离</span><output id="ftComValue">—</output><span class="hint">（匹配的纯音频率处，质心距离最大）</span></div>
+              <button class="stage-action" id="ftSweep">Ⅱ 暂停扫描</button>
+            </div>
+          </div>
+          <div class="ft-act hidden" data-ft-act="3">
+            <p class="ft-copy">现在把配方用到<b>原子链</b>上：N 个原子、间距 a 的 δ 串，变换的峰出现在 <b>2π/a 的整数倍</b>——<b>这串峰就是倒格子</b>。真实晶体有限大，峰有宽度 ∝ 1/N——晶粒越小衍射峰越宽（XRD 测晶粒大小的原理）。第二幕的缠绕机，就是这些峰的成因。</p>
+            <div class="canvas-wrap"><canvas id="ftCanvas" width="900" height="470"></canvas></div>
+            <div class="ft-controls">
+              <div class="ft-ctrl-row"><span class="ft-ctrl-name">原子数 N</span><input type="range" id="ftN" min="2" max="32" step="1" value="8" /><output id="ftNValue">8 个</output></div>
+              <div class="ft-ctrl-row"><span class="ft-ctrl-name">原子间距 a</span><input type="range" id="ftA" min="0.6" max="1.6" step="0.05" value="1" /><output id="ftAValue">1.0 nm</output></div>
+              <div class="ft-ctrl-row"><span class="ft-ctrl-name">探针 G</span><input type="range" id="ftG" min="-2" max="2" step="0.02" value="1" /><output id="ftGValue">+1.00</output></div>
+              <div class="ft-ctrl-row"><span class="ft-ctrl-name">峰间距 2π/a</span><output id="ftPeak"></output><span class="ft-ctrl-name">峰宽 FWHM</span><output id="ftWidth"></output><span class="ft-ctrl-name">探针处 |FT|</span><output id="ftProbe"></output></div>
+            </div>
+          </div>
+          <div class="ft-quiz"><div class="challenge-top" style="margin-bottom:10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="ftQuizState">未开始</span></div><div id="ftQuizHost"></div></div>
         </div>
       </section>
 
@@ -316,7 +352,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.7.0"></script>
+  <script type="module" src="/app.js?v=0.7.1"></script>
 </body>
 </html>
 

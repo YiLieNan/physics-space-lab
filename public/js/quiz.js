@@ -73,13 +73,23 @@ export const QUESTIONS = {
   ],
   ft: [
     {
-      qid: 'ft-peak-spacing', concept: '傅里叶变换',
-      prompt: '一维原子链（间距 a）的傅里叶变换里，峰与峰的间距是多少？',
-      go: { act: 'ft-peaks', label: '去数一数峰间距' },
+      qid: 'ft-recipe', concept: '傅里叶变换',
+      prompt: '把两个不同频率的纯音叠加成一个波，它的傅里叶变换会给出什么？',
+      go: { act: 'ft-act1', label: '去配方台开关成分看' },
       options: [
-        { label: '2π/a', correct: true, explain: '正确。间距 a 的 δ 串，变换仍是间距 2π/a 的 δ 串——这串峰就是一维倒格子。"倒"字的数学来源正是傅里叶变换。' },
-        { label: 'π/a', correct: false, explain: 'π/a 是布里渊区边界，不是峰间距。对比晶格页：常规倒晶胞边长是 2π/a。' },
-        { label: '1/a', correct: false, explain: '差一个 2π：傅里叶变换约定里带的 2π 正是倒格矢 G=2π/a 的来源。' }
+        { label: '两根配方柱——每个频率一根', correct: true, explain: '正确。FT 读出的就是配方表：每个纯音频率一根柱，柱高=幅度。波形再复杂，配方表也只是几根柱。' },
+        { label: '一根更粗的柱', correct: false, explain: '频率不同就是不同的成分，配方表按频率分列，不会合并。去配方台把两个成分都打开看看。' },
+        { label: '什么都没有', correct: false, explain: 'FT 对任何波都有输出——它就是这份波的配方表。' }
+      ]
+    },
+    {
+      qid: 'ft-winding', concept: '傅里叶变换',
+      prompt: '把信号绕到圆上，当缠绕频率恰好等于信号里的纯音频率时，缠绕图的质心会？',
+      go: { act: 'ft-wind', label: '去缠绕机上匹配一次' },
+      options: [
+        { label: '飞离圆心——这就是"峰"', correct: true, explain: '正确。频率匹配时所有点转到同一侧，质心被拉出圆心。FT 就是问每个频率"你含不含我"，质心距离就是回答。' },
+        { label: '缩在圆心', correct: false, explain: '不匹配时质心才缩在圆心（各方向互相抵消）。去缠绕机上把 f 转到匹配点试试。' },
+        { label: '绕着圆心匀速转圈', correct: false, explain: '质心是所有点的平均位置——匹配时被整体拉向一侧，不会转圈。' }
       ]
     },
     {
@@ -90,16 +100,6 @@ export const QUESTIONS = {
         { label: '变宽——峰宽 ∝ 1/N', correct: true, explain: '正确。有限长链的峰宽约 4π/(Na)：晶粒越小，衍射峰越宽。这是 XRD 测晶粒大小的原理。' },
         { label: '变窄变尖', correct: false, explain: '反了——N 越大峰越尖，N→∞ 才回到理想 δ。无限晶体的完美周期性在现实中不存在。' },
         { label: '峰的位置移动', correct: false, explain: '峰位只由周期 a 决定（2π/a 的整数倍），N 只影响峰的宽窄。' }
-      ]
-    },
-    {
-      qid: 'ft-scaling', concept: '傅里叶变换',
-      prompt: '原子间距 a 变大，倒空间的峰间距会？',
-      go: { act: 'ft-peaks', label: '去调 a 验证' },
-      options: [
-        { label: '变小（峰靠得更近）', correct: true, explain: '正确。峰间距 = 2π/a：正空间拉长，倒空间压缩。傅里叶变换的尺度反变关系。' },
-        { label: '变大', correct: false, explain: '尺度反变——a 在分母上。这与晶格页"a 增大 → |b| 变小"是同一件事的数学根源。' },
-        { label: '不变', correct: false, explain: 'a 只出现在分母 2π/a 里，峰间距必然随之变化。' }
       ]
     }
   ],

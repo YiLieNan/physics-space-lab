@@ -1,10 +1,10 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.7.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.7.0';
-import { initFourierFTLab, setFTG } from './js/fourierFT.js?v=0.7.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.7.0';
-import { initFourierLab } from './js/fourier.js?v=0.7.0';
-import { initBandLab } from './js/band.js?v=0.7.0';
-import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.7.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.7.1';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord } from './js/quiz.js?v=0.7.1';
+import { initFourierFTLab, setActFT, setFTF, setFTN } from './js/fourierFT.js?v=0.7.1';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.7.1';
+import { initFourierLab } from './js/fourier.js?v=0.7.1';
+import { initBandLab } from './js/band.js?v=0.7.1';
+import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.7.1';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -163,8 +163,9 @@ function goBand(act) {
 function goFT(act) {
   const view = document.getElementById('ftView');
   if (view?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="ft"]')?.click();
-  if (act === 'ft-small') { const el = $('#ftN'); if (el) { el.value = 2; el.dispatchEvent(new Event('input', { bubbles: true })); } }
-  else if (act === 'ft-peaks') { const el = $('#ftG'); if (el) { el.value = 1; el.dispatchEvent(new Event('input', { bubbles: true })); } }
+  if (act === 'ft-act1') { setActFT(1); $('#ftAct1Canvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (act === 'ft-wind') { setActFT(2); setFTF(1); $('#ftAct2Canvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (act === 'ft-small') { setActFT(3); setFTN(2); $('#ftCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   $('#ftCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 

@@ -238,3 +238,19 @@ details.why p { color: #8a9bad; font-size: 10.5px; line-height: 1.75; margin: 7p
 .ai-input-row { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
 .ai-input-row input { flex: 1; color: #e6f5f2; background: #182638; border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 12px; outline: none; }
 .ai-input-row input:focus { border-color: var(--cyan); }
+
+/* ---------- 0.7.1 傅里叶页三幕式 ---------- */
+.ft-stage { padding: 16px; }
+.ft-stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.ft-dots { display: flex; gap: 8px; flex-wrap: wrap; }
+.ft-dot { border: 1px solid var(--line-strong); background: rgba(255,255,255,.025); color: #8292a5; border-radius: 6px; padding: 8px 14px; font-size: 12px; cursor: pointer; }
+.ft-dot.active { background: rgba(118,227,209,.14); color: #9af4e5; border-color: rgba(118,227,209,.5); }
+.ft-act.hidden { display: none; }
+.ft-copy { color: #a5b3c1; font-size: 12.5px; line-height: 1.8; margin: 0 0 14px; }
+.ft-copy b { color: var(--cyan); }
+.ft-controls { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ft-ctrl-row { display: flex; align-items: center; gap: 12px; font-size: 11px; color: #a5b3c1; }
+.ft-ctrl-row input[type=range] { flex: 1; }
+.ft-ctrl-row output { color: var(--cyan); font-size: 11px; min-width: 52px; text-align: right; }
+.ft-ctrl-name { min-width: 88px; color: #8a9bad; }
+.ft-quiz { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
