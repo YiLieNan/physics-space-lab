@@ -254,3 +254,7 @@ details.why p { color: #8a9bad; font-size: 10.5px; line-height: 1.75; margin: 7p
 .ft-ctrl-row output { color: var(--cyan); font-size: 11px; min-width: 52px; text-align: right; }
 .ft-ctrl-name { min-width: 88px; color: #8a9bad; }
 .ft-quiz { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+
+/* ---------- 0.8.0 云同步抽屉 ---------- */
+#syncDrawer .primary-button { padding: 11px; }
+#syncDrawer .stage-action { white-space: nowrap; }

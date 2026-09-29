@@ -42,6 +42,7 @@
       <header class="topbar">
         <div class="breadcrumb"><span>学习空间</span><b>/</b><strong id="breadcrumbCurrent">首页总览</strong></div>
         <div class="topbar-actions">
+          <button class="ghost-button" id="cloudButton">☁ 云同步</button>
           <button class="ghost-button" id="aiButton">✦ AI 学伴</button>
           <button class="ghost-button" id="helpButton">？ 使用提示</button>
           <button class="profile-button"><span class="avatar">学</span><span>我的实验台</span><span class="chevron">⌄</span></button>
@@ -325,6 +326,24 @@
           <div id="aiMsgs" class="ai-msgs"><div class="ai-msg ai-msg-bot">你好，我是 AI 学伴。问吧——比如「为什么 FCC 比 BCC 堆得密？」或者「我现在该学什么？」</div></div>
           <div class="ai-input-row"><input id="aiInput" type="text" placeholder="问点什么…（回车发送）" /><button class="stage-action" id="aiSend">发送</button></div>
         </div>
+        <div class="ai-drawer" id="syncDrawer" aria-hidden="true">
+          <div class="ai-drawer-head">
+            <div><span class="eyebrow muted">CLOUD SYNC</span><h3>学习进度云同步</h3></div>
+            <button class="stage-action" id="syncClose" aria-label="关闭云同步">✕</button>
+          </div>
+          <div style="padding:12px 16px 0"><p class="control-help" style="margin:0">答题记录与新手任务同步到云端服务器，换设备或清缓存后凭<b style="color:var(--cyan)">学习码</b>找回进度。学习码即存取凭据，请勿泄露。</p></div>
+          <div style="padding:12px 16px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <b id="syncCode" style="font:700 20px ui-monospace,Consolas,monospace;color:var(--cyan);letter-spacing:.08em">——</b>
+              <button class="stage-action" id="syncCopy">复制</button>
+              <button class="stage-action" id="syncRegen">换一个码</button>
+            </div>
+            <label class="toggle-row"><input type="checkbox" id="syncAuto" checked /><span class="toggle-switch"></span><span style="font-size:11px;color:#a5b3c1">自动同步（答题后 3 秒 + 打开页面时）</span></label>
+            <p class="control-help" style="margin:10px 0 0">上次同步：<span id="syncLast">从未同步</span></p>
+            <button class="primary-button" id="syncNow" style="width:100%;margin-top:10px">☁ 立即同步</button>
+            <p class="control-help" style="margin:10px 0 0">需要云端服务在线。AI 接口密钥不属于学习进度，不参与同步。</p>
+          </div>
+        </div>
         <div class="toast" id="toast"></div>
         <div class="help-overlay hidden" id="helpOverlay" role="dialog" aria-modal="true">
           <div class="help-card panel">
@@ -352,7 +371,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.7.2"></script>
+  <script type="module" src="/app.js?v=0.8.0"></script>
 </body>
 </html>
 

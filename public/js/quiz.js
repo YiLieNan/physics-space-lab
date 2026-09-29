@@ -216,6 +216,36 @@ function load() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { latest: {}, log: [] }; }
   catch { return { latest: {}, log: [] }; }
 }
+// ---------- 云同步：序列化 / 合并（学习码方案，见 cloudsync.js） ----------
+export function serializeProgress() {
+  const s = load();
+  return JSON.stringify({ latest: s.latest, log: s.log });
+}
+// 合并云端进度到本地：latest 逐题取 at 较新者；log 按 at+qid 去重合并；tasks 按或合并
+export function mergeRemoteProgress(remoteTasks) {
+  const s = load();
+  let remote = {};
+  try { remote = JSON.parse(remoteTasks); } catch { remote = {}; }
+  const remoteQuiz = remote.quiz ? JSON.parse(remote.quiz) : { latest: {}, log: [] };
+  for (const [qid, rec] of Object.entries(remoteQuiz.latest || {})) {
+    const cur = s.latest[qid];
+    if (!cur || String(rec.at || '') > String(cur.at)) s.latest[qid] = rec;
+  }
+  const seenLog = new Set(s.log.map((x) => `${x.at}|${x.qid}`));
+  for (const item of remoteQuiz.log || []) {
+    const k = `${item.at}|${item.qid}`;
+    if (!seenLog.has(k)) { seenLog.add(k); s.log.push(item); }
+  }
+  s.log.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  if (s.log.length > 300) s.log.length = 300;
+  localStorage.setItem(STORE_KEY, JSON.stringify(s));
+  // 任务清单：按或合并
+  const tasks = Object.assign({}, remote.tasks || {});
+  const cur = JSON.parse(localStorage.getItem('physics-space-tasks') || '{}');
+  const mergedTasks = {}; for (const k of new Set([...Object.keys(cur), ...Object.keys(tasks)])) mergedTasks[k] = !!(cur[k] || tasks[k]);
+  localStorage.setItem('physics-space-tasks', JSON.stringify(mergedTasks));
+  return { latest: s.latest, log: s.log };
+}
 // 每日挑战选题主导：优先"最近答错的"，其次"没做过的"，同优先级内按日期种子轮换——每天不一样
 export function pickDailyQuestion() {
   const state = load();
