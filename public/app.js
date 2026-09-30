@@ -1,13 +1,13 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.9.4';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.9.4';
-import { initFourierFTLab, setActFT, setFTF, setFTN } from './js/fourierFT.js?v=0.9.4';
-import { initDiffractionLab } from './js/diffraction.js?v=0.9.4';
-import { initCIFViewer, loadCIF } from './js/cifviewer.js?v=0.9.4';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.9.4';
-import { initFourierLab } from './js/fourier.js?v=0.9.4';
-import { initBandLab } from './js/band.js?v=0.9.4';
-import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.9.4';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.9.4';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.9.5';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.9.5';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout } from './js/fourierFT.js?v=0.9.5';
+import { initDiffractionLab } from './js/diffraction.js?v=0.9.5';
+import { initCIFViewer, loadCIF } from './js/cifviewer.js?v=0.9.5';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.9.5';
+import { initFourierLab } from './js/fourier.js?v=0.9.5';
+import { initBandLab } from './js/band.js?v=0.9.5';
+import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.9.5';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.9.5';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -43,6 +43,7 @@ function goTo(viewName) {
   Object.values(views).forEach((item) => document.getElementById(item.section)?.classList.add('hidden'));
   document.getElementById(view.section)?.classList.remove('hidden');
   $('#breadcrumbCurrent').textContent = view.label;
+  if (viewName === 'ft') refreshFTLayout(); // 隐藏期间画布量不到宽，切入时按真实宽度重排
   if (viewName === 'record') renderRecordPage();
   if (viewName === 'overview') { renderOverviewProgress(); renderTodayChallenge(); }
   window.__aiContext = buildAIContext();
