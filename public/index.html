@@ -23,9 +23,11 @@
         <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>首页总览</span><small>01</small></button>
         <button class="nav-item" data-view="lattice"><span class="nav-icon">◈</span><span>晶格与倒格子</span><small>02</small></button>
         <button class="nav-item" data-view="ft"><span class="nav-icon">∬</span><span>倒格子与傅里叶</span><small>03</small></button>
-        <button class="nav-item" data-view="diff"><span class="nav-icon">☄</span><span>衍射与布拉格</span><small>04</small></button>
+        <button class="nav-item" data-view="diff"><span class="nav-icon">☄</span><span>衍射与布拉格</span><small>05</small></button>
         <button class="nav-item" data-view="systems"><span class="nav-icon">◇</span><span>晶系与布拉维</span><small>05</small></button>
-        <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span><small>04</small></button>
+        <button class="nav-item" data-view="cifviewer"><span class="nav-icon">⬡</span><span>CIF 查看器</span><small>06</small></button>
+        <button class="nav-item" data-view="cifviewer"><span class="nav-icon">⬡</span><span>CIF 查看器</span><small>06</small></button>
+        <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span><small>05</small></button>
         <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span><small>05</small></button>
         <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span><small>06</small></button>
       </nav>
@@ -253,7 +255,36 @@
         </div>
       </section>
 
+
+            <section class="page-section hidden" id="cifView">
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> CIF VIEWER</div><h1>CIF 晶体查看器</h1></div><p class="intro-line">上传或粘贴 CIF 文件，解析晶胞参数与原子坐标，3D 渲染真实晶体结构。</p><div class="model-chip">通用晶体数据格式</div></div>
+        <div class="experiment-layout exponential-layout">
+          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">SOURCE</span><h3>数据来源</h3></div><button class="reset-button" id="cifResetView">重置视角</button></div>
+            <label class="primary-button" style="display:block;text-align:center;margin-top:14px;cursor:pointer">上传 .cif 文件<input type="file" id="cifFile" accept=".cif,.txt" hidden /></label>
+            <div class="control-group"><label>或粘贴 CIF 内容</label><textarea id="cifPasteArea" rows="5" style="width:100%;background:#182638;color:#c7d2dd;border:1px solid var(--line);border-radius:5px;padding:8px;font-size:10px;font-family:monospace;resize:vertical" placeholder="data_..."></textarea><button class="primary-button" id="cifPasteBtn" style="width:100%;margin-top:6px">解析粘贴内容</button></div>
+            <div class="control-divider"></div>
+            <label>几何辅助</label><div class="toggle-list">
+              <label class="toggle-row"><input type="checkbox" id="cifShowCell" checked /><span class="toggle-switch"></span><span>晶胞线框</span></label>
+              <label class="toggle-row"><input type="checkbox" id="cifShowLabels" checked /><span class="toggle-switch"></span><span>原子标签</span></label>
+              <label class="toggle-row"><input type="checkbox" id="cifShowImages" /><span class="toggle-switch"></span><span>周期镜像</span></label>
+            </div>
+            <div class="control-group"><div class="range-label"><label for="cifAtomScale">原子大小</label><output id="cifAtomScaleVal">100%</output></div><input id="cifAtomScale" type="range" min="30" max="200" step="10" value="100" /></div>
+            <div class="control-divider"></div>
+            <label>内置示例</label>
+            <button class="outline-button" data-cif-sample="nacl" style="width:100%;margin-top:8px">NaCl 氯化钠</button>
+            <button class="outline-button" data-cif-sample="quartz" style="width:100%;margin-top:6px">石英 SiO₂</button>
+            <button class="outline-button" data-cif-sample="calcite" style="width:100%;margin-top:6px">方解石 CaCO₃</button>
+          </aside>
+          <div class="lab-stage panel"><div class="canvas-wrap"><canvas id="cifCanvas" width="900" height="500"></canvas></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CIF INFO</span><h3>晶体信息</h3></div></div>
+            <div id="cifInfo" class="control-help" style="margin-top:12px">加载 CIF 文件后显示晶胞参数、空间群和原子列表。</div>
+          </aside>
+        </div>
+      </section>
+
       <section class="page-section hidden" id="systemsView">
+
+
         <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> CRYSTALLOGRAPHY BASICS</div><h1>七大晶系与 14 种布拉维格子</h1></div><p class="intro-line">所有晶体按对称性只能归入七个晶系；布拉维证明点阵只有 14 种。晶格实验台里的 SC/BCC/FCC 就是立方晶系的 P/I/F 三种格子。</p></div>
         <div class="systems-grid">
           <section class="panel system-card"><div class="sys-head"><h3>立方 cubic</h3><span class="sys-bravais">P · I · F</span></div><svg viewBox="0 0 120 92" class="sys-svg" aria-label="立方晶胞示意"><polygon points="25,32 75,32 75,82 25,82" class="s-front"/><polygon points="25,32 48,14 98,14 75,32" class="s-top"/><polygon points="75,32 98,14 98,64 75,82" class="s-side"/></svg><dl><dt>晶胞参数</dt><dd>a = b = c；α = β = γ = 90°</dd><dt>特征对称</dt><dd>4 条三次轴（沿体对角线）</dd><dt>实例</dt><dd>Cu、Fe、NaCl、金刚石、Si</dd></dl></section>
@@ -390,7 +421,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.9.1"></script>
+  <script type="module" src="/app.js?v=0.9.2"></script>
 </body>
 </html>
 

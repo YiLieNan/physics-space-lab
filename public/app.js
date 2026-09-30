@@ -1,12 +1,13 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.9.1';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.9.1';
-import { initFourierFTLab, setActFT, setFTF, setFTN } from './js/fourierFT.js?v=0.9.1';
-import { initDiffractionLab } from './js/diffraction.js?v=0.9.1';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.9.1';
-import { initFourierLab } from './js/fourier.js?v=0.9.1';
-import { initBandLab } from './js/band.js?v=0.9.1';
-import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.9.1';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.9.1';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.9.2';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.9.2';
+import { initFourierFTLab, setActFT, setFTF, setFTN } from './js/fourierFT.js?v=0.9.2';
+import { initDiffractionLab } from './js/diffraction.js?v=0.9.2';
+import { initCIFViewer, loadCIF } from './js/cifviewer.js?v=0.9.2';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.9.2';
+import { initFourierLab } from './js/fourier.js?v=0.9.2';
+import { initBandLab } from './js/band.js?v=0.9.2';
+import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.9.2';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.9.2';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -17,6 +18,7 @@ const views = {
   ft: { section: 'ftView', label: '倒格子与傅里叶' },
   diff: { section: 'diffView', label: '衍射与布拉格' },
   systems: { section: 'systemsView', label: '晶系与布拉维' },
+  cifviewer: { section: 'cifView', label: 'CIF 查看器' },
   exponential: { section: 'exponentialView', label: '指数与复指数' },
   phonon: { section: 'phononView', label: '声子与色散' },
   band: { section: 'bandView', label: '能带与费米面' },
@@ -141,6 +143,7 @@ initFourierLab({ showToast });
 initBandLab({ showToast });
 initFourierFTLab({ showToast });
 initDiffractionLab({ showToast });
+initCIFViewer({ showToast });
 initAIPanel();
 $('#aiButton')?.addEventListener('click', () => openAIPanel());
 initCloudSync({ showToast, onSynced: () => { renderOverviewProgress(); if (!document.getElementById('recordView')?.classList.contains('hidden')) renderRecordPage(); }, mergeRemote: (r) => mergeRemoteProgress(r) });
