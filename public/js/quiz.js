@@ -278,27 +278,54 @@ export function mergeRemoteProgress(remoteTasks) {
   localStorage.setItem('physics-space-tasks', JSON.stringify(mergedTasks));
   return { latest: s.latest, log: s.log };
 }
-// 每日挑战选题主导：优先"最近答错的"，其次"没做过的"，同优先级内按日期种子轮换——每天不一样
+// 每日挑战选题：真正随学习进度自适应——
+// ① 最近答错的优先；② 没做过的里，优先"最近 3 天学过的模块"；③ 全掌握则按最久未学的模块复习
+const MODULE_NAMES = {
+  lattice: '晶格与倒格子',
+  exponential: '指数与复指数',
+  phonon: '声子与色散',
+  formula: '公式实验台',
+  band: '能带与费米面',
+  ft: '倒格子与傅里叶',
+  diff: '衍射与布拉格'
+};
 export function pickDailyQuestion() {
-  const state = load();
-  const all = [
-    ...QUESTIONS.lattice.map((q) => ({ q })),
-    ...QUESTIONS.exponential.map((q) => ({ q })),
-    ...QUESTIONS.formula.map((q) => ({ q })),
-    ...QUESTIONS.band.map((q) => ({ q })),
-    ...QUESTIONS.ft.map((q) => ({ q })),
-    ...QUESTIONS.phonon.map((q) => ({ q }))
-  ];
+  const s = load();
+  const all = Object.entries(QUESTIONS).flatMap(([group, qs]) => qs.map((q) => ({ q, group })));
   const mastery = (q) => {
-    const l = state.latest[q.qid];
-    return l ? (l.correct ? 1 : 0) : -1; // -1 没做过 / 0 最近答错 / 1 已掌握
+    const l = s.latest[q.qid];
+    return l ? (l.correct ? 1 : 0) : -1;
   };
-  const day = Math.floor(Date.now() / 86400000);
-  const hash = (s) => { let x = 0; for (const ch of String(s)) x = (x * 31 + ch.charCodeAt(0)) | 0; return Math.abs(x); };
-  const pool = all.filter((x) => mastery(x.q) < 1);
-  const list = (pool.length ? pool : all).slice()
-    .sort((a, b) => (mastery(a.q) - mastery(b.q)) || ((hash(a.q.qid + day) % 997) - (hash(b.q.qid + day) % 997)));
-  return { ...list[0], allMastered: pool.length === 0 };
+  // 模块最近活跃时间
+  const groupLast = {};
+  for (const [group, qs] of Object.entries(QUESTIONS)) {
+    let t = 0;
+    for (const q of qs) { const l = s.latest[q.qid]; if (l) t = Math.max(t, Date.parse(l.at) || 0); }
+    groupLast[group] = t;
+  }
+  const now = Date.now();
+  const recentDays = 3;
+  const isRecent = (group) => now - (groupLast[group] || 0) < recentDays * 86400000;
+  const wrong = all.filter((x) => mastery(x.q) === 0);
+  const untried = all.filter((x) => mastery(x.q) < 0);
+  const mastered = all.filter((x) => mastery(x.q) >= 1);
+  const day = Math.floor(now / 86400000);
+  const hash = (str) => { let x = 0; for (const ch of String(str)) x = (x * 31 + ch.charCodeAt(0)) | 0; return Math.abs(x); };
+  const rotate = (arr) => arr.slice().sort((a, b) => (hash(a.q.qid + day) % 997) - (hash(b.q.qid + day) % 997));
+  let pool, hint;
+  if (wrong.length) {
+    pool = rotate(wrong).sort((a, b) => Date.parse(s.latest[b.q.qid].at || 0) - Date.parse(s.latest[a.q.qid].at || 0));
+    hint = '优先复习你最近答错的题';
+  } else if (untried.length) {
+    const fromRecent = rotate(untried.filter((x) => isRecent(x.group)));
+    pool = fromRecent.length ? fromRecent : rotate(untried);
+    hint = fromRecent.length ? '来自你最近学习的模块的新概念' : '还没有做过的新概念题';
+  } else {
+    // 全掌握：按模块最久未复习的优先
+    pool = mastered.slice().sort((a, b) => (groupLast[a.q.group] || 0) - (groupLast[b.q.group] || 0) || (hash(a.q.qid + day) % 997) - (hash(b.q.qid + day) % 997));
+    hint = '全站概念已掌握——按最久未复习排序';
+  }
+  return { ...pool[0], allMastered: wrong.length === 0 && untried.length === 0, sourceHint: hint };
 }
 function save(state) {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* 隐私模式等场景下静默 */ }

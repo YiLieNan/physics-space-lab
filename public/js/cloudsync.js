@@ -6,6 +6,7 @@
 
 const $ = (selector) => document.querySelector(selector);
 const CODE_KEY = 'physics-space-sync-code';
+const AUTH_KEY = 'physics-space-auth';
 const AUTO_KEY = 'physics-space-sync-auto';
 const LAST_KEY = 'physics-space-sync-last';
 
@@ -20,6 +21,14 @@ function getConfig() {
     last: localStorage.getItem(LAST_KEY) || ''
   };
 }
+function getAuth() {
+  try { return JSON.parse(localStorage.getItem(AUTH_KEY)) || null; } catch { return null; }
+}
+function setAuth(auth) {
+  if (auth) localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+  else localStorage.removeItem(AUTH_KEY);
+}
+const hasAuth = () => !!getAuth();
 function genCode() {
   const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 去掉易混淆的 I L O 0 1
   let c = '';
@@ -41,6 +50,14 @@ function render() {
   if (last) last.textContent = cfg.last || '从未同步';
   const btn = $('#syncNow');
   if (btn) { btn.disabled = syncing; btn.textContent = syncing ? '同步中…' : '☁ 立即同步'; }
+  // 账号区：登录态 / 登录表单
+  const auth = getAuth();
+  const inBox = $('#acctIn'), formBox = $('#acctForm');
+  if (inBox && formBox) {
+    inBox.hidden = !auth;
+    formBox.hidden = !!auth;
+    if (auth) { const u = $('#acctUser'); if (u) u.textContent = auth.user; }
+  }
 }
 
 async function doSync(showToastMsg) {
@@ -50,8 +67,11 @@ async function doSync(showToastMsg) {
   syncing = true;
   render();
   try {
-    // 1) 拉取云端
-    const res = await fetch(`/api/sync?code=${encodeURIComponent(cfg.code)}`, { cache: 'no-store' });
+    const auth = getAuth();
+    // 1) 拉取云端（账号 → 按用户名；游客 → 按学习码）
+    const qs = auth ? '' : `?code=${encodeURIComponent(cfg.code)}`;
+    const headers = auth ? { authorization: 'Bearer ' + auth.token } : {};
+    const res = await fetch('/api/sync' + qs, { cache: 'no-store', headers });
     if (!res.ok) throw new Error('云端返回 ' + res.status);
     const remoteTasks = await res.text();
     // 2) 合并（deps.mergeRemote 由 app.js 注入 = quiz.mergeRemoteProgress）
@@ -59,14 +79,10 @@ async function doSync(showToastMsg) {
     // 3) 推送合并后的完整进度
     const put = await fetch('/api/sync', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        code: cfg.code,
-        state: JSON.stringify({
-          quiz: localStorage.getItem('physics-space-quiz-v1') || '{}',
-          tasks: localStorage.getItem('physics-space-tasks') || '{}'
-        })
-      })
+      headers: { 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(auth
+        ? { state: JSON.stringify({ quiz: localStorage.getItem('physics-space-quiz-v1') || '{}', tasks: localStorage.getItem('physics-space-tasks') || '{}' }) }
+        : { code: cfg.code, state: JSON.stringify({ quiz: localStorage.getItem('physics-space-quiz-v1') || '{}', tasks: localStorage.getItem('physics-space-tasks') || '{}' }) })
     });
     if (!put.ok) throw new Error('上传失败 ' + put.status);
     setLast(new Date().toLocaleString('zh-CN', { hour12: false }));
@@ -103,6 +119,38 @@ export function initCloudSync(injected) {
   });
   $('#syncAuto').addEventListener('change', (e) => { localStorage.setItem(AUTO_KEY, e.target.checked ? '1' : '0'); });
   $('#syncNow').addEventListener('click', () => doSync(true));
+  // 账号：登录 / 注册 / 退出
+  async function authRequest(path, body) {
+    const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const text = await res.text();
+    if (!res.ok) throw new Error(text || '请求失败');
+    return JSON.parse(text);
+  }
+  const acctErr = (msg) => { const e = $('#acctErr'); if (e) { e.textContent = msg; e.hidden = false; } };
+  const acctErrClear = () => { const e = $('#acctErr'); if (e) e.hidden = true; };
+  async function acctAction(mode) {
+    const name = $('#acctName')?.value.trim() || '';
+    const pass = $('#acctPass')?.value || '';
+    if (!name || pass.length < 6) { acctErr(mode === 'register' ? '请填写用户名（2-20 位）和至少 6 位密码' : '请填写用户名与密码'); return; }
+    try {
+      const out = await authRequest(`/api/auth/${mode}`, { username: name, password: pass });
+      setAuth({ user: out.user, token: out.token });
+      acctErrClear();
+      render();
+      deps.showToast(mode === 'register' ? `注册成功，欢迎 ${out.user}` : `欢迎回来，${out.user}`);
+      doSync(false); // 登录后立即拉取/合并云端进度
+    } catch (e) { acctErr(e.message); }
+  }
+  $('#acctLogin')?.addEventListener('click', () => acctAction('login'));
+  $('#acctRegister')?.addEventListener('click', () => acctAction('register'));
+  $('#acctPass')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') acctAction('login'); });
+  $('#acctLogout')?.addEventListener('click', () => {
+    const auth = getAuth();
+    if (auth) fetch('/api/auth/logout', { method: 'POST', headers: { authorization: 'Bearer ' + auth.token } }).catch(() => {});
+    setAuth(null);
+    render();
+    deps.showToast('已退出登录（本机进度保留）');
+  });
   window.addEventListener('quiz-answer', () => scheduleSync());
   render();
   // 启动即拉取合并（延迟到页面稳定后）

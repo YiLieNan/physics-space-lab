@@ -1,12 +1,12 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.9.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.9.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN } from './js/fourierFT.js?v=0.9.0';
-import { initDiffractionLab } from './js/diffraction.js?v=0.9.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.9.0';
-import { initFourierLab } from './js/fourier.js?v=0.9.0';
-import { initBandLab } from './js/band.js?v=0.9.0';
-import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.9.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.9.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.9.1';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.9.1';
+import { initFourierFTLab, setActFT, setFTF, setFTN } from './js/fourierFT.js?v=0.9.1';
+import { initDiffractionLab } from './js/diffraction.js?v=0.9.1';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.9.1';
+import { initFourierLab } from './js/fourier.js?v=0.9.1';
+import { initBandLab } from './js/band.js?v=0.9.1';
+import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.9.1';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.9.1';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -329,7 +329,7 @@ function routeGo(act) {
 function renderTodayChallenge() {
   const badge = $('#taskBadge'), host = $('#todayHost'), qEl = $('#taskQuestionText');
   if (!host) return;
-  const { q, allMastered } = pickDailyQuestion();
+  const { q, allMastered, sourceHint } = pickDailyQuestion();
   const today = new Date().toISOString().slice(0, 10);
   let daily = {};
   try { daily = JSON.parse(localStorage.getItem(DAILY_KEY) || '{}'); } catch { daily = {}; }
@@ -338,7 +338,7 @@ function renderTodayChallenge() {
     badge.textContent = doneToday ? '今日已完成 ✓' : allMastered ? '复习模式' : '1 个待完成';
     badge.classList.toggle('done', doneToday || allMastered);
   }
-  if (qEl) qEl.innerHTML = `${esc(q.prompt)}<br/><span style="font-size:10px;color:#68788d">${doneToday ? '今日挑战已完成 ✓——这题是加餐，可做可不做。' : allMastered ? '全站概念已全部掌握，今天这题是复习。' : '每日一题 · 按你的掌握度从题库挑选：答错的优先，没做过的次之'}</span>`;
+  if (qEl) qEl.innerHTML = `${esc(q.prompt)}<br/><span style="font-size:10px;color:#68788d">${doneToday ? '今日挑战已完成 ✓——这题是加餐，可做可不做。' : allMastered ? '全站概念已全部掌握，今天这题是复习。' : (sourceHint || '每日一题 · 随学习进度挑选')}</span>`;
   host.innerHTML = q.options.map((o, i) => `<button data-i="${i}">${esc(o.label)}</button>`).join('');
   host.onclick = (ev) => {
     const b = ev.target.closest('button');
