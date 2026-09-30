@@ -7,7 +7,8 @@ const $ = (selector) => document.querySelector(selector);
 const TAU = Math.PI * 2;
 
 // ---------- 内置示例 ----------
-const SAMPLES = {
+// NaCl：Fm-3m，用恒等 + 3 个 F 心平移 + 反演共 8 条操作即可铺满 4a/4b 各 4 个位置
+export const SAMPLES = {
 nacl: `data_NaCl
 _cell_length_a 5.6402
 _cell_length_b 5.6402
@@ -16,97 +17,16 @@ _cell_angle_alpha 90
 _cell_angle_beta 90
 _cell_angle_gamma 90
 _symmetry_space_group_name_H-M 'F m -3 m'
+loop_
 _symmetry_equiv_pos_as_xyz
   'x, y, z'
-  '-x, -y, z'
-  '-x, y, -z'
-  'x, -y, -z'
-  'x, x-y, -z+2/3'
-  '-x, -x+y, z+2/3'
-  '-x+y, -x, -z+1/3'
-  'y, -x+y, -z+1/3'
-  'x, y, -z'
+  'x+1/2, y+1/2, z'
+  'x+1/2, y, z+1/2'
+  'x, y+1/2, z+1/2'
   '-x, -y, -z'
-  '-x, y, z'
-  'x, -y, z'
-  'x, x-y, z+2/3'
-  '-x, -x+y, -z+1/3'
-  '-x+y, -x, z+1/3'
-  'y, -x+y, z+1/3'
-  'z, x, y'
-  'z+2/3, x+2/3, y'
-  '-z+2/3, -x, y'
-  '-z, -x, -y'
-  '-z+1/3, -x+1/3, -y+2/3'
-  'z+1/3, -x+y, -y'
-  '-y, -x, z+1/3'
-  '-x+y, y, -z+2/3'
-  '-z+2/3, x+2/3, x'
-  'y, z, x'
-  'y+2/3, z+2/3, x+2/3'
-  '-x, -z+2/3, -y'
-  'z+2/3, -x, -y'
-  '-x+y, -y, z+1/3'
-  'z, -x+y, -y+2/3'
-  '-y, z, x+1/3'
-  '-x+y, -x, -z+2/3'
-  'y, -x+y, -z+1/3'
-  'x, x-y, z+2/3'
-  '-z, -x, -y'
-  'z, x, y'
-  '-x, -y, -z'
-  'x, y, -z'
-  '-x, y, -z'
-  'x, -y, z'
-  '-x+y, -x, z+1/3'
-  'y, -x+y, -z+2/3'
-  'x, x-y, -z+2/3'
-  '-y, -x, -z+2/3'
-  'z+2/3, x+2/3, -y'
-  '-x, -z+2/3, y'
-  '-z+2/3, -x, y'
-  'z, x, -y'
-  '-x+y, -y, -z+2/3'
-  'z+1/3, -x+y, y'
-  '-y, -x, z+1/3'
-  'x, x-y, -z+2/3'
-  'y, -x+y, z+1/3'
-  '-x+y, -x, -z+2/3'
-  '-z+2/3, x+2/3, x'
-  'z+2/3, x+2/3, y'
-  '-z, -x, -y'
-  '-x, -z+2/3, -y'
-  'z+2/3, -x, -y'
-  '-x+y, -y, z+1/3'
-  'z, -x+y, -y+2/3'
-  '-y, z, x+1/3'
-  '-x+y, -x, -z+2/3'
-  'y, -x+y, -z+2/3'
-  'x, x-y, -z+2/3'
-  '-y, -x, -z+2/3'
-  'y, -x+y, z+1/3'
-  'x, x-y, -z+2/3'
-  'z+2/3, x+2/3, -y'
-  '-x, -z+2/3, y'
-  'z+2/3, -x, -y'
-  '-z+2/3, -x, y'
-  '-x+y, -y, -z+2/3'
-  'y, -x+y, -z+2/3'
-  'x, x-y, -z+2/3'
-  '-y, -x, -z+2/3'
-  'z+1/3, -x+y, y'
-  '-y, -x, z+1/3'
-  'x, x-y, -z+2/3'
-  '-x+y, -x, -z+2/3'
-  'z+2/3, x+2/3, y'
-  '-z+2/3, -x, -y'
-  '-x, -z+2/3, -y'
-  'z+2/3, -x, -y'
-  '-x+y, -y, z+1/3'
-  'z, -x+y, -y+2/3'
-  '-y, z, x+1/3'
-  'y, -x+y, -z+2/3'
-  '-x+y, -x, z+1/3'
+  '-x+1/2, -y+1/2, -z'
+  '-x+1/2, -y, -z+1/2'
+  '-x, -y+1/2, -z+1/2'
 loop_
   _atom_site_label
   _atom_site_type_symbol
@@ -114,7 +34,7 @@ loop_
   _atom_site_fract_y
   _atom_site_fract_z
   Na1 Na 0 0 0
-  Cl1 Cl 0.5 0 0`,
+  Cl1 Cl 0.5 0.5 0.5`,
 quartz: `data_quartz
 _cell_length_a 4.9134
 _cell_length_b 4.9134
@@ -122,60 +42,24 @@ _cell_length_c 5.4052
 _cell_angle_alpha 90
 _cell_angle_beta 90
 _cell_angle_gamma 120
-_symmetry_space_group_name_H-M 'P 32 2 1'
+_symmetry_space_group_name_H-M 'P 31 2 1'
+loop_
 _symmetry_equiv_pos_as_xyz
   'x, y, z'
   '-y, x-y, z+1/3'
   '-x+y, -x, z+2/3'
-  'x, y, -z+2/3'
-  '-y, x-y, -z+1/3'
-  '-x+y, -x, -z'
   'y, x, -z'
+  '-x, y-x, -z+1/3'
   'x-y, -y, -z+2/3'
-  '-x, -x+y, z+1/3'
-  '-y, -x, z'
-  '-x+y, -x, -z'
-  'x-y, -y, -z+1/3'
 loop_
   _atom_site_label
   _atom_site_type_symbol
   _atom_site_fract_x
   _atom_site_fract_y
   _atom_site_fract_z
-  Si1 Si 0.4697 0 0
-  O1 O 0.4135 0.2669 0.1191`
-};
-// NaCl 补充
-SAMPLES.nacl += `
-loop_
-  _atom_site_label
-  _atom_site_type_symbol
-  _atom_site_fract_x
-  _atom_site_fract_y
-  _atom_site_fract_z
-  Na1 Na 0 0 0
-  Cl1 Cl 0.5 0 0`;
-SAMPLES.quartz = `data_quartz
-_cell_length_a 4.9134
-_cell_length_b 4.9134
-_cell_length_c 5.4052
-_cell_angle_alpha 90
-_cell_angle_beta 90
-_cell_angle_gamma 120
-_symmetry_space_group_name_H-M 'P 32 2 1'
-_symmetry_equiv_pos_as_xyz
-  'x, y, z'
-  '-y, x-y, z+1/3'
-  '-x+y, -x, z+2/3'
-loop_
-  _atom_site_label
-  _atom_site_type_symbol
-  _atom_site_fract_x
-  _atom_site_fract_y
-  _atom_site_fract_z
-  Si1 Si 0.4697 0 0
-  O1 O 0.4135 0.2669 0.1191`;
-SAMPLES.calcite = `data_calcite
+  Si1 Si 0.4697 0 0.3333
+  O1 O 0.4135 0.2669 0.2120`,
+calcite: `data_calcite
 _cell_length_a 4.9896
 _cell_length_b 4.9896
 _cell_length_c 17.061
@@ -183,10 +67,44 @@ _cell_angle_alpha 90
 _cell_angle_beta 90
 _cell_angle_gamma 120
 _symmetry_space_group_name_H-M 'R -3 c'
+loop_
 _symmetry_equiv_pos_as_xyz
   'x, y, z'
   '-y, x-y, z'
   '-x+y, -x, z'
+  'y, x, -z+1/2'
+  'x-y, -y, -z+1/2'
+  '-x, -x+y, -z+1/2'
+  '-x, -y, -z'
+  'y, -x+y, -z'
+  'x-y, x, -z'
+  '-y, -x, z+1/2'
+  '-x+y, y, z+1/2'
+  'x, x-y, z+1/2'
+  'x+2/3, y+1/3, z+1/3'
+  '-y+2/3, x-y+1/3, z+1/3'
+  '-x+y+2/3, -x+1/3, z+1/3'
+  'y+2/3, x+1/3, -z+5/6'
+  'x-y+2/3, -y+1/3, -z+5/6'
+  '-x+2/3, -x+y+1/3, -z+5/6'
+  '-x+2/3, -y+1/3, -z+1/3'
+  'y+2/3, -x+y+1/3, -z+1/3'
+  'x-y+2/3, x+1/3, -z+1/3'
+  '-y+2/3, -x+1/3, z+5/6'
+  '-x+y+2/3, y+1/3, z+5/6'
+  'x+2/3, x-y+1/3, z+5/6'
+  'x+1/3, y+2/3, z+2/3'
+  '-y+1/3, x-y+2/3, z+2/3'
+  '-x+y+1/3, -x+2/3, z+2/3'
+  'y+1/3, x+2/3, -z+1/6'
+  'x-y+1/3, -y+2/3, -z+1/6'
+  '-x+1/3, -x+y+2/3, -z+1/6'
+  '-x+1/3, -y+2/3, -z+2/3'
+  'y+1/3, -x+y+2/3, -z+2/3'
+  'x-y+1/3, x+2/3, -z+2/3'
+  '-y+1/3, -x+2/3, z+1/6'
+  '-x+y+1/3, y+2/3, z+1/6'
+  'x+1/3, x-y+2/3, z+1/6'
 loop_
   _atom_site_label
   _atom_site_type_symbol
@@ -195,11 +113,8 @@ loop_
   _atom_site_fract_z
   Ca1 Ca 0 0 0
   C1 C 0 0 0.25
-  O1 O 0.2578 0.2578 0.25
-  O2 O -0.2578 -0.2578 0.75`;
-
-// ---------- 内置示例结束 ----------
-
+  O1 O 0.2578 0 0.25`
+};
 // ---------- CIF 解析 ----------
 // 解析结果：{ a, b, c, alpha, beta, gamma, spaceGroup, atoms: [{el, label, fx, fy, fz}], symOps: ["x,y,z", ...] }
 export function parseCIF(text) {
@@ -223,27 +138,26 @@ export function parseCIF(text) {
     }
   }
 
-  // 对称操作（loop_ 段）
-  let inSymLoop = false; const symIdx = [];
+  // 对称操作：兼容标准 loop_ 写法与"标签后直接跟数据行"的简化写法
+  const SYM_TAGS = ['_symmetry_equiv_pos_as_xyz', '_space_group_symop_operation_xyz'];
+  let inSymLoop = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (line === 'loop_') {
-      // 检查下一行是否是对称操作标签
+      // 检查这个 loop 的标签区是否含对称操作标签
       let j = i + 1; let hasSym = false;
       while (j < lines.length && lines[j].startsWith('_')) {
-        if (lines[j].includes('_symmetry_equiv_pos_as_xyz') || lines[j].includes('_space_group_symop_operation_xyz')) hasSym = true;
+        if (SYM_TAGS.some(t => lines[j].includes(t))) hasSym = true;
         j++;
       }
-      if (hasSym) { inSymLoop = true; symIdx.length = 0; i = j - 1; }
+      if (hasSym) { inSymLoop = true; i = j - 1; }
       continue;
     }
-    if (inSymLoop && line && !line.startsWith('_') && line !== 'loop_') {
-      if (line.includes(',') || line.startsWith("'") || line.startsWith('"')) {
-        const op = line.replace(/^['"]|['"]$/g, '').trim();
-        if (op.includes(',')) result.symOps.push(op);
-      }
-    } else if (inSymLoop && (!line || line.startsWith('_') || line === 'loop_')) {
-      inSymLoop = false;
+    if (SYM_TAGS.some(t => line.startsWith(t))) { inSymLoop = true; continue; }
+    if (inSymLoop) {
+      if (!line || line.startsWith('_') || line === 'loop_' || line.startsWith('data_')) { inSymLoop = false; continue; }
+      const op = line.replace(/^['"]|['"]$/g, '').trim();
+      if (op.includes(',')) result.symOps.push(op);
     }
   }
   if (!result.symOps.length) result.symOps.push('x, y, z'); // P1 默认
@@ -257,7 +171,8 @@ export function parseCIF(text) {
       let j = i + 1; const tags = [];
       while (j < lines.length && lines[j].startsWith('_')) { tags.push(lines[j].trim()); j++; }
       if (tags.some(t => t.includes('_atom_site_fract_x'))) {
-        inAtomLoop = true; atomCols.length = 0;
+        inAtomLoop = true;
+        for (const k of Object.keys(atomCols)) delete atomCols[k];
         tags.forEach((t, ti) => {
           if (t.includes('_atom_site_label')) atomCols.label = ti;
           if (t.includes('_atom_site_type_symbol')) atomCols.element = ti;
@@ -290,34 +205,39 @@ export function parseCIF(text) {
 }
 
 // ---------- 对称操作解析："−x+1/2, y, −z+1/2" → 函数 ----------
+// 关键：x/y/z 是原子的真实分数坐标（闭包传入），不是单位向量。
+// 系数支持整数、小数与分数（如 2/3），不使用 eval。
 export function parseSymOp(opStr) {
-  const parts = opStr.split(',').map(s => s.trim().replace(/'/g, '').replace(/"/g, ''));
-  return (x, y, z) => {
-    const evalAxis = (expr, varVal) => {
-      let result = 0;
-      // 分词处理：x, -x, 1/2+x, -y, 2/3+y 等
-      const tokens = expr.replace(/\s+/g, '').match(/[+-]?[^+-]+/g) || [];
-      for (const t of tokens) {
-        if (t.includes('x')) { const c = t.replace('x', ''); result += (c === '' || c === '+') ? 1 : (c === '-' ? -1 : eval(c)) * varVal.x; }
-        else if (t.includes('y')) { const c = t.replace('y', ''); result += (c === '' || c === '+') ? 1 : (c === '-' ? -1 : eval(c)) * varVal.y; }
-        else if (t.includes('z')) { const c = t.replace('z', ''); result += (c === '' || c === '+') ? 1 : (c === '-' ? -1 : eval(c)) * varVal.z; }
-        else { result += eval(t); }
-      }
-      return result;
-    };
-    return {
-      x: evalAxis(parts[0], { x: 1, y: 0, z: 0 }),
-      y: evalAxis(parts[1] || 'y', { x: 0, y: 1, z: 0 }),
-      z: evalAxis(parts[2] || 'z', { x: 0, y: 0, z: 1 })
-    };
+  const parts = opStr.split(',').map(s => s.trim().replace(/['"]/g, ''));
+  const evalAxis = (expr, v) => {
+    let result = 0;
+    // 分词：'x' '-x' '1/2+x' '-y' '2/3+y' '-x+y' 等
+    const tokens = expr.toLowerCase().replace(/\s+/g, '').match(/[+-]?[^+-]+/g) || [];
+    for (const t of tokens) {
+      const m = t.match(/^([+-]?(?:\d+\/\d+|\d*\.?\d+)?)\*?([xyz])?$/);
+      if (!m) continue;
+      const num = m[1];
+      let coef;
+      if (num === '' || num === '+') coef = 1;
+      else if (num === '-') coef = -1;
+      else if (num.includes('/')) { const [n, d] = num.split('/').map(Number); coef = n / d; }
+      else coef = parseFloat(num);
+      result += m[2] ? coef * v[m[2]] : coef;
+    }
+    return result;
   };
+  return (x, y, z) => ({
+    x: evalAxis(parts[0] || 'x', { x, y, z }),
+    y: evalAxis(parts[1] || 'y', { x, y, z }),
+    z: evalAxis(parts[2] || 'z', { x, y, z })
+  });
 }
 
 // ---------- 应用对称操作生成全部晶胞内原子（分数坐标 0..1） ----------
 export function applySymmetry(atoms, symOps) {
   const ops = symOps.map(parseSymOp);
   const seen = new Set(); const out = [];
-  const key = (x, y, z, el) => `${x.toFixed(4)}|${y.toFixed(4)}|${z.toFixed(4)}|${el}`;
+  const key = (x, y, z, el) => `${x.toFixed(3)}|${y.toFixed(3)}|${z.toFixed(3)}|${el}`; // 3 位网格去重：容忍 1/3、2/3 类分数的截断差
   const wrap = (v) => { const w = v - Math.floor(v); return w < 1e-4 ? 0 : w >= 0.9996 ? 0 : w; };
   for (const atom of atoms) {
     for (const op of ops) {
@@ -402,14 +322,15 @@ export function render() {
   for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++)
     corners.push(c.toCart(i, j, k));
   const projected = project(corners, center, scale);
-  // 晶胞线框
-  ctx.strokeStyle = 'rgba(150,175,200,.5)'; ctx.lineWidth = 1.5;
-  const edges = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
-  edges.forEach(([i, j]) => { ctx.beginPath(); ctx.moveTo(projected[i].x, projected[i].y); ctx.lineTo(projected[j].x, projected[j].y); ctx.stroke(); });
-  // 轴标签
-  ctx.fillStyle = '#ff8c91'; ctx.font = '700 13px Georgia, serif';
-  const axes = [{ v: c.toCart(1.15, 0, 0), l: 'a' }, { v: c.toCart(0, 1.15, 0), l: 'b' }, { v: c.toCart(0, 0, 1.15), l: 'c' }];
-  axes.forEach(({ v, l }) => { const p = project([v], center, scale)[0]; ctx.beginPath(); ctx.moveTo(center.x, center.y); ctx.lineTo(p.x, p.y); ctx.strokeStyle = 'rgba(255,140,145,.5)'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillText(l, p.x + 4, p.y - 4); });
+  // 晶胞线框 + 轴指示（受 showCell 开关控制）
+  if (view.showCell) {
+    ctx.strokeStyle = 'rgba(150,175,200,.5)'; ctx.lineWidth = 1.5;
+    const edges = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
+    edges.forEach(([i, j]) => { ctx.beginPath(); ctx.moveTo(projected[i].x, projected[i].y); ctx.lineTo(projected[j].x, projected[j].y); ctx.stroke(); });
+    ctx.fillStyle = '#ff8c91'; ctx.font = '700 13px Georgia, serif';
+    const axes = [{ v: c.toCart(1.15, 0, 0), l: 'a' }, { v: c.toCart(0, 1.15, 0), l: 'b' }, { v: c.toCart(0, 0, 1.15), l: 'c' }];
+    axes.forEach(({ v, l }) => { const p = project([v], center, scale)[0]; ctx.beginPath(); ctx.moveTo(center.x, center.y); ctx.lineTo(p.x, p.y); ctx.strokeStyle = 'rgba(255,140,145,.5)'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillText(l, p.x + 4, p.y - 4); });
+  }
 
   // 原子（含周期镜像可选）
   const atoms3d = [];
@@ -417,11 +338,12 @@ export function render() {
   for (const atom of state.allAtoms) {
     for (const di of range) for (const dj of range) for (const dk of range) {
       if (!view.showImages && (di || dj || dk)) continue;
-      const p = c.toCart(atom.fx + di, atom.fy + dj, atom.fz);
+      const p = c.toCart(atom.fx + di, atom.fy + dj, atom.fz + dk);
       atoms3d.push({ ...p, el: atom.el, label: atom.label, fx: atom.fx, fy: atom.fy, fz: atom.fz, r: elemRadius(atom.el) * view.atomScale });
     }
   }
-  const projectedAtoms = project(atoms3d, center, scale).map((pr, i) => ({ ...pr, ...atoms3d[i] }));
+  // 投影属性在后：笛卡尔坐标不能覆盖投影像素坐标（曾致原子全部挤到画布左上角）
+  const projectedAtoms = project(atoms3d, center, scale).map((pr, i) => ({ ...atoms3d[i], ...pr }));
   projectedAtoms.sort((a, b) => a.depth - b.depth).forEach(a => {
     const r = Math.max(3, a.r * scale * 0.7);
     ctx.globalAlpha = view.showImages ? 0.6 : 0.92;

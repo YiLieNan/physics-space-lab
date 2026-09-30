@@ -20,7 +20,7 @@ import {
   cross,
   unit,
   norm as length
-} from './crystal-model.js?v=0.9.2';
+} from './crystal-model.js?v=0.9.3';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
