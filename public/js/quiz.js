@@ -47,6 +47,33 @@ export const QUESTIONS = {
         { label: '更宽（点距变大）', correct: false, explain: '恰好相反：正空间变宽，倒空间变紧。去「双空间」拖动 a 滑块，两侧是反向的。' },
         { label: '不变', correct: false, explain: '倒格子基矢按 2π/a 缩放，a 变了画面一定变。事实卡里的"常规倒晶胞边长"也会同步减半。' }
       ]
+    },
+    {
+      qid: 'lat-systems', concept: '晶系与布拉维',
+      prompt: '晶体学把所有晶体划分为七大晶系，划分的依据是？',
+      options: [
+        { label: '晶胞的对称性（特征对称轴）', correct: true, explain: '正确。七个晶系按特征对称轴划分：立方 4 条三次轴、六方 1 条六次轴、四方 1 条四次轴……对称性决定了晶胞参数的约束关系。' },
+        { label: '晶胞的体积大小', correct: false, explain: '体积与晶系无关——同一体积可以有完全不同的对称性。' },
+        { label: '原子种类与数目', correct: false, explain: '晶系只看点阵的对称性，与晶胞里有什么原子无关。' }
+      ]
+    },
+    {
+      qid: 'lat-bravais', concept: '晶系与布拉维',
+      prompt: '14 种布拉维格子中，立方晶系包含哪几种？',
+      options: [
+        { label: 'P、I、F', correct: true, explain: '正确。立方晶系有简单立方 P、体心立方 I、面心立方 F 三种——晶格页的 SC/BCC/FCC 正好一一对应。' },
+        { label: 'P、C', correct: false, explain: 'P 和 C 是单斜晶系的两种。C（底心）在立方对称性中不可能存在。' },
+        { label: 'P、I、F、C', correct: false, explain: '立方晶系只有 3 种：P/I/F。C（底心）破坏了立方对称性。' }
+      ]
+    },
+    {
+      qid: 'lat-cscl-lattice', concept: '晶系与布拉维',
+      prompt: 'CsCl 结构（角点 Cl⁻ + 体心 Cs⁺）的布拉维格子是？',
+      options: [
+        { label: '简单立方 P——基元含两种离子', correct: true, explain: '正确。体心与角点是不同离子，不是同一套点阵的平移——布拉维格子是简单立方，基元 = Cl⁻ + Cs⁺。"体心"要求两端是同种原子。' },
+        { label: '体心立方 I', correct: false, explain: '体心格子要求体心与角点是同种原子（如 BCC 金属）。CsCl 中是两种不同离子，只能算简单格子 + 双原子基元。' },
+        { label: '面心立方 F', correct: false, explain: 'CsCl 与 FCC 无关——把 F 的四个面心换成体心才是 BCC，而 CsCl 连体心格子都不是。' }
+      ]
     }
   ],
   exponential: [
@@ -121,6 +148,24 @@ export const QUESTIONS = {
         { label: '立方体', correct: false, explain: '立方体是 SC 的第一布里渊区。BCC 的倒格子是 FCC，WS 胞要复杂一级。' },
         { label: '菱形十二面体', correct: false, explain: '菱形十二面体是 FCC 晶体的第一布里渊区。注意区分：BCC↔截角八面体，FCC↔菱形十二面体。' }
       ]
+    },
+    {
+      qid: 'ft-scaling', concept: '傅里叶变换',
+      prompt: '原子间距 a 变大，倒空间的峰间距会？',
+      options: [
+        { label: '变小（峰靠得更近）', correct: true, explain: '正确。峰间距 = 2π/a：正空间拉长，倒空间压缩。这与晶格页"a 增大 → |b| 变小"是同一件事的数学根源。' },
+        { label: '变大', correct: false, explain: '尺度反变——a 在分母上。晶胞变大，对应的倒格峰间距变小。' },
+        { label: '不变', correct: false, explain: 'a 只出现在分母 2π/a 里，峰间距必然随之变化。' }
+      ]
+    },
+    {
+      qid: 'ft-window', concept: '傅里叶变换',
+      prompt: '只截取波的一小段做傅里叶变换，频谱峰会？',
+      options: [
+        { label: '展宽——段越短，频率越测不准', correct: true, explain: '正确。频率分辨率 ∝ 1/段长：截得越短，一个频率与邻近频率越难区分。这就是"不确定性原理"的波动版本。' },
+        { label: '变得更尖锐', correct: false, explain: '反了——段越长分辨率越高。短截 lose 频率信息，峰反而变宽。' },
+        { label: '不受影响', correct: false, explain: '截断相当于乘了一个方窗，方窗的变换是 sinc——会在每个真实峰上叠加展宽。' }
+      ]
     }
   ],
   diff: [
@@ -153,7 +198,25 @@ export const QUESTIONS = {
         { label: '变大（向高角移动）', correct: false, explain: '反了——d 在分母上。晶胞变大，对应的衍射角变小。' },
         { label: '峰消失', correct: false, explain: '峰不会消失，只是位置移动。消光才让峰消失（结构因子为零）。' }
       ]
-    }
+    },
+    {
+      qid: 'diff-lambda', concept: '布拉格衍射',
+      prompt: '换用波长更长的 X 射线（λ 变大），各衍射峰的 2θ 会？',
+      options: [
+        { label: '变大（向高角移动）', correct: true, explain: '正确。sinθ = λ/2d：λ 在分子上，λ 变大则 θ 变大。这就是为什么铜靶和钼靶的衍射谱峰位不同。' },
+        { label: '变小', correct: false, explain: '反了——λ 在分子上。λ 变大，sinθ 变大，2θ 变大。' },
+        { label: '峰消失', correct: false, explain: '峰不会因波长变化而消失——布拉格条件总能在某个 2θ 满足（只要 2d > λ）。' }
+      ]
+    },
+    {
+      qid: 'diff-fingerprint', concept: '结构因子与消光',
+      prompt: '两种晶体的晶格常数相同，如何从衍射谱区分它们？',
+      options: [
+        { label: '看哪些峰缺席（消光规律是结构指纹）', correct: true, explain: '正确。峰位由 d 决定，但峰的缺席由结构因子决定——BCC 缺 (100)、FCC 缺 (110)、金刚石再缺 (200)……消光规律就是结构的指纹。' },
+        { label: '看最强峰的高度', correct: false, explain: '峰高受多重性、温度、样品制备等多因素影响，不如"哪些峰缺席"可靠。' },
+        { label: '无法区分', correct: false, explain: '恰恰相反——消光规律使每种结构都有独一无二的衍射"指纹"，这正是 XRD 鉴别的原理。' }
+      ]
+    },
   ],
   formula: [
     {
@@ -207,6 +270,24 @@ export const QUESTIONS = {
         { label: '在带底——是绝缘体', correct: false, explain: '带底是最低能量，电子先从这里填起；1 电子/原子会一直填到带中央才停下。' },
         { label: '在带顶以上——不导电', correct: false, explain: '费米能级只会在被填充的最高处：半满时在带中央，不会凭空跑到带外。' }
       ]
+    },
+    {
+      qid: 'band-t0', concept: '能带宽度',
+      prompt: '原子间距拉到很远（交叠积分 t → 0），能带会？',
+      options: [
+        { label: '塌缩成分立能级', correct: true, explain: '正确。能带来自原子轨道的交叠——交叠为零时，N 个原子各有一条完全相同的分立能级，不展宽成带。' },
+        { label: '变得更宽', correct: false, explain: '反了——带宽 = 4t，t → 0 则带宽 → 0。能带的宽窄由交叠强弱决定。' },
+        { label: '不变', correct: false, explain: 't 直接出现在带宽公式 W = 4t 中，t 变了带宽必然变。' }
+      ]
+    },
+    {
+      qid: 'band-empty', concept: '填充与导电',
+      prompt: '一条完全空的能带，能导电吗？',
+      options: [
+        { label: '不能——没有电子可移动', correct: true, explain: '正确。导电需要载流子，空带里一个电子都没有。同时满带也不能导电（没有空态可去）——只有部分填充的带才能导电。' },
+        { label: '能——空态多所以容易移动', correct: false, explain: '空态再多，没有电子也无法形成电流。导电需要"有电子 + 有空态"同时满足。' },
+        { label: '取决于带宽', correct: false, explain: '导电性先看有没有载流子（填充），再看带宽——空带无电子，带宽再大也不导电。' }
+      ]
     }
   ],
   phonon: [
@@ -238,6 +319,33 @@ export const QUESTIONS = {
         { label: '变低（整条曲线压扁）', correct: true, explain: '正确。ω_max = 2√(K/m)：惯性越大、同样弹簧越拉不动，频率整体下降。调 μ 滑块看纵轴压缩、曲线形状不变。' },
         { label: '变高', correct: false, explain: '反了——质量在分母上。调大 μ 看 ω_max 读数往下掉。' },
         { label: '不变', correct: false, explain: 'ω_max = 2√(K/m) 直接依赖质量。调 μ 滑块，纵轴立刻缩放。' }
+      ]
+    },
+    {
+      qid: 'phonon-sound', concept: '长波极限',
+      prompt: 'k → 0 的长波极限，原子链的运动对应什么物理图像？',
+      options: [
+        { label: '整条链同相运动——波速就是声速', correct: true, explain: '正确。波长极长时相邻原子几乎同相，恢复力极小，ω ≈ (√(K/m)a)·k——这正是声波。"声学支"因此得名。' },
+        { label: '原子完全不动', correct: false, explain: '反了——ω 是角速度本身。把 ω 从 0.2 拉到 2.5，点明显转快。' },
+        { label: '相邻原子反相振动', correct: false, explain: '反了——ω 是角速度本身。把 ω 从 0.2 拉到 2.5，点明显转快。' }
+      ]
+    },
+    {
+      qid: 'phonon-standing', concept: '群速度',
+      prompt: 'k = ±π/a 时，原子链的运动图像是？',
+      options: [
+        { label: '转得更快', correct: true, explain: '正确。e^(iωt) 的角速度就是 ω，模长由衰减单独决定。调 ω 看点转圈变快、半径不变。' },
+        { label: '转得更慢', correct: false, explain: '反了——ω 是角速度本身。把 ω 从 0.2 拉到 2.5，点明显转快。' },
+        { label: '半径变大', correct: false, explain: '半径（模长）只由衰减 e^(−x/λ) 决定；ω 只管转多快。调 ω 时盯住虚线圆的半径。' }
+      ]
+    },
+    {
+      qid: 'exp-half', concept: '指数衰减',
+      prompt: 'λ 不变、x 加倍，e^(−x/λ) 的值变为原来的？',
+      options: [
+        { label: '平方（原值 × 原值）', correct: true, explain: '正确。e^(−2x/λ) = e^(−x/λ) × e^(−x/λ) = 原值的平方——指数的"自乘"特性是衰减的核心。' },
+        { label: '衰减得更慢', correct: false, explain: '慢衰减对应小的 λ⁻¹（长的 λ）。到参数实验台把滑块从 0.1 拉到 1.4 对比。' },
+        { label: '不变', correct: false, explain: 'λ⁻¹ 就是指数上的系数，它直接决定衰减速度。拖动滑块看曲线立刻变形。' }
       ]
     }
   ]
