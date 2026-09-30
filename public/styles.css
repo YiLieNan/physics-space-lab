@@ -258,3 +258,27 @@ details.why p { color: #8a9bad; font-size: 10.5px; line-height: 1.75; margin: 7p
 /* ---------- 0.8.0 云同步抽屉 ---------- */
 #syncDrawer .primary-button { padding: 11px; }
 #syncDrawer .stage-action { white-space: nowrap; }
+
+/* ---------- 统一文本输入控件：账号/AI 聊天/CIF 粘贴区等，深色一致外观 ---------- */
+input[type=text], input[type=password], input[type=email], input[type=number], textarea {
+  background: rgba(13, 24, 38, .85);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: #d7e3ee;
+  padding: 9px 11px;
+  font-size: 12px;
+  font-family: inherit;
+  line-height: 1.4;
+  outline: none;
+  min-width: 0;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+input[type=text]:hover, input[type=password]:hover, input[type=email]:hover, input[type=number]:hover, textarea:hover { border-color: rgba(118, 227, 209, .35); }
+input[type=text]:focus, input[type=password]:focus, input[type=email]:focus, input[type=number]:focus, textarea:focus {
+  border-color: rgba(118, 227, 209, .65);
+  box-shadow: 0 0 0 3px rgba(118, 227, 209, .12);
+  background: rgba(15, 28, 44, .95);
+}
+input::placeholder, textarea::placeholder { color: #5d7183; }
+/* 浏览器自动填充的白色底改为主题色 */
+input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px #0f1c2c inset; -webkit-text-fill-color: #d7e3ee; caret-color: #d7e3ee; transition: background-color 99999s; }

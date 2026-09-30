@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.9.5" />
+  <link rel="stylesheet" href="/styles.css?v=0.9.6" />
 </head>
 <body>
   <div class="app-shell">
@@ -260,7 +260,7 @@
         <div class="experiment-layout exponential-layout">
           <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">SOURCE</span><h3>数据来源</h3></div><button class="reset-button" id="cifResetView">重置视角</button></div>
             <label class="primary-button" style="display:block;text-align:center;margin-top:14px;cursor:pointer">上传 .cif 文件<input type="file" id="cifFile" accept=".cif,.txt" hidden /></label>
-            <div class="control-group"><label>或粘贴 CIF 内容</label><textarea id="cifPasteArea" rows="5" style="width:100%;background:#182638;color:#c7d2dd;border:1px solid var(--line);border-radius:5px;padding:8px;font-size:10px;font-family:monospace;resize:vertical" placeholder="data_..."></textarea><button class="primary-button" id="cifPasteBtn" style="width:100%;margin-top:6px">解析粘贴内容</button></div>
+            <div class="control-group"><label>或粘贴 CIF 内容</label><textarea id="cifPasteArea" rows="5" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:11px;resize:vertical" placeholder="data_..."></textarea><button class="primary-button" id="cifPasteBtn" style="width:100%;margin-top:6px">解析粘贴内容</button></div>
             <div class="control-divider"></div>
             <label>几何辅助</label><div class="toggle-list">
               <label class="toggle-row"><input type="checkbox" id="cifShowCell" checked /><span class="toggle-switch"></span><span>晶胞线框</span></label>
@@ -423,7 +423,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.9.5"></script>
+  <script type="module" src="/app.js?v=0.9.6"></script>
 </body>
 </html>
 
