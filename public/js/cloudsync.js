@@ -128,21 +128,74 @@ export function initCloudSync(injected) {
   }
   const acctErr = (msg) => { const e = $('#acctErr'); if (e) { e.textContent = msg; e.hidden = false; } };
   const acctErrClear = () => { const e = $('#acctErr'); if (e) e.hidden = true; };
+  const acctHint = (msg) => { const h = $('#acctHint'); if (h) { h.textContent = msg; h.hidden = false; } };
+  const acctHintClear = () => { const h = $('#acctHint'); if (h) h.hidden = true; };
+  // 发送按钮 60 秒冷却
+  let sendLeft = 0, sendTimer = 0;
+  const tickSend = () => {
+    const b = $('#acctSend'); if (!b) return;
+    b.disabled = sendLeft > 0;
+    b.textContent = sendLeft > 0 ? `${sendLeft}s 后可重发` : '发送验证码';
+    if (sendLeft > 0) { sendLeft -= 1; sendTimer = setTimeout(tickSend, 1000); }
+  };
+  const startSendCooldown = () => { clearTimeout(sendTimer); sendLeft = 60; tickSend(); };
+  const mailOk = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(s);
+  async function sendCode() {
+    const name = $('#acctName')?.value.trim() || '';
+    const pass = $('#acctPass')?.value || '';
+    const mail = ($('#acctMail')?.value || '').trim();
+    if (!/^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/.test(name)) { acctErr('请先填写用户名（2-20 位）'); return false; }
+    if (pass.length < 6) { acctErr('请先填写至少 6 位密码'); return false; }
+    if (!mailOk(mail)) { acctErr('请先填写有效邮箱'); return false; }
+    const out = await authRequest('/api/auth/register', { username: name, password: pass, email: mail });
+    startSendCooldown();
+    if (out.devCode) {
+      // 本地开发模式（服务器未配置 mail.json）：验证码回显并自动填入；配置后此通道自动关闭
+      const codeInput = $('#acctCode'); if (codeInput) codeInput.value = out.devCode;
+      acctHint(`邮件服务未配置（本地开发模式），验证码 ${out.devCode} 已自动填入。正式部署请在服务器 data/auth/mail.json 配置 SMTP。`);
+    } else {
+      acctHint(`验证码已发送至 ${mail}，10 分钟内有效。填入后点「注册并登录」。`);
+    }
+    return true;
+  }
   async function acctAction(mode) {
     const name = $('#acctName')?.value.trim() || '';
     const pass = $('#acctPass')?.value || '';
-    if (!name || pass.length < 6) { acctErr(mode === 'register' ? '请填写用户名（2-20 位）和至少 6 位密码' : '请填写用户名与密码'); return; }
+    const code = ($('#acctCode')?.value || '').trim();
+    acctHintClear();
+    if (mode === 'register') {
+      // 两段式：没填验证码 → 先发码；填了 → 验证建号并自动登录
+      if (!code) {
+        try { await sendCode(); acctErrClear(); } catch (e) { acctErr(e.message); }
+        return;
+      }
+      try {
+        const out = await authRequest('/api/auth/verify', { username: name, code });
+        setAuth({ user: out.user, token: out.token });
+        acctErrClear(); acctHintClear();
+        $('#acctMail').value = ''; $('#acctCode').value = '';
+        render();
+        deps.showToast(`注册成功，欢迎 ${out.user}`);
+        doSync(false);
+      } catch (e) { acctErr(e.message); }
+      return;
+    }
+    if (!name || pass.length < 6) { acctErr('请填写用户名与密码'); return; }
     try {
-      const out = await authRequest(`/api/auth/${mode}`, { username: name, password: pass });
+      const out = await authRequest(`/api/auth/login`, { username: name, password: pass });
       setAuth({ user: out.user, token: out.token });
-      acctErrClear();
-      render();
-      deps.showToast(mode === 'register' ? `注册成功，欢迎 ${out.user}` : `欢迎回来，${out.user}`);
+      acctErrClear(); acctHintClear(); render();
+      deps.showToast(`欢迎回来，${out.user}`);
       doSync(false); // 登录后立即拉取/合并云端进度
     } catch (e) { acctErr(e.message); }
   }
   $('#acctLogin')?.addEventListener('click', () => acctAction('login'));
   $('#acctRegister')?.addEventListener('click', () => acctAction('register'));
+  $('#acctSend')?.addEventListener('click', async () => {
+    acctHintClear();
+    try { await sendCode(); acctErrClear(); } catch (e) { acctErr(e.message); }
+  });
+  $('#acctCode')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') acctAction('register'); });
   $('#acctPass')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') acctAction('login'); });
   $('#acctLogout')?.addEventListener('click', () => {
     const auth = getAuth();

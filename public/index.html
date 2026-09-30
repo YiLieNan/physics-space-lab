@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.9.3" />
+  <link rel="stylesheet" href="/styles.css?v=0.9.4" />
 </head>
 <body>
   <div class="app-shell">
@@ -377,7 +377,10 @@
             <div id="acctForm" hidden>
               <div class="ft-ctrl-row"><input id="acctName" type="text" placeholder="用户名（2-20 位）" style="flex:1" /></div>
               <div class="ft-ctrl-row"><input id="acctPass" type="password" placeholder="密码（至少 6 位）" style="flex:1" /></div>
+              <div class="ft-ctrl-row"><input id="acctMail" type="email" placeholder="邮箱（仅注册验证用，登录可留空）" style="flex:1" /></div>
+              <div class="ft-ctrl-row" style="gap:8px"><input id="acctCode" type="text" placeholder="邮箱验证码（登录时留空）" style="flex:1" maxlength="6" inputmode="numeric" autocomplete="one-time-code" /><button class="outline-button" id="acctSend" style="white-space:nowrap">发送验证码</button></div>
               <div class="ft-ctrl-row" style="gap:8px"><button class="primary-button" id="acctLogin" style="flex:1;padding:9px">登录</button><button class="outline-button" id="acctRegister" style="flex:1">注册并登录</button></div>
+              <p class="control-help" id="acctHint" style="color:#7c9ab0" hidden></p>
               <p class="control-help" id="acctErr" style="color:var(--danger)" hidden></p>
             </div>
           </div>
@@ -420,7 +423,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.9.3"></script>
+  <script type="module" src="/app.js?v=0.9.4"></script>
 </body>
 </html>
 

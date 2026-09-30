@@ -3,3 +3,6 @@
 *.log
 node_modules/
 .deploy.tgz
+
+# 服务器运行数据（账号/令牌/进度/邮箱凭据）——绝不入库
+data/

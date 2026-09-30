@@ -1,0 +1,11 @@
+{
+  "_说明": "复制为同目录 mail.json 即启用真实邮件发送；不配置则为本地开发模式（验证码回显）。",
+  "_QQ邮箱": "host 填 smtp.qq.com，pass 填「设置→账号→POP3/IMAP/SMTP→生成授权码」得到的 16 位授权码",
+  "_163邮箱": "host 填 smtp.163.com，pass 同样是客户端授权密码",
+  "_端口": "465 为 SSL 直连（推荐）；587 STARTTLS 暂不支持",
+  "host": "smtp.qq.com",
+  "port": 465,
+  "user": "你的邮箱@qq.com",
+  "pass": "SMTP授权码",
+  "from": "留空则默认用 user"
+}

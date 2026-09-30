@@ -1,5 +1,6 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
+import tls from 'node:tls';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +30,61 @@ const rateLimit = (key, max, windowMs) => {  // 通用 IP 限速：窗口内超 
 const safeEqual = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const hashPwd = (pwd, salt) => crypto.scryptSync(pwd, salt, 32).toString('hex');
 const rndToken = () => crypto.randomBytes(24).toString('hex');
-function pruneAuth() {  // 清理过期 token 与过期锁定记录（防止 tokens/fails 无限膨胀）
+const mailCfg = () => readJsonFileSync(path.join(authDir, 'mail.json'), null);
+
+// ---------- 零依赖 SMTP 发信：node:tls 直连 465（QQ/163/Gmail 等授权码均适用） ----------
+// 配置文件 data/auth/mail.json：{ "host": "smtp.qq.com", "port": 465, "user": "xxx@qq.com", "pass": "授权码", "from": "可留空默认 user" }
+function smtpSend(cfg, to, subject, text) {
+  return new Promise((resolve) => {
+    const from = cfg.from || cfg.user;
+    const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
+    const msgs = [
+      'EHLO physics-space-lab',
+      'AUTH PLAIN ' + b64('\u0000' + cfg.user + '\u0000' + cfg.pass),
+      `MAIL FROM:<${from}>`,
+      `RCPT TO:<${to}>`,
+      'DATA',
+      [
+        'From: "物理空间实验室" <' + from + '>',
+        'To: <' + to + '>',
+        'Subject: =?UTF-8?B?' + b64(subject) + '?=',
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: base64',
+        '',
+        b64(text),
+        '.'
+      ].join('\r\n'),
+      'QUIT'
+    ];
+    // 每一步期待的 SMTP 应答码：EHLO/AUTH(235)/MAIL/RCPT/DATA(354)/正文结束/QUIT
+    const expect = [250, 235, 250, [250, 251], 354, 250, 221];
+    const sock = tls.connect({ host: cfg.host, port: cfg.port || 465, servername: cfg.host }, () => {});
+    let stepIdx = 0, buf = '';
+    const done = (v) => { try { sock.destroy(); } catch { /* 忽略 */ } resolve(v); };
+    const timer = setTimeout(() => done(false), 20000);
+    sock.setEncoding('utf8');
+    sock.on('data', (chunk) => {
+      buf += chunk;
+      let idx;
+      while ((idx = buf.indexOf('\r\n')) >= 0) {
+        const line = buf.slice(0, idx); buf = buf.slice(idx + 2);
+        const m = line.match(/^(\d{3})([- ])/);
+        if (!m) continue;
+        if (m[2] === '-') continue; // 多行应答的中间行
+        const code = Number(m[1]); const want = expect[stepIdx];
+        if (!want || !(Array.isArray(want) ? want.includes(code) : code === want)) { clearTimeout(timer); done(false); return; }
+        stepIdx += 1;
+        if (stepIdx === msgs.length) { clearTimeout(timer); done(true); return; }
+        sock.write(msgs[stepIdx] + '\r\n');
+      }
+    });
+    sock.on('error', () => { clearTimeout(timer); done(false); });
+    sock.setTimeout(20000, () => { clearTimeout(timer); done(false); });
+  });
+}
+
+function pruneAuth() {  // 清理过期 token / 锁定记录 / 待验证注册（防止文件无限膨胀）
   try {
     const now = Date.now();
     const tPath = path.join(authDir, 'tokens.json');
@@ -40,6 +95,11 @@ function pruneAuth() {  // 清理过期 token 与过期锁定记录（防止 tok
     const fPath = path.join(authDir, 'fails.json');
     const fails = readJsonFileSync(fPath, {});
     for (const ip of Object.keys(fails)) if (now > (fails[ip].until || 0)) { delete fails[ip]; dirty = true; }
+    const pPath = path.join(authDir, 'pending.json');
+    const pend = readJsonFileSync(pPath, {});
+    let dirtyP = false;
+    for (const k of Object.keys(pend)) if (now > (pend[k].expires || 0)) { delete pend[k]; dirtyP = true; }
+    if (dirtyP) writeJsonFileSync(pPath, pend);
     if (dirty) writeJsonFileSync(fPath, fails);
   } catch { /* 忽略 */ }
 }
@@ -54,6 +114,9 @@ function pruneGuestProgress() {  // 游客进度 90 天未更新即清理（账�
   } catch { /* 忽略 */ }
 }
 pruneAuth(); pruneGuestProgress();
+
+// 静态文件类型表（0.9.2 重写时曾遗漏导致进程崩溃的回归，勿删）
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8', '.cif': 'text/plain; charset=utf-8', '.woff2': 'font/woff2' };
 
 const server = http.createServer((req, res) => {
   Object.entries(SEC_HEADERS).forEach(([k, v]) => res.setHeader(k, v));
@@ -76,22 +139,69 @@ const server = http.createServer((req, res) => {
       return rec.user;
     };
 
+    // 注册第一步：校验信息 → 发送邮箱验证码（账号此时还未创建，暂存 pending）
     if (url.pathname === '/api/auth/register' && req.method === 'POST') {
-      if (!rateLimit('reg|' + ip, 5, 10 * 60 * 1000)) { res.writeHead(429, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('尝试过多，请稍后再试'); return; }
+      if (!rateLimit('reg|' + ip, 8, 10 * 60 * 1000)) { res.writeHead(429, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('尝试过多，请稍后再试'); return; }
+      let body = ''; let tooBig = false;
+      req.on('data', (c) => { body += c; if (body.length > 4096) tooBig = true; });
+      req.on('end', async () => {
+        if (tooBig) { res.writeHead(413); res.end(); return; }
+        try {
+          const { username, password, email } = JSON.parse(body);
+          const u = String(username || '').trim();
+          if (!/^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/.test(u)) throw new Error('用户名需 2-20 位（字母/数字/下划线/中文）');
+          if (typeof password !== 'string' || password.length < 6 || password.length > 64) throw new Error('密码需 6-64 位');
+          const mail = String(email || '').trim().toLowerCase();
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)) throw new Error('邮箱格式不正确');
+          const users = readJ(path.join(authDir, 'users.json'), {});
+          if (users[u]) throw new Error('用户名已存在');
+          const pPath = path.join(authDir, 'pending.json');
+          const pending = readJ(pPath, {});
+          if (pending[u] && Date.now() - pending[u].lastSend < 60 * 1000) throw new Error('发送太频繁，请 1 分钟后再试');
+          if (!rateLimit('mail|' + mail, 3, 10 * 60 * 1000)) throw new Error('该邮箱发送次数过多，请 10 分钟后再试');
+          const salt = crypto.randomBytes(16).toString('hex');
+          const codeSalt = crypto.randomBytes(16).toString('hex');
+          const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
+          pending[u] = { email: mail, salt, hash: hashPwd(password, salt), codeSalt, codeHash: hashPwd(code, codeSalt), expires: Date.now() + 10 * 60 * 1000, attempts: 0, lastSend: Date.now() };
+          writeJ(pPath, pending);
+          const cfg = mailCfg();
+          let devCode;
+          if (cfg && cfg.user && cfg.pass) {
+            const sent = await smtpSend(cfg, mail, '物理空间实验室 · 注册验证码', `你的注册验证码是 ${code}，10 分钟内有效。若非本人操作请忽略本邮件。`);
+            if (!sent) throw new Error('验证邮件发送失败，请稍后重试（服务器已保留你的注册信息，1 分钟后可重发）');
+          } else {
+            // 未配置邮箱服务：本地开发模式，验证码回显给请求方（配置 mail.json 后此通道自动关闭）
+            devCode = code;
+            console.log('[注册验证码] ' + u + ' <' + mail + '> : ' + code);
+          }
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true, sent: true, delivered: !devCode, devCode }));
+        } catch (e) { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(e.message); }
+      });
+      return;
+    }
+    // 注册第二步：校验验证码 → 真正建号（仅此入口产生带 verified 标记的账号）→ 自动登录
+    if (url.pathname === '/api/auth/verify' && req.method === 'POST') {
+      if (!rateLimit('verify|' + ip, 10, 10 * 60 * 1000)) { res.writeHead(429, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('尝试过多，请稍后再试'); return; }
       let body = ''; let tooBig = false;
       req.on('data', (c) => { body += c; if (body.length > 4096) tooBig = true; });
       req.on('end', () => {
         if (tooBig) { res.writeHead(413); res.end(); return; }
         try {
-          const { username, password } = JSON.parse(body);
+          const { username, code } = JSON.parse(body);
           const u = String(username || '').trim();
-          if (!/^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/.test(u)) throw new Error('用户名需 2-20 位（字母/数字/下划线/中文）');
-          if (typeof password !== 'string' || password.length < 6 || password.length > 64) throw new Error('密码需 6-64 位');
+          const pPath = path.join(authDir, 'pending.json');
+          const pending = readJ(pPath, {});
+          const rec = pending[u];
+          if (!rec || Date.now() > rec.expires) throw new Error('验证已过期，请重新发送验证码');
+          if (rec.attempts >= 5) throw new Error('错误次数过多，请重新发送验证码');
+          const ok = safeEqual(hashPwd(String(code || ''), rec.codeSalt), rec.codeHash);
+          if (!ok) { rec.attempts += 1; writeJ(pPath, pending); throw new Error('验证码不正确'); }
           const users = readJ(path.join(authDir, 'users.json'), {});
-          if (users[u]) throw new Error('用户名已存在');
-          const salt = crypto.randomBytes(16).toString('hex');
-          users[u] = { salt, hash: hashPwd(password, salt), created: new Date().toISOString() };
+          if (users[u]) { delete pending[u]; writeJ(pPath, pending); throw new Error('用户名已存在'); }
+          users[u] = { salt: rec.salt, hash: rec.hash, email: rec.email, verified: true, created: new Date().toISOString() };
           writeJ(path.join(authDir, 'users.json'), users);
+          delete pending[u]; writeJ(pPath, pending);
           const tk = rndToken();
           const tokens = readJ(path.join(authDir, 'tokens.json'), {});
           tokens[tk] = { user: u, created: new Date().toISOString() };
@@ -160,7 +270,7 @@ const server = http.createServer((req, res) => {
     let syncUser = null;
     if (syncAuth.startsWith('Bearer ')) {
       const tk = syncAuth.slice(7);
-      const tokens = readJson(path.join(authDir, 'tokens.json'), {});
+      const tokens = readJsonFileSync(path.join(authDir, 'tokens.json'), {});
       const rec = tokens[tk];
       if (rec && Date.now() - (Date.parse(rec.created) || 0) <= TOKEN_TTL) syncUser = rec.user;
     }
