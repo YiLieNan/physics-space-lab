@@ -59,7 +59,8 @@ function smtpSend(cfg, to, subject, text) {
     ];
     // 每一步期待的 SMTP 应答码：EHLO/AUTH(235)/MAIL/RCPT/DATA(354)/正文结束/QUIT
     const expect = [250, 235, 250, [250, 251], 354, 250, 221];
-    const sock = tls.connect({ host: cfg.host, port: cfg.port || 465, servername: cfg.host }, () => {});
+    // TLS 建立后主动发 EHLO；服务器会先发一条 220 问候语，数据处理器里跳过
+    const sock = tls.connect({ host: cfg.host, port: cfg.port || 465, servername: cfg.host }, () => sock.write(msgs[0] + '\r\n'));
     let stepIdx = 0, buf = '';
     const done = (v) => { try { sock.destroy(); } catch { /* 忽略 */ } resolve(v); };
     const timer = setTimeout(() => done(false), 20000);
@@ -72,7 +73,9 @@ function smtpSend(cfg, to, subject, text) {
         const m = line.match(/^(\d{3})([- ])/);
         if (!m) continue;
         if (m[2] === '-') continue; // 多行应答的中间行
-        const code = Number(m[1]); const want = expect[stepIdx];
+        const code = Number(m[1]);
+        if (stepIdx === 0 && code === 220) continue; // 服务器 220 问候语
+        const want = expect[stepIdx];
         if (!want || !(Array.isArray(want) ? want.includes(code) : code === want)) { clearTimeout(timer); done(false); return; }
         stepIdx += 1;
         if (stepIdx === msgs.length) { clearTimeout(timer); done(true); return; }
