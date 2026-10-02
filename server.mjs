@@ -14,7 +14,14 @@ const progressDir = path.join(dataDir, 'progress');
 const authDir = path.join(dataDir, 'auth');
 
 const readJsonFileSync = (f, fb) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return fb; } };
-const writeJsonFileSync = (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d)); };
+// 原子写：先写临时文件再 rename，避免崩溃/掉电瞬间把 users.json 等截断成半截 JSON
+// （读端 catch 后静默回落空对象，等于全部账号"消失"）。
+const writeJsonFileSync = (f, d) => {
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  const tmp = f + '.tmp-' + process.pid + '-' + Math.random().toString(36).slice(2, 8);
+  fs.writeFileSync(tmp, JSON.stringify(d));
+  fs.renameSync(tmp, f);
+};
 
 // ---------- 安全基线 ----------
 const TOKEN_TTL = 30 * 24 * 3600 * 1000;   // token 30 天过期
@@ -117,11 +124,58 @@ function pruneGuestProgress() {  // 游客进度 90 天未更新即清理（账�
   } catch { /* 忽略 */ }
 }
 pruneAuth(); pruneGuestProgress();
+// prune/备份每小时跑一次：长期不重启时过期 token/锁定/待验证注册不再无限膨胀
+setInterval(() => { pruneAuth(); pruneGuestProgress(); backupData(); }, 60 * 60 * 1000).unref();
+
+// ---------- data/ 滚动备份：每小时一份到 data/backups/，保留最近 7 份 ----------
+function backupData() {
+  try {
+    const bkDir = path.join(dataDir, 'backups');
+    fs.mkdirSync(bkDir, { recursive: true });
+    const d = new Date();
+    const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}`;
+    const dst = path.join(bkDir, stamp);
+    if (fs.existsSync(dst)) return; // 本小时已备份
+    fs.mkdirSync(dst, { recursive: true });
+    for (const sub of ['auth', 'progress']) {
+      const srcDir = path.join(dataDir, sub);
+      if (!fs.existsSync(srcDir)) continue;
+      fs.mkdirSync(path.join(dst, sub), { recursive: true });
+      for (const f of fs.readdirSync(srcDir)) {
+        if (!f.endsWith('.json')) continue;
+        try { fs.copyFileSync(path.join(srcDir, f), path.join(dst, sub, f)); } catch { /* 忽略单文件 */ }
+      }
+    }
+    // 只保留最近 7 份
+    const dirs = fs.readdirSync(bkDir).filter((n) => /^\d{4}-\d{2}-\d{2}-\d{2}$/.test(n)).sort();
+    for (const old of dirs.slice(0, Math.max(0, dirs.length - 7))) {
+      fs.rmSync(path.join(bkDir, old), { recursive: true, force: true });
+    }
+  } catch (e) { console.error('[backup]', e.message); }
+}
+backupData();
+
+// ---------- 客户端 IP：nginx 同机反代时 remoteAddress 恒为 127.0.0.1，若不取
+// X-Forwarded-For，全体用户共享同一个限速桶（登录失败 8 次锁死全站）。
+// 只信任"连接来自回环"这一场景下的 XFF（此时第一跳必然是本机 nginx）。
+function clientIP(req) {
+  const ra = req.socket.remoteAddress || '?';
+  if (ra === '127.0.0.1' || ra === '::1' || ra === '::ffff:127.0.0.1') {
+    const xff = req.headers['x-forwarded-for'];
+    if (typeof xff === 'string' && xff.trim()) return xff.split(',')[0].trim().slice(0, 45);
+  }
+  return ra;
+}
 
 // 静态文件类型表（0.9.2 重写时曾遗漏导致进程崩溃的回归，勿删）
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8', '.cif': 'text/plain; charset=utf-8', '.woff2': 'font/woff2' };
 
-const server = http.createServer((req, res) => {
+// 进程兜底：畸形请求（如 new URL 抛错）只记日志不退出——限速态在内存里，
+// 进程一崩限速即清零，"崩溃-重置"反而是绕过限速的攻击面。
+process.on('uncaughtException', (err) => console.error('[uncaughtException]', err));
+process.on('unhandledRejection', (err) => console.error('[unhandledRejection]', err));
+
+function handleRequest(req, res) {
   Object.entries(SEC_HEADERS).forEach(([k, v]) => res.setHeader(k, v));
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
@@ -129,7 +183,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname.startsWith('/api/auth/')) {
     res.setHeader('Cache-Control', 'no-store');
     if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
-    const ip = req.socket.remoteAddress || '?';
+    const ip = clientIP(req);
     const readJ = readJsonFileSync, writeJ = writeJsonFileSync;
     const authHeader = req.headers.authorization || '';
     const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
@@ -268,7 +322,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/api/sync') {
     res.setHeader('Cache-Control', 'no-store');
     if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
-    if (!rateLimit('sync|' + (req.socket.remoteAddress || '?'), 30, 60 * 1000)) { res.writeHead(429, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('请求过多，请稍后再试'); return; }
+    if (!rateLimit('sync|' + clientIP(req), 30, 60 * 1000)) { res.writeHead(429, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('请求过多，请稍后再试'); return; }
     const syncAuth = req.headers.authorization || '';
     let syncUser = null;
     if (syncAuth.startsWith('Bearer ')) {
@@ -319,6 +373,26 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': mime[path.extname(filePath).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   });
+}
+
+const server = http.createServer((req, res) => {
+  try {
+    handleRequest(req, res);
+  } catch (e) {
+    // 畸形请求行/Host 等只拒绝当次请求，绝不带崩进程
+    console.error('[request error]', e && e.message);
+    if (!res.headersSent) { try { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Bad Request'); } catch { /* 忽略 */ } }
+    else { try { res.end(); } catch { /* 忽略 */ } }
+  }
+});
+
+server.on('error', (e) => {
+  if (e.code === 'EADDRINUSE') {
+    console.error(`端口 ${port} 已被占用——可能已有一个实例在运行。先用 "netstat -ano | findstr :${port}" 找到 PID 结束它，或用 PORT=xxxx node server.mjs 换端口。`);
+  } else {
+    console.error('[server error]', e);
+  }
+  process.exit(1);
 });
 
 server.listen(port, host, () => {

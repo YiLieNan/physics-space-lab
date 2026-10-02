@@ -1,6 +1,7 @@
 // band.js —— 能带与费米面：一维紧束缚 E(k) = ε₀ − 2t·cos(ka)（取 ε₀=0、a=1，E 以 |t| 为单位）。
 // 交互：跳跃积分 t（带宽 W=4t）与每原子电子数 ne（计自旋，0–2）→ 费米能级与填充可视化。
 // 静态绘图（仅参数变化时重绘）。
+import { resizeCanvas } from './canvas-util.js?v=0.10.0';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -11,13 +12,6 @@ const bandWidth = () => 4 * state.t;
 const fillFraction = () => state.ne / 2;                    // 计自旋：每原子 2 个电子填满
 const kFermi = () => fillFraction() * Math.PI;              // 1D 态密度均匀 → |k_F| = f·π
 const eFermi = () => energy(kFermi());
-
-function resizeCanvas(canvas, width, height) {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = width * dpr; canvas.height = height * dpr;
-  canvas.style.aspectRatio = width + ' / ' + height;
-  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return ctx;
-}
 
 function draw() {
   const ctx = state.ctx, W = 900, H = 460;
@@ -121,3 +115,5 @@ export function initBandLab({ showToast }) {
   let resizeQueued = false;
   window.addEventListener('resize', () => { if (resizeQueued) return; resizeQueued = true; requestAnimationFrame(() => { resizeQueued = false; state.ctx = resizeCanvas(state.canvas, 900, 460); draw(); }); });
 }
+
+export function refreshBandLayout() { state.ctx = resizeCanvas(state.canvas, 900, 460); draw(); }

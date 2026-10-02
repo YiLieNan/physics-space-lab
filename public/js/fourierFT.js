@@ -8,6 +8,8 @@
 const $ = (selector) => document.querySelector(selector);
 const TAU = Math.PI * 2;
 
+import { resizeCanvas } from './canvas-util.js?v=0.10.0';
+
 const state = {
   act: 1,
   parts: [
@@ -25,24 +27,11 @@ const maxAmp = () => Math.max(0.1, state.parts.reduce((s, p) => s + (p.on ? p.am
 // 狄利克雷核：有限链 |FT|，峰归一化到 N
 const dirichlet = (x, N) => { const s = Math.sin(x / 2); return Math.abs(s) < 1e-9 ? N : Math.abs(Math.sin(N * x / 2) / s); };
 
-// 响应式画布：位图 = 容器宽 × DPR 原生渲染，绘制代码保持 900×H 虚拟坐标（等比变换，宽屏不再拉伸模糊）。
-// 隐藏中的画布量不到宽度，退回虚拟尺寸；切幕时 setAct 会重新量一次。
-function resizeCanvas(canvas, vW, vH) {
-  if (!canvas) return null;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const cssW = canvas.clientWidth || vW;
-  const s = cssW / vW;
-  canvas.width = Math.round(cssW * dpr);
-  canvas.height = Math.round(cssW * (vH / vW) * dpr);
-  canvas.style.aspectRatio = vW + ' / ' + vH;
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0);
-  return { ctx };
-}
+
 
 // ---------- 第一幕 · 波的配方 ----------
 function drawAct1() {
-  const ctx = state.ctxs.a1?.ctx; if (!ctx) return;
+  const ctx = state.ctxs.a1; if (!ctx) return;
   const W = 900, H = 380;
   ctx.clearRect(0, 0, W, H);
   const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#111d2c'); bg.addColorStop(1, '#0b1523');
@@ -99,7 +88,7 @@ function comDist(f) {
   return Math.hypot(re, im) / M;
 }
 function drawAct2() {
-  const ctx = state.ctxs.a2?.ctx; if (!ctx) return;
+  const ctx = state.ctxs.a2; if (!ctx) return;
   const W = 900, H = 420;
   ctx.clearRect(0, 0, W, H);
   const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#111d2c'); bg.addColorStop(1, '#0b1523');
@@ -208,7 +197,7 @@ function drawFT(ctx, box) {
   ctx.fillText(`−2π/a`, x, y + h + 15); ctx.fillText('+2π/a', x + w - 30, y + h + 15);
 }
 function drawAct3() {
-  const ctx = state.ctxs.a3?.ctx; if (!ctx) return;
+  const ctx = state.ctxs.a3; if (!ctx) return;
   const W = 900, H = 470;
   ctx.clearRect(0, 0, W, H);
   const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#111d2c'); bg.addColorStop(1, '#0b1523');
@@ -254,6 +243,13 @@ function startLoop() { if (!state.raf) state.raf = requestAnimationFrame(loop); 
 function stopLoop() { if (state.raf) { cancelAnimationFrame(state.raf); state.raf = false; } }
 
 export function setActFT(n) { setAct(n); }
+// 页面切入/切出时由 app.js 调用：state.active 是第二幕动画循环的门控条件（0.4.2 可见性约定）。
+// 此前该标志从未被置 true，自动扫描自 0.7.1 起实际不运行动画——现修复。
+export function setFTActive(v) {
+  state.active = !!v;
+  if (state.active && state.act === 2) startLoop();
+  if (!state.active) stopLoop();
+}
 // 页面切入时调用：隐藏期间画布量不到宽度，此刻按真实容器宽重排（RO 不响应 display:none→block）
 export function refreshFTLayout() {
   if (state.act === 1) { state.ctxs.a1 = resizeCanvas($('#ftAct1Canvas'), 900, 380); drawAct1(); }

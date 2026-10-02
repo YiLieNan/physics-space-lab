@@ -20,7 +20,8 @@ import {
   cross,
   unit,
   norm as length
-} from './crystal-model.js?v=0.9.6';
+} from './crystal-model.js?v=0.10.0';
+import { resizeCanvas } from './canvas-util.js?v=0.10.0';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -33,7 +34,13 @@ export function setLatticeMode(mode) { modeChanger?.(mode); }
 let latticeActive = true;
 export function setLatticeActive(active) {
   latticeActive = active;
+  if (active) {
+    // 页面切入：隐藏期间量不到容器宽，此刻按真实宽度重排（HiDPI 响应式渲染）
+    state.ctx = resizeCanvas(state.canvas, 1100, 650);
+    resizeCanvas(document.getElementById('stackingCanvas'), 400, 270);
+  }
   if (active && state.playing && !state.dragging) requestAnimationFrame(draw);
+  if (active && !state.playing && !state.dragging) draw();
 }
 
 const state = {
@@ -45,12 +52,6 @@ const state = {
 
 // 向量运算统一来自 crystal-model.js（此前这里复制了一份，且 sub/average 从未使用）
 
-function resizeCanvas(canvas, width, height) {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = width * dpr; canvas.height = height * dpr;
-  canvas.style.aspectRatio = width + ' / ' + height;
-  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return ctx;
-}
 
 function project(point, center, scale) {
   const cy=Math.cos(state.yaw), sy=Math.sin(state.yaw), cp=Math.cos(state.pitch), sp=Math.sin(state.pitch), cr=Math.cos(state.roll), sr=Math.sin(state.roll);

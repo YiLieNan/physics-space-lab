@@ -1,4 +1,5 @@
 // cifviewer.js —— CIF 晶体结构查看器：解析 CIF 文件 → Canvas 3D 渲染。
+import { resizeCanvas, attachResize } from './canvas-util.js?v=0.10.0';
 // 红线：所有原子坐标/晶胞参数来自 CIF 解析结果，零硬编码。
 // 支持标准 CIF v1.1：晶胞参数 + 原子分数坐标 + 对称操作（可选）。
 // 参考原理：huaxue.cafe/cif3dviewer（3Dmol.js 方案）——我们用 Canvas 2D 等效实现，保持零依赖。
@@ -308,7 +309,7 @@ export function loadCIF(text) {
 }
 export function render() {
   const ctx = state.ctx; if (!ctx || !state.cif) return;
-  const W = state.canvas.width / (window.devicePixelRatio || 1), H = state.canvas.height / (window.devicePixelRatio || 1);
+  const W = 900, H = 500; // 虚拟坐标；位图尺寸由 canvas-util 按容器宽×DPR 等比管理
   ctx.clearRect(0, 0, W, H);
   const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#111d2c'); bg.addColorStop(1, '#0b1523');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
@@ -361,9 +362,16 @@ export function render() {
 }
 
 // ---------- 交互绑定 ----------
+export function refreshCIFLayout() { // 页面切入时调用：隐藏期间量不到容器宽
+  if (!state.canvas) return;
+  state.ctx = resizeCanvas(state.canvas, 900, 500);
+  render();
+}
+
 export function initCIFViewer({ showToast }) {
   state.canvas = $('#cifCanvas');
   state.ctx = resizeCanvas(state.canvas, 900, 500);
+  attachResize(state.canvas, () => refreshCIFLayout());
   // 拖拽旋转
   state.canvas.addEventListener('pointerdown', (e) => { view.dragging = true; view.dragStart = { x: e.clientX, y: e.clientY }; state.canvas.setPointerCapture(e.pointerId); });
   state.canvas.addEventListener('pointermove', (e) => {
@@ -385,7 +393,7 @@ export function initCIFViewer({ showToast }) {
   $('#cifShowCell').addEventListener('change', (e) => { view.showCell = e.target.checked; render(); });
   $('#cifShowLabels').addEventListener('change', (e) => { view.showLabels = e.target.checked; render(); });
   $('#cifShowImages').addEventListener('change', (e) => { view.showImages = e.target.checked; render(); });
-  $('#cifAtomScale').addEventListener('input', (e) => { view.atomScale = Number(e.target.value) / 100; render(); });
+  $('#cifAtomScale').addEventListener('input', (e) => { view.atomScale = Number(e.target.value) / 100; const out = $('#cifAtomScaleVal'); if (out) out.textContent = e.target.value + '%'; render(); });
   // 文件上传
   $('#cifFile').addEventListener('change', (e) => {
     const file = e.target.files[0]; if (!file) return;
@@ -408,9 +416,3 @@ export function initCIFViewer({ showToast }) {
   render();
 }
 
-function resizeCanvas(canvas, width, height) {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = width * dpr; canvas.height = height * dpr;
-  canvas.style.aspectRatio = width + ' / ' + height;
-  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return ctx;
-}

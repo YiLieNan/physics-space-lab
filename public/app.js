@@ -1,13 +1,14 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.9.6';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.9.6';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout } from './js/fourierFT.js?v=0.9.6';
-import { initDiffractionLab } from './js/diffraction.js?v=0.9.6';
-import { initCIFViewer, loadCIF } from './js/cifviewer.js?v=0.9.6';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.9.6';
-import { initFourierLab } from './js/fourier.js?v=0.9.6';
-import { initBandLab } from './js/band.js?v=0.9.6';
-import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.9.6';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.9.6';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.10.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.10.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.10.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.10.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.10.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.10.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.10.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.10.0';
+import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.10.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.10.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.10.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -44,13 +45,18 @@ function goTo(viewName) {
   document.getElementById(view.section)?.classList.remove('hidden');
   $('#breadcrumbCurrent').textContent = view.label;
   if (viewName === 'ft') refreshFTLayout(); // 隐藏期间画布量不到宽，切入时按真实宽度重排
+  if (viewName === 'band') refreshBandLayout();
+  if (viewName === 'diff') refreshDiffractionLayout();
+  if (viewName === 'formula') refreshFourierLayout();
+  if (viewName === 'cifviewer') refreshCIFLayout();
   if (viewName === 'record') renderRecordPage();
   if (viewName === 'overview') { renderOverviewProgress(); renderTodayChallenge(); }
   window.__aiContext = buildAIContext();
   // 只让当前可见的模块运行动画：隐藏画布的后台重绘会吃满主线程
+  setFTActive(viewName === 'ft'); // 傅里叶第二幕动画门控（离开页面即停扫）
   setLatticeActive(viewName === 'lattice');
   setPhononVisible(viewName === 'phonon');
-  if (viewName === 'exponential' && exp.playing) drawExp();
+  if (viewName === 'exponential') { resizeCanvas(exp.canvas, 900, 520); drawExp(); } // 重排清位图，切入必重画
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -128,16 +134,6 @@ $('#latticeA')?.addEventListener('input', () => completeTask('slider'), { once: 
 $$('#latticeView [data-lattice-mode]').forEach((b) => b.addEventListener('click', () => completeTask('mode')));
 renderTaskBar();
 
-function resizeCanvasForDpr(canvas, width, height) {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = width * dpr;
-  canvas.height = height * dpr;
-  canvas.style.aspectRatio = `${width} / ${height}`;
-  const context = canvas.getContext('2d');
-  context.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return context;
-}
-
 initLatticeLab({ showToast });
 initPhononLab({ showToast });
 initFourierLab({ showToast });
@@ -149,6 +145,7 @@ initAIPanel();
 $('#aiButton')?.addEventListener('click', () => openAIPanel());
 initCloudSync({ showToast, onSynced: () => { renderOverviewProgress(); if (!document.getElementById('recordView')?.classList.contains('hidden')) renderRecordPage(); }, mergeRemote: (r) => mergeRemoteProgress(r) });
 $('#cloudButton')?.addEventListener('click', () => openSyncPanel());
+$('#profileButton')?.addEventListener('click', () => openSyncPanel()); // 死按钮修复：账号/进度都在云同步抽屉里
 $('#syncClose')?.addEventListener('click', () => closeSyncPanel());
 window.__aiContext = buildAIContext();
 initLatticeQuiz(goVerify);
@@ -239,7 +236,8 @@ function renderOverviewProgress() {
     { id: 'pathStatusFormula', concepts: ['傅里叶合成'] },
     { id: 'pathStatusBand', concepts: ['能带宽度', '填充与导电'] },
     { id: 'pathStatusFT', concepts: ['傅里叶变换'] },
-    { id: 'pathStatusDiff', concepts: ['布拉格衍射', '结构因子与消光'] }
+    { id: 'pathStatusDiff', concepts: ['布拉格衍射', '结构因子与消光'] },
+    { id: 'pathStatusSystems', concepts: ['晶系与布拉维'] }
   ].map((n) => {
     const st = n.concepts.reduce((a, c) => a + find(c).solved, 0);
     const tt = n.concepts.reduce((a, c) => a + find(c).total, 0);
@@ -276,7 +274,7 @@ function renderRecordPage() {
   const log = getHistory();
   $('#historyHost').innerHTML = log.length
     ? log.slice(0, 12).map((it) => `<div class="history-row"><span class="history-mark ${it.correct ? 'ok' : 'bad'}">${it.correct ? '✓' : '✗'}</span><span>${esc(it.concept)}</span><span style="flex:1"></span><span>${esc(String(it.at).slice(5, 16)).replace('T', ' ')}</span></div>`).join('')
-    : '<p style="color:#68788d;font-size:11px;margin:0">还没有答题记录。去晶格页或指数页的 PREDICT 卡片做第一道预测。</p>';
+    : '<p style="color:#68788d;font-size:11px;margin:0">还没有答题记录。晶格、指数、傅里叶、衍射、声子、能带、公式实验台各页都有 PREDICT 预测卡——去任何一页做第一道预测。</p>';
 }
 $('#clearQuizRecords')?.addEventListener('click', () => { clearQuizRecords(); renderRecordPage(); showToast('学习记录已清空'); });
 
@@ -314,7 +312,7 @@ function drawComplexPlane(ctx, box) {
   ctx.beginPath(); ctx.arc(cx + vx, cy - vy, 6, 0, Math.PI * 2); ctx.fillStyle = '#76e3d1'; ctx.fill(); ctx.beginPath(); ctx.arc(cx + vx - 1.5, cy - vy - 1.5, 2, 0, Math.PI * 2); ctx.fillStyle = '#eafffc'; ctx.fill();
   ctx.fillStyle = '#77899c'; ctx.font = '9px system-ui'; ctx.fillText('Re', cx + radius + 8, cy - 7); ctx.fillText('Im', cx + 8, cy - radius - 8); ctx.fillText(`|z| = ${magnitude.toFixed(2)}`, x + 9, y + height + 18); ctx.fillText(`θ = ${theta.toFixed(2)}`, x + width - 83, y + height + 18);
 }
-resizeCanvasForDpr(exp.canvas, 900, 520); drawExp();
+resizeCanvas(exp.canvas, 900, 520); drawExp();
 function bindExpControls() {
   $('#expRate').addEventListener('input', (event) => { exp.rate = Number(event.target.value); drawExp(); });
   $('#expFrequency').addEventListener('input', (event) => { exp.frequency = Number(event.target.value); drawExp(); });
@@ -408,4 +406,4 @@ refreshAIExtraBtn();
 window.addEventListener('ai-config-changed', refreshAIExtraBtn);
 renderTodayChallenge();
 
-window.addEventListener('resize', () => { resizeCanvasForDpr(exp.canvas, 900, 520); drawExp(); });
+window.addEventListener('resize', () => { resizeCanvas(exp.canvas, 900, 520); drawExp(); });

@@ -96,6 +96,15 @@ export const QUESTIONS = {
         { label: '转得更慢', correct: false, explain: '反了——ω 是角速度本身。把 ω 从 0.2 拉到 2.5，点明显转快。' },
         { label: '半径变大', correct: false, explain: '半径（模长）只由衰减 e^(−x/λ) 决定；ω 只管转多快。调 ω 时盯住虚线圆的半径。' }
       ]
+    },
+    {
+      qid: 'exp-half', concept: '指数衰减',
+      prompt: 'λ 不变、x 加倍，e^(−x/λ) 的值变为原来的？',
+      options: [
+        { label: '平方（原值 × 原值）', correct: true, explain: '正确。e^(−2x/λ) = e^(−x/λ) × e^(−x/λ) = 原值的平方——指数的"自乘"特性是衰减的核心。' },
+        { label: '衰减得更慢', correct: false, explain: '慢衰减对应小的 λ⁻¹（长的 λ）。到参数实验台把滑块从 0.1 拉到 1.4 对比。' },
+        { label: '不变', correct: false, explain: 'λ⁻¹ 就是指数上的系数，它直接决定衰减速度。拖动滑块看曲线立刻变形。' }
+      ]
     }
   ],
   ft: [
@@ -326,26 +335,17 @@ export const QUESTIONS = {
       prompt: 'k → 0 的长波极限，原子链的运动对应什么物理图像？',
       options: [
         { label: '整条链同相运动——波速就是声速', correct: true, explain: '正确。波长极长时相邻原子几乎同相，恢复力极小，ω ≈ (√(K/m)a)·k——这正是声波。"声学支"因此得名。' },
-        { label: '原子完全不动', correct: false, explain: '反了——ω 是角速度本身。把 ω 从 0.2 拉到 2.5，点明显转快。' },
-        { label: '相邻原子反相振动', correct: false, explain: '反了——ω 是角速度本身。把 ω 从 0.2 拉到 2.5，点明显转快。' }
+        { label: '原子完全不动', correct: false, explain: 'k→0 时 ω→0 只是"振动无限慢"，位移并没有消失——把声子页的 k 滑到最左，原子链仍在整体缓慢摆动。' },
+        { label: '相邻原子反相振动', correct: false, explain: '反相振动是短波（k→π/a）的图像。长波极限下波长远远大于原子间距，相邻原子几乎同相。' }
       ]
     },
     {
       qid: 'phonon-standing', concept: '群速度',
-      prompt: 'k = ±π/a 时，原子链的运动图像是？',
+      prompt: 'k = ±π/a（布里渊区边界）时，原子链的运动图像是？',
       options: [
-        { label: '转得更快', correct: true, explain: '正确。e^(iωt) 的角速度就是 ω，模长由衰减单独决定。调 ω 看点转圈变快、半径不变。' },
-        { label: '转得更慢', correct: false, explain: '反了——ω 是角速度本身。把 ω 从 0.2 拉到 2.5，点明显转快。' },
-        { label: '半径变大', correct: false, explain: '半径（模长）只由衰减 e^(−x/λ) 决定；ω 只管转多快。调 ω 时盯住虚线圆的半径。' }
-      ]
-    },
-    {
-      qid: 'exp-half', concept: '指数衰减',
-      prompt: 'λ 不变、x 加倍，e^(−x/λ) 的值变为原来的？',
-      options: [
-        { label: '平方（原值 × 原值）', correct: true, explain: '正确。e^(−2x/λ) = e^(−x/λ) × e^(−x/λ) = 原值的平方——指数的"自乘"特性是衰减的核心。' },
-        { label: '衰减得更慢', correct: false, explain: '慢衰减对应小的 λ⁻¹（长的 λ）。到参数实验台把滑块从 0.1 拉到 1.4 对比。' },
-        { label: '不变', correct: false, explain: 'λ⁻¹ 就是指数上的系数，它直接决定衰减速度。拖动滑块看曲线立刻变形。' }
+        { label: '驻波——各原子振幅固定，波不传播', correct: true, explain: '正确。相邻原子反相振动，入射波与布拉格反射波叠加成驻波，群速度 dω/dk = 0——能量不再向前传播，这正是能带底部驻波图像的种子。' },
+        { label: '行波以声速传播', correct: false, explain: '那是 k→0 的长波图像。区边界处 ω(k) 曲线是平的，dω/dk = 0——群速度为零，波"停"在原地。' },
+        { label: '相邻原子同相整体摆动', correct: false, explain: '同相摆动是长波极限。k = π/a 时相邻原子恰好反相，正是这点让波变成驻波。' }
       ]
     }
   ]

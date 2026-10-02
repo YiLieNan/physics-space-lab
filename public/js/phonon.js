@@ -5,6 +5,7 @@
 
 const $ = (selector) => document.querySelector(selector);
 const TAU = Math.PI * 2;
+import { resizeCanvas } from './canvas-util.js?v=0.10.0';
 
 const state = {
   canvas: null, ctx: null, mu: 1, kappa: 1, kQuanta: 0.38, // k 以 π/a 为单位（−1..1）
@@ -14,20 +15,17 @@ const state = {
 let viewVisible = false;
 export function setPhononVisible(visible) {
   viewVisible = visible;
-  if (visible && state.playing) draw();
+  if (visible) {
+    // 页面切入：隐藏期间量不到容器宽，此刻按真实宽度重排（HiDPI 响应式渲染）
+    state.ctx = resizeCanvas(state.canvas, 900, 520);
+    draw();
+  }
 }
 
 const omegaMax = () => 2 * Math.sqrt(state.kappa / state.mu);
 const kAbs = () => state.kQuanta * Math.PI;      // 物理波数（a=1）
 const omegaAt = (k) => 2 * Math.sqrt(state.kappa / state.mu) * Math.abs(Math.sin(k / 2));
 const groupVelocity = (k) => Math.sqrt(state.kappa / state.mu) * Math.cos(k / 2); // dω/dk（a=1）
-
-function resizeCanvas(canvas, width, height) {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = width * dpr; canvas.height = height * dpr;
-  canvas.style.aspectRatio = width + ' / ' + height;
-  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return ctx;
-}
 
 // ---------- 色散曲线（上半）+ 原子链动画（下半） ----------
 function draw() {

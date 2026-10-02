@@ -1,19 +1,13 @@
 // fourier.js —— 公式实验台：傅里叶合成。用奇次谐波叠加逼近对称方波。
 // S_N(x) = (4/π) Σ_{n=1,3,5..N} sin(nx)/n；周期函数 = 波的叠加——与倒格子"周期可分解"同源。
 // 静态绘图（仅参数变化时重绘，无动画循环），吉布斯过冲实时计算。
+import { resizeCanvas } from './canvas-util.js?v=0.10.0';
 
 const $ = (selector) => document.querySelector(selector);
 
 const state = { canvas: null, ctx: null, N: 5 };
 
 const synthesis = (x, N) => { let s = 0; for (let n = 1; n <= N; n += 2) s += Math.sin(n * x) / n; return (4 / Math.PI) * s; };
-
-function resizeCanvas(canvas, width, height) {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = width * dpr; canvas.height = height * dpr;
-  canvas.style.aspectRatio = width + ' / ' + height;
-  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return ctx;
-}
 
 function draw() {
   const ctx = state.ctx, W = 900, H = 400;
@@ -88,3 +82,5 @@ export function initFourierLab({ showToast }) {
   let resizeQueued = false;
   window.addEventListener('resize', () => { if (resizeQueued) return; resizeQueued = true; requestAnimationFrame(() => { resizeQueued = false; state.ctx = resizeCanvas(state.canvas, 900, 400); draw(); }); });
 }
+
+export function refreshFourierLayout() { state.ctx = resizeCanvas(state.canvas, 900, 400); draw(); }

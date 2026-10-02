@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.9.6" />
+  <link rel="stylesheet" href="/styles.css?v=0.10.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -47,7 +47,7 @@
           <button class="ghost-button" id="cloudButton">☁ 云同步</button>
           <button class="ghost-button" id="aiButton">✦ AI 学伴</button>
           <button class="ghost-button" id="helpButton">？ 使用提示</button>
-          <button class="profile-button"><span class="avatar">学</span><span>我的实验台</span><span class="chevron">⌄</span></button>
+          <button class="profile-button" id="profileButton" title="学习进度与账号"><span class="avatar">学</span><span>我的实验台</span><span class="chevron">⌄</span></button>
         </div>
       </header>
 
@@ -72,13 +72,13 @@
 
         <div class="section-heading">
           <div><span class="eyebrow muted">LEARNING PATH</span><h2>从看见，到理解</h2></div>
-          <span class="progress-note" id="progressNote">概念掌握 0 / 9</span>
+          <span class="progress-note" id="progressNote">概念掌握加载中…</span>
         </div>
         <div class="learning-grid">
           <button class="path-card featured" data-jump="lattice">
             <div class="path-number">01</div><div class="path-status" id="pathStatusLattice">正在学习</div>
             <h3>晶格与倒格子</h3><p>理解真实空间和倒空间之间的对应关系</p>
-            <div class="path-footer"><span>4 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
+            <div class="path-footer"><span>5 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="exponential">
             <div class="path-number">02</div><div class="path-status planned" id="pathStatusExp">推荐下一步</div>
@@ -88,7 +88,7 @@
           <button class="path-card" data-jump="phonon">
             <div class="path-number">03</div><div class="path-status planned" id="pathStatusPhonon">即将开放</div>
             <h3>声子与色散</h3><p>看见原子链如何产生色散关系</p>
-            <div class="path-footer"><span>3 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
+            <div class="path-footer"><span>2 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="formula">
             <div class="path-number">04</div><div class="path-status planned" id="pathStatusFormula">即将开放</div>
@@ -98,12 +98,22 @@
           <button class="path-card" data-jump="band">
             <div class="path-number">05</div><div class="path-status planned" id="pathStatusBand">即将开放</div>
             <h3>能带与费米面</h3><p>电子填充决定金属还是绝缘体</p>
-            <div class="path-footer"><span>3 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
+            <div class="path-footer"><span>2 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="ft">
             <div class="path-number">06</div><div class="path-status planned" id="pathStatusFT">即将开放</div>
             <h3>倒格子与傅里叶</h3><p>亲手做一次正空间的傅里叶变换</p>
             <div class="path-footer"><span>3 个概念 · 预计 12 分钟</span><span class="arrow">→</span></div>
+          </button>
+          <button class="path-card" data-jump="diff">
+            <div class="path-number">07</div><div class="path-status planned" id="pathStatusDiff">即将开放</div>
+            <h3>衍射与布拉格</h3><p>从衍射峰反推晶体结构——倒格子的应用</p>
+            <div class="path-footer"><span>2 个概念 · 预计 12 分钟</span><span class="arrow">→</span></div>
+          </button>
+          <button class="path-card" data-jump="systems">
+            <div class="path-number">08</div><div class="path-status planned" id="pathStatusSystems">即将开放</div>
+            <h3>晶系与布拉维</h3><p>14 种布拉维格子：晶体分类的骨架</p>
+            <div class="path-footer"><span>1 个概念 · 预计 10 分钟</span><span class="arrow">→</span></div>
           </button>
         </div>
 
@@ -415,7 +425,11 @@
               <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">指数与复指数</b> —— 左侧滑块调 λ 与 ω，右侧「提示」按钮随时给你当前读数的说理。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">倒格子与傅里叶</b> —— 一维 δ 串的傅里叶变换演示：调链长 N 与间距 a，看倒格峰的位置与宽窄。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">声子与色散</b> —— 调质量/劲度/波数/链长，看色散曲线和原子链动画（拉到边界会变成驻波）。</p>
-              <p class="control-help" style="margin:0 0 10px"><b style="color:#b9c7d4">学习记录</b> —— 概念掌握度与答题历史，只存在你的浏览器本机。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">衍射与布拉格</b> —— 左栏选波长/晶面/结构，画布同时显示布拉格几何与粉末谱；切结构看消光规律怎么变。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">能带与费米面</b> —— 调跳跃积分 t 与电子数 ne，看能带、费米面与填充；金属/绝缘体一拖便知。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">公式实验台</b> —— 傅里叶合成：选谐波次数叠加逼近方波，观察吉布斯过冲。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">CIF 查看器</b> —— 上传/粘贴 CIF 文件或点内置示例（NaCl/石英/方解石），3D 渲染晶体结构，可开周期镜像。</p>
+              <p class="control-help" style="margin:0 0 10px"><b style="color:#b9c7d4">学习记录</b> —— 概念掌握度与答题历史，只存在你的浏览器本机（登录后云同步）。</p>
               <h3 style="font-size:13px;margin:0 0 6px">晶格画布快捷操作</h3>
               <p class="control-help" style="margin:0 0 10px">拖动或方向键旋转 · Ctrl+滚轮 或 ± 缩放 · 普通滚轮滚动页面 · 「◎ 记录状态」保存视角，之后可一键恢复</p>
             </div>
@@ -423,7 +437,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.9.6"></script>
+  <script type="module" src="/app.js?v=0.10.0"></script>
 </body>
 </html>
 

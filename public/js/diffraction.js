@@ -1,8 +1,9 @@
 // diffraction.js —— 衍射与布拉格：XRD 的物理核心。
 // 布拉格定律 nλ = 2d·sinθ；粉末谱峰位 2θ = 2·asin(λ/2d)；峰的有无由结构因子决定（消光）。
 // 全部数值由 crystal-model.js 实时计算（powderPeaks），零硬编码。静态重绘，无动画循环。
+import { resizeCanvas } from './canvas-util.js?v=0.10.0';
 
-import { powderPeaks } from './crystal-model.js?v=0.9.0';
+import { powderPeaks } from './crystal-model.js?v=0.10.0';
 
 const $ = (selector) => document.querySelector(selector);
 const TAU = Math.PI * 2;
@@ -14,13 +15,6 @@ const state = {
   thetaDeg: 14,  // 掠射角 θ（度）
   structure: 'nacl'
 };
-
-function resizeCanvas(canvas, width, height) {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = width * dpr; canvas.height = height * dpr;
-  canvas.style.aspectRatio = width + ' / ' + height;
-  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return ctx;
-}
 
 // 布拉格几何（上半）：晶面族 + 入射/衍射射线 + 光程差三角
 function drawBragg(ctx, box) {
@@ -165,3 +159,5 @@ export function initDiffractionLab({ showToast }) {
     requestAnimationFrame(() => { resizeQueued = false; state.ctx = resizeCanvas(state.canvas, 900, 470); draw(); });
   });
 }
+
+export function refreshDiffractionLayout() { state.ctx = resizeCanvas(state.canvas, 900, 470); draw(); }
