@@ -1,14 +1,14 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.10.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.10.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.10.0';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.10.0';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.10.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.10.0';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.10.0';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.10.0';
-import { initAIPanel, openAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.10.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.10.0';
-import { resizeCanvas } from './js/canvas-util.js?v=0.10.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.10.1';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.10.1';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.10.1';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.10.1';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.10.1';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.10.1';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.10.1';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.10.1';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.10.1';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.10.1';
+import { resizeCanvas } from './js/canvas-util.js?v=0.10.1';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -29,12 +29,13 @@ const views = {
 
 let currentView = 'overview';
 let toastTimer;
-function showToast(message) {
+function showToast(message, isErr) {
   const toast = $('#toast');
   toast.textContent = message;
+  toast.classList.toggle('error', !!isErr); // 错误用红色变体，不再和成功同色
   toast.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), isErr ? 4000 : 2200);
 }
 
 function goTo(viewName) {
@@ -57,6 +58,7 @@ function goTo(viewName) {
   setLatticeActive(viewName === 'lattice');
   setPhononVisible(viewName === 'phonon');
   if (viewName === 'exponential') { resizeCanvas(exp.canvas, 900, 520); drawExp(); } // 重排清位图，切入必重画
+  if (('#' + viewName) !== location.hash) history.replaceState(null, '', '#' + viewName); // 刷新后可停在当前页
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -79,6 +81,14 @@ $('#helpBrowse')?.addEventListener('click', closeHelp);
 $('#helpStart')?.addEventListener('click', () => { closeHelp(); goTo('lattice'); });
 helpOverlay?.addEventListener('click', (e) => { if (e.target === helpOverlay) closeHelp(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && helpOverlay && !helpOverlay.classList.contains('hidden')) closeHelp(); });
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  // 依序关最上层的浮层：帮助 > 预测抽屉 > 云同步 > AI 学伴
+  if (helpOverlay && !helpOverlay.classList.contains('hidden')) { closeHelp(); return; }
+  if (quizDrawer?.classList.contains('open')) { setQuizDrawer(false); return; }
+  if ($('#syncDrawer')?.classList.contains('open')) { closeSyncPanel(); return; }
+  if ($('#aiDrawer')?.classList.contains('open')) closeAIPanel();
+});
 $('#helpButton').addEventListener('click', () => openHelp(true));
 if (!localStorage.getItem('physics-space-onboarded')) openHelp(false); // 首次访问：只弹三步引导
 
@@ -166,12 +176,16 @@ initDiffractionQuiz(goDiff);
 
 // 公式台/能带页「→ 去验证」：按动线调参数
 function goFormula(act) {
+  const fv = document.getElementById('formulaView');
+  if (fv?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="formula"]')?.click();
   if (act === 'formula-n') {
     const el = $('#fourierN'); if (el) { el.value = 49; el.dispatchEvent(new Event('input', { bubbles: true })); }
   }
   $('#fourierCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function goBand(act) {
+  const bv = document.getElementById('bandView');
+  if (bv?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="band"]')?.click();
   if (act === 'band-controls') { $('#bandT')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   const el = $('#bandNe'); const target = act === 'band-fill2' ? '2' : act === 'band-fill1' ? '1' : null;
   if (el && target) { el.value = target; el.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -201,9 +215,17 @@ $('#quizDrawerClose')?.addEventListener('click', () => setQuizDrawer(false));
 // 判题反馈的「→ 去验证」动线：一键切换到对应视图并滚到画布；晶格页题卡在抽屉里，跳转前先收起
 function goVerify(act) {
   setQuizDrawer(false);
-  if (act === 'exp-controls') { $('#expCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const view = document.getElementById('latticeView');
+  if (view?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="lattice"]')?.click();
   setLatticeMode(act);
   $('#latticeCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// 指数页「→ 去验证」：切页并滚到模型
+function goExp(act) {
+  const view = document.getElementById('exponentialView');
+  if (view?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="exponential"]')?.click();
+  $('#expCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 // 声子页「→ 去验证」：直接把模型拉到要验证的 k 位置
@@ -325,8 +347,14 @@ bindExpControls();
 // ---------- 今日挑战：按掌握度从题库自适应出题（答错的优先，每天轮换） ----------
 const DAILY_KEY = 'physics-space-daily';
 function routeGo(act) {
-  if (String(act).startsWith('phonon')) return goPhonon(act);
-  return goVerify(act);
+  const a = String(act);
+  if (a.startsWith('phonon')) return goPhonon(a);
+  if (a.startsWith('diff')) return goDiff(a);
+  if (a.startsWith('ft-')) return goFT(a);
+  if (a.startsWith('formula')) return goFormula(a);
+  if (a.startsWith('band')) return goBand(a);
+  if (a.startsWith('exp-')) return goExp(a);
+  return goVerify(a); // 晶格页四视图（compare/neighbors/reciprocal/stacking）
 }
 function renderTodayChallenge() {
   const badge = $('#taskBadge'), host = $('#todayHost'), qEl = $('#taskQuestionText');
@@ -407,3 +435,7 @@ window.addEventListener('ai-config-changed', refreshAIExtraBtn);
 renderTodayChallenge();
 
 window.addEventListener('resize', () => { resizeCanvas(exp.canvas, 900, 520); drawExp(); });
+
+// 启动按 hash 恢复页面（B6）：#/diff 等直接落到对应页，刷新不再弹回首页
+const bootView = decodeURIComponent(location.hash.slice(1));
+if (bootView && views[bootView]) goTo(bootView);

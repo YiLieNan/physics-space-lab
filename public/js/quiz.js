@@ -172,7 +172,7 @@ export const QUESTIONS = {
       prompt: '只截取波的一小段做傅里叶变换，频谱峰会？',
       options: [
         { label: '展宽——段越短，频率越测不准', correct: true, explain: '正确。频率分辨率 ∝ 1/段长：截得越短，一个频率与邻近频率越难区分。这就是"不确定性原理"的波动版本。' },
-        { label: '变得更尖锐', correct: false, explain: '反了——段越长分辨率越高。短截 lose 频率信息，峰反而变宽。' },
+        { label: '变得更尖锐', correct: false, explain: '反了——段越长分辨率越高。短截损失频率信息，峰反而变宽。' },
         { label: '不受影响', correct: false, explain: '截断相当于乘了一个方窗，方窗的变换是 sinc——会在每个真实峰上叠加展宽。' }
       ]
     }

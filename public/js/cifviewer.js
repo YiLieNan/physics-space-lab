@@ -1,5 +1,5 @@
 // cifviewer.js —— CIF 晶体结构查看器：解析 CIF 文件 → Canvas 3D 渲染。
-import { resizeCanvas, attachResize } from './canvas-util.js?v=0.10.0';
+import { resizeCanvas, attachResize } from './canvas-util.js?v=0.10.1';
 // 红线：所有原子坐标/晶胞参数来自 CIF 解析结果，零硬编码。
 // 支持标准 CIF v1.1：晶胞参数 + 原子分数坐标 + 对称操作（可选）。
 // 参考原理：huaxue.cafe/cif3dviewer（3Dmol.js 方案）——我们用 Canvas 2D 等效实现，保持零依赖。
@@ -308,11 +308,20 @@ export function loadCIF(text) {
   return raw;
 }
 export function render() {
-  const ctx = state.ctx; if (!ctx || !state.cif) return;
+  const ctx = state.ctx; if (!ctx) return;
   const W = 900, H = 500; // 虚拟坐标；位图尺寸由 canvas-util 按容器宽×DPR 等比管理
   ctx.clearRect(0, 0, W, H);
   const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#111d2c'); bg.addColorStop(1, '#0b1523');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  if (!state.cif) {
+    // 空态：给新用户一条明确的第一步
+    ctx.fillStyle = '#7c92a8'; ctx.font = '15px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('左侧上传 .cif 文件、粘贴内容，或点一个内置示例', W / 2, H / 2 - 10);
+    ctx.fillStyle = '#5d7183'; ctx.font = '12px system-ui';
+    ctx.fillText('加载后：拖动旋转 · Ctrl+滚轮 或 ± 缩放', W / 2, H / 2 + 16);
+    ctx.textAlign = 'left';
+    return;
+  }
 
   const c = state.cart, raw = state.cif;
   const center = { x: W / 2, y: H / 2 };
@@ -382,6 +391,10 @@ export function initCIFViewer({ showToast }) {
     render();
   });
   ['pointerup', 'pointercancel'].forEach(t => state.canvas.addEventListener(t, () => { view.dragging = false; }));
+  state.canvas.addEventListener('keydown', (e) => {
+    if (e.key === '+' || e.key === '=') { view.zoom = Math.min(3, view.zoom * 1.08); render(); e.preventDefault(); }
+    if (e.key === '-' || e.key === '_') { view.zoom = Math.max(0.3, view.zoom * 0.92); render(); e.preventDefault(); }
+  });
   // Ctrl+滚轮缩放
   state.canvas.addEventListener('wheel', (e) => {
     if (!(e.ctrlKey || e.metaKey)) return;
@@ -389,6 +402,8 @@ export function initCIFViewer({ showToast }) {
     view.zoom = Math.max(0.3, Math.min(3, view.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
     render();
   }, { passive: false });
+  $('#cifZoomIn')?.addEventListener('click', () => { view.zoom = Math.min(3, view.zoom * 1.15); render(); });
+  $('#cifZoomOut')?.addEventListener('click', () => { view.zoom = Math.max(0.3, view.zoom * 0.87); render(); });
   // 显示开关
   $('#cifShowCell').addEventListener('change', (e) => { view.showCell = e.target.checked; render(); });
   $('#cifShowLabels').addEventListener('change', (e) => { view.showLabels = e.target.checked; render(); });

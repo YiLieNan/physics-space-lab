@@ -60,11 +60,17 @@ let history = []; // 面板生命周期内的对话（发请求时带最近几�
 
 // ---------- 面板 ----------
 export function openAIPanel() {
-  $('#aiDrawer')?.classList.add('open');
+  const d = $('#aiDrawer');
+  d?.classList.add('open');
+  d?.setAttribute('aria-hidden', 'false');
   renderConfigState();
   $('#aiInput')?.focus();
 }
-export function closeAIPanel() { $('#aiDrawer')?.classList.remove('open'); }
+export function closeAIPanel() {
+  const d = $('#aiDrawer');
+  d?.classList.remove('open');
+  d?.setAttribute('aria-hidden', 'true');
+}
 
 function renderConfigState() {
   try {

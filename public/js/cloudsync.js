@@ -189,6 +189,23 @@ export function initCloudSync(injected) {
       doSync(false); // 登录后立即拉取/合并云端进度
     } catch (e) { acctErr(e.message); }
   }
+  // 登录/注册分段切换：注册态显示邮箱+验证码字段，按钮与 Enter 行为跟随模式
+  let acctMode = 'login';
+  function setAcctMode(mode) {
+    acctMode = mode;
+    const isReg = mode === 'register';
+    $('#acctTabLogin')?.classList.toggle('active', !isReg);
+    $('#acctTabRegister')?.classList.toggle('active', isReg);
+    $('#acctTabLogin')?.setAttribute('aria-pressed', String(!isReg));
+    $('#acctTabRegister')?.setAttribute('aria-pressed', String(isReg));
+    const reg = $('#acctRegFields'); if (reg) reg.hidden = !isReg;
+    const li = $('#acctLogin'), rg = $('#acctRegister');
+    if (li) li.hidden = isReg;
+    if (rg) rg.hidden = !isReg;
+    acctErrClear(); acctHintClear();
+  }
+  $('#acctTabLogin')?.addEventListener('click', () => setAcctMode('login'));
+  $('#acctTabRegister')?.addEventListener('click', () => setAcctMode('register'));
   $('#acctLogin')?.addEventListener('click', () => acctAction('login'));
   $('#acctRegister')?.addEventListener('click', () => acctAction('register'));
   $('#acctSend')?.addEventListener('click', async () => {
@@ -196,7 +213,10 @@ export function initCloudSync(injected) {
     try { await sendCode(); acctErrClear(); } catch (e) { acctErr(e.message); }
   });
   $('#acctCode')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') acctAction('register'); });
-  $('#acctPass')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') acctAction('login'); });
+  $('#acctPass')?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    acctAction(acctMode === 'register' ? 'register' : 'login');
+  });
   $('#acctLogout')?.addEventListener('click', () => {
     const auth = getAuth();
     if (auth) fetch('/api/auth/logout', { method: 'POST', headers: { authorization: 'Bearer ' + auth.token } }).catch(() => {});
@@ -210,5 +230,14 @@ export function initCloudSync(injected) {
   setTimeout(() => doSync(false), 1200);
 }
 export function syncNow() { return doSync(true); }
-export function openSyncPanel() { $('#syncDrawer')?.classList.add('open'); render(); }
-export function closeSyncPanel() { $('#syncDrawer')?.classList.remove('open'); }
+export function openSyncPanel() {
+  const d = $('#syncDrawer');
+  d?.classList.add('open');
+  d?.setAttribute('aria-hidden', 'false');
+  render();
+}
+export function closeSyncPanel() {
+  const d = $('#syncDrawer');
+  d?.classList.remove('open');
+  d?.setAttribute('aria-hidden', 'true');
+}
