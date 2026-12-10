@@ -285,3 +285,92 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px #0f1c2c inset; -webkit
 
 #cifCanvas { cursor: grab; touch-action: none; }
 #cifCanvas:active { cursor: grabbing; }
+
+/* ---- 0.11 笔记对照 / 原胞手术台 / 晶向与晶面 ---- */
+.notes-entry { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:8px 16px; width:100%; margin-top:14px; padding:14px 18px; text-align:left; border:1px solid rgba(118,227,209,.28); background:linear-gradient(120deg, rgba(118,227,209,.1), rgba(19,30,46,.95) 55%); border-radius:9px; color:var(--text); cursor:pointer; }
+.notes-entry b { font-size:14px; font-weight:600; }
+.notes-entry #notesEntryStat { color:var(--cyan); font-size:11px; white-space:nowrap; }
+.notes-entry .arrow { color:var(--cyan); font-size:16px; }
+.notes-entry:hover { border-color:rgba(118,227,209,.6); }
+.notes-stats { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; padding:14px 18px; margin-bottom:14px; }
+.notes-stats div { display:flex; align-items:baseline; gap:7px; }
+.notes-stats b { font:600 26px Georgia, serif; color:var(--cyan); }
+.notes-stats span { color:var(--muted); font-size:11px; }
+.notes-layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:14px; align-items:start; }
+.notes-host { display:grid; gap:14px; min-width:0; }
+.notes-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; padding:14px 16px 10px; border-bottom:1px solid var(--line); }
+.notes-head h3 { margin:0; font-size:15px; font-weight:600; }
+.notes-range { color:var(--faint); font-size:11px; }
+.notes-progress { margin-left:auto; color:var(--muted); font-size:11px; }
+.notes-list { display:grid; }
+.note-row { display:grid; grid-template-columns:58px minmax(0,1fr) 62px auto; align-items:center; gap:12px; padding:11px 16px; border-top:1px solid var(--line); transition:background .15s; }
+.note-row:first-child { border-top:0; }
+.note-row[data-status="done"] { background:rgba(118,227,209,.05); }
+.note-row[data-status="todo"] .note-body { opacity:.55; }
+.note-row.current { box-shadow:inset 3px 0 0 var(--amber); }
+.note-page { color:var(--faint); font:11px ui-monospace,Consolas,monospace; }
+.note-body { min-width:0; display:grid; gap:2px; }
+.note-body b { font-size:12.5px; font-weight:600; color:#d9e4ee; }
+.note-body span { color:#8d9caf; font-size:11px; line-height:1.55; }
+.note-part { margin-left:6px; padding:0 5px; border:1px solid rgba(255,202,122,.5); border-radius:999px; color:var(--amber); font-size:9px; font-style:normal; white-space:nowrap; }
+.note-state { justify-self:start; padding:2px 8px; border-radius:999px; border:1px solid var(--line-strong); color:var(--muted); font-size:10px; white-space:nowrap; }
+.note-row[data-status="touched"] .note-state { color:var(--blue); border-color:rgba(140,183,255,.5); }
+.note-row[data-status="tried"] .note-state { color:var(--amber); border-color:rgba(255,202,122,.5); }
+.note-row[data-status="done"] .note-state { color:var(--cyan); border-color:rgba(118,227,209,.55); background:rgba(118,227,209,.1); }
+.note-actions { display:flex; gap:6px; align-items:center; }
+.note-go, .note-quiz { border-radius:6px; padding:6px 10px; font-size:11px; white-space:nowrap; cursor:pointer; font:inherit; }
+.note-go { border:1px solid rgba(118,227,209,.45); background:rgba(118,227,209,.08); color:var(--cyan); }
+.note-quiz { border:1px solid rgba(255,202,122,.45); background:transparent; color:var(--amber); }
+.note-go:hover, .note-quiz:hover { filter:brightness(1.2); }
+.note-phase { color:var(--faint); font-size:10.5px; white-space:nowrap; }
+.notes-quiz { position:sticky; top:14px; padding:16px; min-width:0; }
+.notes-quiz h3 { margin:8px 0 4px; font-size:15px; font-weight:600; }
+.quiz-type { margin-left:8px; padding:1px 7px; border:1px solid rgba(255,202,122,.55); border-radius:999px; color:var(--amber); font-size:9px; letter-spacing:.08em; vertical-align:2px; }
+.numeric-row { display:flex; align-items:center; gap:8px; }
+.numeric-row input { flex:1; min-width:0; width:auto; padding:9px 11px; }
+.numeric-row input.correct { border-color:rgba(118,227,209,.75); color:var(--cyan); }
+.numeric-row input.incorrect { border-color:rgba(255,140,145,.85); }
+.numeric-unit { color:var(--muted); font-size:11px; white-space:nowrap; }
+.numeric-check, .quiz-go { font-family:inherit; }
+.numeric-check { border:1px solid rgba(118,227,209,.45); background:rgba(118,227,209,.08); color:var(--cyan); border-radius:6px; padding:7px 13px; font-size:11px; white-space:nowrap; cursor:pointer; font:inherit; }
+.numeric-check:hover { background:rgba(118,227,209,.18); }
+.preset-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.quiz-panel { margin-top:14px; padding:16px 18px; }
+.quiz-panel .quiz-block { display:inline-block; vertical-align:top; width:calc(50% - 12px); margin-right:12px; }
+.verdict { margin:2px 0 12px; padding:11px 12px; border-radius:8px; border:1px solid var(--line-strong); background:rgba(255,255,255,.025); }
+.verdict b { display:block; font-size:13px; font-weight:600; }
+.verdict p { margin:5px 0 0; color:#a5b3c1; font-size:11px; line-height:1.6; }
+.verdict.ok { border-color:rgba(118,227,209,.55); background:rgba(118,227,209,.08); } .verdict.ok b { color:var(--cyan); }
+.verdict.cell { border-color:rgba(255,202,122,.5); background:rgba(255,202,122,.07); } .verdict.cell b { color:var(--amber); }
+.verdict.bad { border-color:rgba(255,140,145,.6); background:rgba(255,140,145,.07); } .verdict.bad b { color:var(--danger); }
+.mini-table { width:100%; border-collapse:collapse; margin:8px 0; font-size:11px; }
+.mini-table th { text-align:left; color:var(--faint); font-weight:500; padding:4px 6px; border-bottom:1px solid var(--line-strong); }
+.mini-table td { padding:5px 6px; border-bottom:1px solid var(--line); color:#c4d3df; }
+.mini-table td:first-child { color:var(--muted); }
+.mini-table tr.best td { color:var(--cyan); background:rgba(118,227,209,.08); font-weight:600; }
+.chip-row { display:flex; flex-wrap:wrap; gap:5px; }
+.mode-rail .chip-row .chip { font:10px ui-monospace,Consolas,monospace; }
+.ws-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
+.ws-grid .mode-panel { margin-top:10px; }
+.big-index { margin:8px 0; font:600 30px Georgia, "Times New Roman", serif; color:var(--amber); letter-spacing:.02em; }
+.big-index.has-bar { font-size:26px; }
+.read-inputs { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-top:6px; }
+.read-inputs input { width:100%; min-width:0; text-align:center; padding:8px 6px; }
+.read-inputs input.correct { border-color:rgba(118,227,209,.75); color:var(--cyan); }
+.read-inputs input.incorrect { border-color:rgba(255,140,145,.85); }
+.read-feedback { margin:8px 0; padding:9px 11px; border-radius:6px; border:1px solid var(--line); font-size:12px; line-height:1.6; color:#a5b3c1; }
+.read-feedback.ok { border-color:rgba(118,227,209,.55); color:var(--cyan); background:rgba(118,227,209,.08); }
+.read-feedback.bad { border-color:rgba(255,140,145,.6); color:#ffb3b6; background:rgba(255,140,145,.07); }
+@media (max-width: 1180px) { .notes-layout { grid-template-columns:1fr; } .notes-quiz { position:static; } .quiz-panel .quiz-block { width:100%; margin-right:0; display:block; } }
+@media (max-width: 820px) {
+  .notes-entry { grid-template-columns:minmax(0,1fr) auto; } .notes-entry .eyebrow { grid-column:1 / -1; }
+  .notes-stats { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .note-row { grid-template-columns:48px minmax(0,1fr); gap:6px 10px; }
+  .note-state { grid-column:2; justify-self:start; } .note-actions { grid-column:2; flex-wrap:wrap; }
+  .ws-grid { grid-template-columns:1fr; }
+}
+/* 1150–1500px：控制栏、画布、读数栏三栏并排时画布只剩 450px 宽，画布里的字读不清——读数栏挪到画布下方 */
+@media (min-width:1151px) and (max-width:1500px) { .stage-body { grid-template-columns:1fr; } .mode-rail { border-left:0; padding-left:0; border-top:1px solid var(--line); padding-top:12px; } #cellView .mode-rail, #millerView .mode-rail { max-width:620px; } }
+.mode-rail .mini-table tr.sel td:first-child { color:var(--amber); }
+.mode-rail .mini-table th, .mode-rail .mini-table td { padding-left:4px; padding-right:4px; white-space:nowrap; }
+@media (max-width: 820px) { #millerView .explore-tabs button { flex:1 0 auto; white-space:nowrap; } }

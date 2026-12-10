@@ -75,6 +75,67 @@ export const QUESTIONS = {
         { label: '面心立方 F', correct: false, explain: 'CsCl 与 FCC 无关——把 F 的四个面心换成体心才是 BCC，而 CsCl 连体心格子都不是。' }
       ]
     }
+    ,
+    {
+      qid: 'lat-basis', concept: '布拉菲格子与基元',
+      prompt: 'NaCl 晶体可以看成「一套面心立方格子 + 基元」。这个基元是什么？',
+      go: { act: 'real', label: '去晶胞视图选 NaCl 看双色原子' },
+      options: [
+        { label: '一个 Na⁺ 加一个 Cl⁻', correct: true, explain: '正确。格点只标记重复的位置，每个格点上挂着的内容叫基元。NaCl 的格点是 FCC，每个格点上挂着一个离子对。去晶胞视图选 NaCl：青色和琥珀色两套点就是两个子格。' },
+        { label: '整个晶胞里的 4 个 Na⁺ 和 4 个 Cl⁻', correct: false, explain: '晶胞不是基元：FCC 的晶胞里有 4 个格点，每个格点上的基元只是一个离子对，不是整个晶胞。' },
+        { label: '只有一个 Cl⁻', correct: false, explain: '只有 Cl⁻ 就成了纯氯的 FCC 点阵。两种离子一起随格点平移才是 NaCl。' }
+      ]
+    }
+    ,
+    {
+      qid: 'lat-simple-complex', concept: '简单晶格与复式晶格',
+      prompt: '由同一种元素组成的晶体，一定是简单晶格吗？',
+      go: { act: 'real', label: '去选金刚石 C 看两个子格' },
+      options: [
+        { label: '不一定：金刚石全是碳原子，却是两套 FCC 子格套在一起，属于复式格子', correct: true, explain: '正确。简单格子要求所有原子在化学、物理和几何环境上完全相同（只靠平移就能互相重合）。金刚石里的碳分两类格位，只靠平移重合不了，所以是复式格子；HCP 也是这样。反过来才一定成立：简单格子必须由同种元素组成。' },
+        { label: '一定是：同种原子就是简单格子', correct: false, explain: '同种元素也可能是复式格子——金刚石、HCP 都是例子。只成立的是反过来那句：简单格子必须由同种元素组成。' },
+        { label: '一定是：同种元素的晶体都是面心立方', correct: false, explain: '同种元素可以结晶成 SC、BCC、FCC、HCP、金刚石等多种结构，和它是不是简单格子无关。' }
+      ]
+    }
+    ,
+    {
+      qid: 'lat-dual-def', concept: '倒格子基矢',
+      prompt: '倒格子基矢 b₁、b₂、b₃ 由正格子原胞基矢 a₁、a₂、a₃ 定义，它们必须满足的关系是？',
+      go: { act: 'reciprocal', label: '去倒格子视图看公式卡' },
+      options: [
+        { label: 'aᵢ · bⱼ = 2πδᵢⱼ：自己和自己的点乘得 2π，和别人的点乘得 0', correct: true, explain: '正确。b₁ 垂直于 a₂、a₃ 所在的平面，长度使 a₁·b₁ = 2π。这样一来，格矢 R 与倒格矢 G 的点乘自动是 2π 的整数倍。' },
+        { label: 'aᵢ · bⱼ = δᵢⱼ（不带 2π）', correct: false, explain: '这门课和本站都用 2π 约定：点乘得 2π。晶体学里另有不带 2π 的约定，两套不能混用。' },
+        { label: 'aᵢ · bⱼ = 2π，对任意 i、j 都成立', correct: false, explain: '只有 i = j 时是 2π；i ≠ j 时两个矢量互相垂直，点乘为 0。' }
+      ]
+    },
+    {
+      qid: 'lat-recip-b', concept: '倒格子基矢', type: 'numeric',
+      prompt: '简单立方晶格常数 a = 0.30 nm。倒格子基矢的长度 |b₁| = 2π/a，等于多少？（单位 nm⁻¹，保留两位小数）',
+      answer: 2 * Math.PI / 0.3, tol: 0.03, unit: 'nm⁻¹',
+      go: { act: 'reciprocal', label: '去倒格子视图对照 |b₁| 读数' },
+      explain: '对。|b₁| = 2π/0.30 ≈ 20.94 nm⁻¹。把晶格页的 a 滑块拖到 0.3 nm，右上角的 |b₁| 读数就是它。',
+      retry: '把 a = 0.30 代入 2π/a，注意单位是 nm⁻¹。'
+    },
+    {
+      qid: 'lat-rg', concept: '正倒格子关系',
+      prompt: '任意格矢 R 与任意倒格矢 G 的点积 R·G 等于？',
+      go: { act: 'reciprocal', label: '去倒格子视图看格点上的指数' },
+      options: [
+        { label: '2π 乘以一个整数', correct: true, explain: '正确。R = l₁a₁+l₂a₂+l₃a₃，G = h₁b₁+h₂b₂+h₃b₃，代入 aᵢ·bⱼ = 2πδᵢⱼ 得 R·G = 2π(l₁h₁+l₂h₂+l₃h₃)。' },
+        { label: '恒等于 0', correct: false, explain: '只有下标完全错开时才为 0；一般情况下是 2π 的整数倍。' },
+        { label: '等于正格子原胞体积 Ω', correct: false, explain: '原胞体积 Ω 出现在倒格子基矢定义的分母上，它不是 R·G 的值。' }
+      ]
+    },
+    {
+      qid: 'lat-g-plane', concept: '正倒格子关系',
+      prompt: '倒格矢 G(hkl) 与同指数的晶面族 (hkl) 是什么关系？',
+      go: { act: 'reciprocal', label: '去倒格子视图看带指数的倒格点' },
+      options: [
+        { label: 'G 垂直于这族晶面，长度 |G| = 2π/d（d 是面间距）', correct: true, explain: '正确。倒格矢的方向就是晶面的法线方向，长度与面间距成反比：面间距越小，倒格矢越长——这就是「倒」字的来历。' },
+        { label: 'G 平行于晶面，长度等于面间距 d', correct: false, explain: '方向恰好相反：G 沿法线方向，不躺在晶面里。' },
+        { label: 'G 与晶面成 45°，长度等于 1/d', correct: false, explain: '没有 45° 这回事：倒格矢垂直于晶面，长度是 2π/d。' }
+      ]
+    }
   ],
   exponential: [
     {
@@ -151,11 +212,11 @@ export const QUESTIONS = {
     {
       qid: 'lat-bz-shape', concept: '布里渊区',
       prompt: 'BCC 晶体（如铁）的第一布里渊区是什么形状？',
-      go: { act: 'reciprocal', label: '去切到 BCC 看看' },
+      go: { act: 'reciprocal', label: '去倒格子视图选 BCC 打开它' },
       options: [
-        { label: '截角八面体（14 个面）', correct: true, explain: '正确。BCC 的倒格子是 FCC，其 WS 胞为截角八面体——6 个正方形面 + 8 个正六边形面。' },
-        { label: '立方体', correct: false, explain: '立方体是 SC 的第一布里渊区。BCC 的倒格子是 FCC，WS 胞要复杂一级。' },
-        { label: '菱形十二面体', correct: false, explain: '菱形十二面体是 FCC 晶体的第一布里渊区。注意区分：BCC↔截角八面体，FCC↔菱形十二面体。' }
+        { label: '菱形十二面体（12 个面）', correct: true, explain: '正确。BCC 的倒格子是 FCC，第一布里渊区是倒格子的 Wigner–Seitz 胞——FCC 的 WS 胞是菱形十二面体：12 个菱形面、14 个顶点、24 条棱。到晶格页「倒格子」视图选 BCC，打开「第一布里渊区」核对棱线。' },
+        { label: '截角八面体（14 个面）', correct: false, explain: '截角八面体是 FCC 晶体的第一布里渊区（FCC 的倒格子是 BCC）。BCC 的倒格子是 FCC，它的 WS 胞是菱形十二面体。' },
+        { label: '立方体', correct: false, explain: '立方体是 SC 的第一布里渊区。BCC 的倒格子是 FCC，WS 胞要复杂一级。' }
       ]
     },
     {
@@ -348,10 +409,169 @@ export const QUESTIONS = {
         { label: '相邻原子同相整体摆动', correct: false, explain: '同相摆动是长波极限。k = π/a 时相邻原子恰好反相，正是这点让波变成驻波。' }
       ]
     }
+  ],
+  cell: [
+    {
+      qid: 'cell-count', concept: '原胞与晶胞',
+      prompt: '体心立方 BCC：惯用晶胞（那个立方体）里有几个格点？原胞里呢？',
+      go: { act: 'cell-surgery', label: '去原胞手术台数一数' },
+      options: [
+        { label: '晶胞 2 个，原胞 1 个', correct: true, explain: '正确。立方体里 8 个角点各算 ⅛、再加 1 个完整的体心 = 2；原胞的定义就是只含 1 个格点，体积是晶胞的一半（a³/2）。' },
+        { label: '晶胞 1 个，原胞 1 个', correct: false, explain: '漏了体心：立方体中心还完整地含着 1 个格点，所以是 8×⅛ + 1 = 2。' },
+        { label: '晶胞 2 个，原胞 2 个', correct: false, explain: '原胞只含 1 个格点。BCC 的原胞体积是 a³/2，正好是晶胞的一半。' }
+      ]
+    },
+    {
+      qid: 'cell-volume', concept: '原胞与晶胞', type: 'numeric',
+      prompt: '面心立方 FCC 的常规晶胞体积是 a³。它的原胞体积是 a³ 的几倍？（填数字，可以填分数，如 1/4）',
+      answer: 0.25, tol: 1e-6, unit: '× a³',
+      go: { act: 'cell-fcc', label: '去手术台看 FCC 的原胞' },
+      explain: '对。FCC 晶胞里有 4 个格点，原胞只能有 1 个，所以原胞体积是 a³/4。手术台里给 FCC 选 (0, ½, ½)、(½, 0, ½)、(½, ½, 0) 三根基矢，体积读数正是 0.25 a³。',
+      retry: '先数数 FCC 晶胞里有几个格点：原胞只含 1 个。'
+    },
+    {
+      qid: 'cell-basis-unique', concept: '基矢与格矢',
+      prompt: 'BCC 的标准原胞基矢是 (−½, ½, ½)、(½, −½, ½)、(½, ½, −½)。如果改用 (1, 0, 0)、(0, 1, 0)、(½, ½, ½) 围一个平行六面体，它？',
+      go: { act: 'cell-alt', label: '去手术台试试这组基矢' },
+      options: [
+        { label: '也是原胞：体积 a³/2，恰好 1 个格点——基矢的选择不唯一', correct: true, explain: '正确。只要三根矢量都是格矢，围出的体积又等于原胞体积（a³/2），它就是一个合法的原胞。基矢有无穷多种选法。' },
+        { label: '不是原胞：和书上那组长得不一样', correct: false, explain: '判断标准是「都是格矢 + 恰含 1 个格点」，不是长得像不像标准答案。算算体积：1 × 1 × ½ = a³/2。' },
+        { label: '不是原胞：体积是标准原胞的两倍', correct: false, explain: '这组的体积是 ½ a³，和标准原胞一样大，不是两倍。' }
+      ]
+    },
+    {
+      qid: 'cell-ws', concept: '维格纳–赛茨原胞',
+      prompt: '维格纳–赛茨原胞是怎么画出来的？',
+      go: { act: 'cell-ws', label: '去一格一格把它切出来' },
+      options: [
+        { label: '以一个格点为中心，作它到近邻格点连线的中垂面，这些面围出的区域', correct: true, explain: '正确。因为是用中垂面切出来的，它既是最小重复单元（只含 1 个格点），又同时反映了晶体的周期性和格点的对称性。' },
+        { label: '就是晶体学里那个惯用晶胞', correct: false, explain: '惯用晶胞（如 BCC 的立方体）含 2 个格点，不是最小单元；WS 原胞才是。' },
+        { label: '把惯用晶胞沿体对角线切开得到', correct: false, explain: '和体对角线无关——WS 原胞由「到近邻连线的中垂面」决定，形状随格子不同而不同。' }
+      ]
+    },
+    {
+      qid: 'cell-ws-shape', concept: '维格纳–赛茨原胞',
+      prompt: 'FCC 格子的 WS 原胞是什么形状？',
+      go: { act: 'cell-ws-fcc', label: '去切 FCC 的 WS 原胞' },
+      options: [
+        { label: '菱形十二面体（12 个面、14 个顶点）', correct: true, explain: '正确。FCC 的 12 个最近邻的中垂面一上来就把它围拢，得到菱形十二面体。它也是 BCC 晶体的第一布里渊区（BCC 的倒格子是 FCC）。' },
+        { label: '截角八面体（14 个面）', correct: false, explain: '截角八面体是 BCC 格子的 WS 原胞：只请 8 个最近邻时是个八面体，再请 6 个沿立方边的邻居把角削掉，才围拢。' },
+        { label: '立方体', correct: false, explain: '立方体是简单立方 SC 的 WS 原胞。' }
+      ]
+    },
+    {
+      qid: 'cell-ws-euler', concept: '维格纳–赛茨原胞', type: 'numeric',
+      prompt: '菱形十二面体有 14 个顶点、24 条棱。凸多面体满足「顶点数 − 棱数 + 面数 = 2」，它有几个面？',
+      answer: 12, tol: 0,
+      go: { act: 'cell-ws', label: '去数一数' },
+      explain: '对。14 − 24 + F = 2，所以 F = 12。WS 页每切一刀都实时显示顶点、棱、面三个数，三者始终满足这个关系。',
+      retry: '把 14 − 24 + F = 2 解一下。'
+    }
+  ],
+  miller: [
+    {
+      qid: 'miller-recipe', concept: '密勒指数',
+      prompt: '一晶面在三根轴上的截距为 2a、2a、∞（与第三根轴平行），它的密勒指数是？',
+      go: { act: 'miller-plane', label: '去晶面页把截距调到 2、2、∞' },
+      options: [
+        { label: '(110)', correct: true, explain: '正确。截距取倒数 → ½、½、0，乘 2 通分成整数 → 1、1、0。∞ 取倒数为 0，表示晶面与该轴平行。' },
+        { label: '(220)', correct: false, explain: '截距是 2：倒数是 ½、½、0，乘 2 通分得 (110)。(220) 对应截距 ½、½、∞ 的面——和 (110) 平行，但面间距只有一半。' },
+        { label: '(½ ½ 0)', correct: false, explain: '密勒指数必须是整数——取完倒数还要通分。' },
+        { label: '(11)', correct: false, explain: '密勒指数固定写三位：与轴平行的那一位写 0，不能省略。' },
+        { label: '(111)', correct: false, explain: '∞ 取倒数是 0，不是 1。与轴平行时该指数为 0。' }
+      ]
+    },
+    {
+      qid: 'miller-no-reduce', concept: '密勒指数',
+      prompt: '晶面 (220) 与晶面 (110) 是什么关系？',
+      go: { act: 'miller-plane-220', label: '去晶面页把截距调到 ½、½、∞' },
+      options: [
+        { label: '互相平行，但 (220) 的面间距只有 (110) 的一半——是另一族晶面', correct: true, explain: '正确。密勒指数只通分、不约分：截距 ½、½、∞ 的面取倒数就是 (220)。约分会指向另一族面。对比一下：方向指数才约分，[222] 和 [111] 是同一个方向。' },
+        { label: '同一族晶面，只是写法不同', correct: false, explain: '如果约分，面间距就变了：(220) 的 d = a/(2√2)，只有 (110) 的一半。它们平行，但不是同一族。' },
+        { label: '互相垂直', correct: false, explain: '指数成比例的两个面互相平行（法线同向），不会垂直。' }
+      ]
+    },
+    {
+      qid: 'miller-sum', concept: '密勒指数', type: 'numeric',
+      prompt: '晶面在三根轴上的截距为 −2a、−2a、2a，密勒指数记作 (h k l)。h + k + l = ？',
+      answer: -1, tol: 1e-9,
+      go: { act: 'miller-plane-neg', label: '去晶面页看这道例题' },
+      explain: '对。(−1 −1 1)，写成 (1̄ 1̄ 1)：−1 + (−1) + 1 = −1。负号表示晶面在这根轴上的截距朝负方向。',
+      retry: '取倒数得 −½、−½、½，通分乘 2 得到三个整数再相加。'
+    },
+    {
+      qid: 'miller-dir', concept: '晶向指数',
+      prompt: '从原点 O 经过格点 (1, 1, 1) 一直到 (2, 2, 2)，这条晶列的方向指数是？',
+      go: { act: 'miller-dir', label: '去晶向页点两个格点' },
+      options: [
+        { label: '[111]（约成最小整数）', correct: true, explain: '正确。晶向指数只表示方向：位移 2、2、2 约成 1、1、1。[222] 与 [111] 是同一个方向。' },
+        { label: '[222]', correct: false, explain: '要约成最小整数——方向不涉及长短。[222] 和 [111] 是同一个晶向。' },
+        { label: '[111] 与 [222] 方向相反', correct: false, explain: '相反方向要把三个指数全部变号，写成 [1̄ 1̄ 1̄]。' }
+      ]
+    },
+    {
+      qid: 'miller-family-dir', concept: '晶向指数', type: 'numeric',
+      prompt: '立方晶格中，与 [110] 等价的晶向（⟨110⟩ 族）一共有几个？',
+      answer: 12, tol: 0,
+      go: { act: 'miller-family-110', label: '去等效族页把 ⟨110⟩ 的 12 个方向画出来' },
+      explain: '对。12 个：立方体有 6 条面对角线，每条有正反两个方向，6 × 2 = 12。同理 ⟨100⟩ 有 6 个，⟨111⟩ 有 8 个。',
+      retry: '想一想：立方体有几条面对角线？每条有正反两个方向。'
+    },
+    {
+      qid: 'miller-family-plane', concept: '等效晶面族',
+      prompt: '立方晶格的 {111} 晶面族：有几个取向？这些面围成的闭合多面体有几张面？',
+      go: { act: 'miller-family', label: '去等效族页看 {111}' },
+      options: [
+        { label: '4 个取向，8 张面', correct: true, explain: '正确。平行面算同一取向：(111)、(1̄11)、(11̄1)、(111̄) 共 4 个取向；加上对面的那一半，8 张面围成一个正八面体。笔记里写「{111} 4 个等效面」，用的就是取向数。' },
+        { label: '8 个取向，8 张面', correct: false, explain: '(111) 和 (1̄ 1̄ 1̄) 是两张平行的面，属于同一取向。取向数是 4，面数才是 8。' },
+        { label: '4 个取向，4 张面', correct: false, explain: '每个取向都有两张面对面的平行面，所以闭合多面体有 8 张面（八面体）。' },
+        { label: '6 个取向，12 张面', correct: false, explain: '那是 {110}：6 个取向、12 张面，围成菱形十二面体。' }
+      ]
+    },
+    {
+      qid: 'miller-normal', concept: '密勒指数',
+      prompt: '立方晶体中，晶面 (hkl) 的法线方向可以用什么指数表示？',
+      go: { act: 'miller-plane', label: '去晶面页打开「显示法线」' },
+      options: [
+        { label: '[hkl]——与面指数完全相同', correct: true, explain: '正确。这是立方晶系独有的便利：面指数就是法线的晶向指数。所以 (111) 面的法线沿 [111]，即体对角线方向。' },
+        { label: '[khl]（换一个顺序）', correct: false, explain: '不是打乱顺序——立方晶系里法线指数与面指数逐个相同。' },
+        { label: '无法由面指数确定', correct: false, explain: '立方晶系里可以直接读出来：法线指数 = 面指数。其他晶系没有这么简单。' }
+      ]
+    },
+    {
+      qid: 'miller-dspacing', concept: '面间距与面密度', type: 'numeric',
+      prompt: '立方晶格常数 a = 4.00 Å。晶面间距 d = a / √(h² + k² + l²)，那么 (220) 面间距是多少？（单位 Å，保留两位小数）',
+      answer: 1.4142, tol: 0.01, unit: 'Å',
+      go: { act: 'miller-plane-220', label: '去晶面页看 (220) 的面间距' },
+      explain: '对。h² + k² + l² = 4 + 4 = 8，√8 = 2.83，d = 4.00 / 2.83 ≈ 1.41 Å。指数越高，面间距越小。',
+      retry: '先算 h² + k² + l² = 2² + 2² + 0²。'
+    },
+    {
+      qid: 'miller-densest', concept: '面间距与面密度',
+      prompt: '面心立方 FCC 中，原子面密度最大的晶面族是？',
+      go: { act: 'miller-density', label: '去面密度模式数一数，换晶体对比' },
+      options: [
+        { label: '(111)', correct: true, explain: '正确。(100)、(110)、(111) 的面密度分别是 2/a²、√2/a²、4/(√3 a²) ≈ 2.31/a²——(111) 最大，它是 FCC 的密排面。' },
+        { label: '(100)', correct: false, explain: '(100) 的面密度是 2/a²，小于 (111) 的 4/(√3 a²) ≈ 2.31/a²。' },
+        { label: '(110)', correct: false, explain: '(110) 看起来穿过很多原子，但 FCC 里只有角点和一类面心落在这族面上，面密度 √2/a² ≈ 1.41/a²，三者里最小。' }
+      ]
+    },
+    {
+      qid: 'miller-pd-count', concept: '面间距与面密度', type: 'numeric',
+      prompt: 'FCC 晶胞被 (111) 面切出一个正三角形：三个顶点各有一个角上的原子，三条边的中点各有一个面心原子。这块面上一共算几个原子？',
+      answer: 2, tol: 0,
+      go: { act: 'miller-density', label: '去面密度模式，看着图数一遍' },
+      explain: '对。顶点上的原子被 6 块面共用，各算 ⅙；边中点上的被 2 块共用，各算 ½：3 × ⅙ + 3 × ½ = 2。再除以三角形的面积 (√3/2)a²，就是面密度 4/(√3 a²)。',
+      retry: '被几块面共用，就只算几分之一：顶点上的 ⅙，边中点上的 ½。'
+    },
+    // 占位：看图报数在晶向与晶面页内进行，答题记录挂在这两个 qid 上，掌握度照常统计
+    { qid: 'miller-read-plane', concept: '密勒指数', type: 'inmodule', prompt: '看图报数：晶面' },
+    { qid: 'miller-read-dir', concept: '晶向指数', type: 'inmodule', prompt: '看图报数：晶向' }
   ]
 };
 
 // ---------- 本机存储：latest-wins 的每题结果 + 追加式答题日志 ----------
+
 function load() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { latest: {}, log: [] }; }
   catch { return { latest: {}, log: [] }; }
@@ -384,6 +604,8 @@ export function mergeRemoteProgress(remoteTasks) {
   const cur = JSON.parse(localStorage.getItem('physics-space-tasks') || '{}');
   const mergedTasks = {}; for (const k of new Set([...Object.keys(cur), ...Object.keys(tasks)])) mergedTasks[k] = !!(cur[k] || tasks[k]);
   localStorage.setItem('physics-space-tasks', JSON.stringify(mergedTasks));
+  // 笔记对照的「已动手」状态：交给 notes-map 按或合并
+  if (remote.notes) window.dispatchEvent(new CustomEvent('notes-remote', { detail: remote.notes }));
   return { latest: s.latest, log: s.log };
 }
 // 每日挑战选题：真正随学习进度自适应——
@@ -395,11 +617,13 @@ const MODULE_NAMES = {
   formula: '公式实验台',
   band: '能带与费米面',
   ft: '倒格子与傅里叶',
-  diff: '衍射与布拉格'
+  diff: '衍射与布拉格',
+  cell: '原胞手术台',
+  miller: '晶向与晶面'
 };
 export function pickDailyQuestion() {
   const s = load();
-  const all = Object.entries(QUESTIONS).flatMap(([group, qs]) => qs.map((q) => ({ q, group })));
+  const all = Object.entries(QUESTIONS).flatMap(([group, qs]) => qs.filter((q) => q.options).map((q) => ({ q, group }))); // 首页今日挑战按选项渲染，只抽选择题
   const mastery = (q) => {
     const l = s.latest[q.qid];
     return l ? (l.correct ? 1 : 0) : -1;
@@ -472,46 +696,84 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 // onAction(act)：反馈里「→ 去验证」按钮的回调（由调用方提供：切换视图/滚动到画布）
 export function renderQuiz(host, questions, stateEl, onAction) {
   const solvedAt = new Set();
+  const list = questions.filter((q) => q.type !== 'inmodule'); // 占位题由模块内的看图报数作答
   const updateState = () => {
     if (!stateEl) return;
-    const done = solvedAt.size === questions.length;
-    stateEl.textContent = done ? '已完成' : `已答对 ${solvedAt.size} / ${questions.length}`;
+    const done = solvedAt.size === list.length;
+    stateEl.textContent = done ? '已完成' : `已答对 ${solvedAt.size} / ${list.length}`;
     stateEl.style.color = done ? 'var(--cyan)' : 'var(--amber)';
   };
-  host.innerHTML = questions.map((q, qi) => `
+  // 数值答案：接受数字、分数（1/4）和中文负号
+  const parseAnswer = (raw) => {
+    const t = String(raw).trim().replace(/[−–—]/g, '-').replace(/[,，\s]/g, '');
+    if (!t) return NaN;
+    const m = /^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(t);
+    return m ? Number(m[1]) / Number(m[2]) : Number(t);
+  };
+  host.innerHTML = list.map((q, qi) => `
     <div class="quiz-block" data-qi="${qi}">
-      <p class="quiz-prompt">${esc(q.prompt)}</p>
-      <div class="task-options">
-        ${q.options.map((o, oi) => `<button data-oi="${oi}">${esc(o.label)}</button>`).join('')}
-      </div>
+      <p class="quiz-prompt">${esc(q.prompt)}${q.type === 'numeric' ? '<span class="quiz-type">数值闯关</span>' : ''}</p>
+      ${q.type === 'numeric'
+    ? `<div class="numeric-row"><input type="text" inputmode="text" data-numeric aria-label="填写答案" placeholder="填数字" autocomplete="off" /><span class="numeric-unit">${esc(q.unit || '')}</span><button class="numeric-check">检查</button></div>`
+    : `<div class="task-options">${q.options.map((o, oi) => `<button data-oi="${oi}">${esc(o.label)}</button>`).join('')}</div>`}
       <div class="task-feedback"></div>
     </div>`).join('');
 
+  const goHtml = (q) => (q.go ? `<button class="quiz-go" data-act="${esc(q.go.act)}">→ ${esc(q.go.label)}</button>` : '');
+  const checkNumeric = (check) => {
+    const block = check.closest('.quiz-block');
+    const q = list[Number(block.dataset.qi)];
+    const input = block.querySelector('[data-numeric]');
+    if (input.disabled) return;
+    const val = parseAnswer(input.value);
+    const ok = Number.isFinite(val) && Math.abs(val - q.answer) <= (q.tol ?? 0);
+    addQuizRecord(q.qid, q.concept, ok);
+    const feedback = block.querySelector('.task-feedback');
+    if (ok) {
+      input.disabled = true;
+      input.classList.remove('incorrect');
+      input.classList.add('correct');
+      feedback.classList.remove('error');
+      feedback.innerHTML = esc(q.explain) + goHtml(q);
+      solvedAt.add(q.qid);
+      updateState();
+    } else {
+      input.classList.add('incorrect');
+      feedback.classList.add('error');
+      feedback.innerHTML = Number.isFinite(val) ? esc(q.retry || '还不对，再算一遍。') : '先填一个数字，再点检查。';
+    }
+  };
   host.addEventListener('click', (ev) => {
     const goBtn = ev.target.closest('.quiz-go');
     if (goBtn) { onAction?.(goBtn.dataset.act); return; }
+    const check = ev.target.closest('.numeric-check');
+    if (check) { checkNumeric(check); return; }
     const btn = ev.target.closest('.task-options button');
     if (!btn || btn.disabled) return;
     const block = btn.closest('.quiz-block');
-    const q = questions[Number(block.dataset.qi)];
+    const q = list[Number(block.dataset.qi)];
     const opt = q.options[Number(btn.dataset.oi)];
     const feedback = block.querySelector('.task-feedback');
     const buttons = [...block.querySelectorAll('.task-options button')];
     addQuizRecord(q.qid, q.concept, opt.correct);
-    const goHtml = q.go ? `<button class="quiz-go" data-act="${esc(q.go.act)}">→ ${esc(q.go.label)}</button>` : '';
     if (opt.correct) {
       btn.classList.remove('incorrect');
       btn.classList.add('correct');
       buttons.forEach((b) => { b.disabled = true; });
       feedback.classList.remove('error');
-      feedback.innerHTML = esc(opt.explain) + goHtml;
+      feedback.innerHTML = esc(opt.explain) + goHtml(q);
       solvedAt.add(q.qid);
       updateState();
     } else {
       btn.classList.add('incorrect');
       feedback.classList.add('error');
-      feedback.innerHTML = esc(opt.explain) + goHtml;
+      feedback.innerHTML = esc(opt.explain) + goHtml(q);
     }
+  });
+  host.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' || !ev.target.matches('[data-numeric]')) return;
+    ev.preventDefault();
+    checkNumeric(ev.target);
   });
   updateState();
 }
@@ -543,6 +805,19 @@ export function initDiffractionQuiz(onAction) {
 export function initFTQuiz(onAction) {
   const host = $('#ftQuizHost');
   if (host) renderQuiz(host, QUESTIONS.ft, $('#ftQuizState'), onAction);
+}
+export function initCellQuiz(onAction) {
+  const host = $('#cellQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.cell, $('#cellQuizState'), onAction);
+}
+export function initMillerQuiz(onAction) {
+  const host = $('#millerQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.miller, $('#millerQuizState'), onAction);
+}
+// 按知识点取题：笔记对照页的「测一测」用
+export function questionsById(ids) {
+  const all = Object.values(QUESTIONS).flat();
+  return ids.map((id) => all.find((q) => q.qid === id)).filter(Boolean);
 }
 // AI 出题（app.js 把 AI 返回的 JSON 映射为题目对象后调用）；判题与记录仍走本地 renderQuiz
 export function renderAdaptedQuestion(host, question, onAction) {

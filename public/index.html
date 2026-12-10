@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.10.1" />
+  <link rel="stylesheet" href="/styles.css?v=0.11.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -22,19 +22,22 @@
       <nav class="nav-list" aria-label="主导航">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>首页总览</span><small>01</small></button>
         <button class="nav-item" data-view="lattice"><span class="nav-icon">◈</span><span>晶格与倒格子</span><small>02</small></button>
-        <button class="nav-item" data-view="ft"><span class="nav-icon">∬</span><span>倒格子与傅里叶</span><small>03</small></button>
-        <button class="nav-item" data-view="diff"><span class="nav-icon">☄</span><span>衍射与布拉格</span><small>04</small></button>
-        <button class="nav-item" data-view="systems"><span class="nav-icon">◇</span><span>晶系与布拉维</span><small>05</small></button>
-        <button class="nav-item" data-view="cifviewer"><span class="nav-icon">⬡</span><span>CIF 查看器</span><small>06</small></button>
-        <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span><small>07</small></button>
-        <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span><small>08</small></button>
-        <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span><small>09</small></button>
+        <button class="nav-item" data-view="cell"><span class="nav-icon">▤</span><span>原胞手术台</span><small>03</small></button>
+        <button class="nav-item" data-view="miller"><span class="nav-icon">⌖</span><span>晶向与晶面</span><small>04</small></button>
+        <button class="nav-item" data-view="ft"><span class="nav-icon">∬</span><span>倒格子与傅里叶</span><small>05</small></button>
+        <button class="nav-item" data-view="diff"><span class="nav-icon">☄</span><span>衍射与布拉格</span><small>06</small></button>
+        <button class="nav-item" data-view="systems"><span class="nav-icon">◇</span><span>晶系与布拉维</span><small>07</small></button>
+        <button class="nav-item" data-view="cifviewer"><span class="nav-icon">⬡</span><span>CIF 查看器</span><small>08</small></button>
+        <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span><small>09</small></button>
+        <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span><small>10</small></button>
+        <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span><small>11</small></button>
       </nav>
 
       <div class="sidebar-label">学习工具</div>
       <nav class="nav-list">
-        <button class="nav-item" data-view="formula"><span class="nav-icon">ƒ</span><span>公式实验台</span><small>10</small></button>
-        <button class="nav-item" data-view="record"><span class="nav-icon">▣</span><span>学习记录</span><small>11</small></button>
+        <button class="nav-item" data-view="formula"><span class="nav-icon">ƒ</span><span>公式实验台</span><small>12</small></button>
+        <button class="nav-item" data-view="notes"><span class="nav-icon">✎</span><span>笔记对照</span><small>13</small></button>
+        <button class="nav-item" data-view="record"><span class="nav-icon">▣</span><span>学习记录</span><small>14</small></button>
       </nav>
 
       <div class="sidebar-bottom"></div>
@@ -117,6 +120,8 @@
           </button>
         </div>
 
+        <button class="notes-entry" data-jump="notes"><span class="eyebrow muted">YOUR NOTES</span><b>对照笔记学习：60 个知识点，逐个动手、逐个测</b><span id="notesEntryStat"></span><span class="arrow">→</span></button>
+
         <div class="dashboard-row">
           <div class="panel concept-panel">
             <div class="panel-head"><div><span class="eyebrow muted">CONCEPT MAP</span><h3>你的概念地图</h3></div></div>
@@ -136,6 +141,20 @@
             <div id="aiQuizHost" style="margin-top:10px"></div>
             <div style="margin-top:8px"><button class="outline-button" id="aiExtraBtn" hidden>✦ 让 AI 针对薄弱概念出一题</button></div>
           </div>
+        </div>
+      </section>
+
+      <section class="page-section hidden" id="notesView">
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> YOUR NOTES · 48 PAGES</div><h1>笔记对照</h1></div><p class="intro-line">课堂笔记里的每个知识点都登记在这里：先去实验里动手，再回来测一测。动过手、答对题，状态才会亮。</p><div class="model-chip">60 个知识点 · 5 章</div></div>
+        <div class="notes-stats panel" id="notesStats"></div>
+        <div class="notes-layout">
+          <div id="notesHost" class="notes-host"></div>
+          <aside class="panel notes-quiz" id="notesQuizPanel" aria-live="polite">
+            <div class="challenge-top"><span class="eyebrow muted">QUIZ</span><span class="challenge-state" id="notesQuizState"></span></div>
+            <h3 id="notesQuizTitle">测一测</h3>
+            <p class="control-help" id="notesQuizMeta">在左边任意一个知识点上点「测一测」，题目会出现在这里；点题目下方的「去验证」可以直接跳到对应的实验。</p>
+            <div id="notesQuizHost"></div>
+          </aside>
         </div>
       </section>
 
@@ -208,6 +227,141 @@
             <div class="quiz-drawer" id="quizDrawer" aria-hidden="true"><div class="quiz-drawer-head"><span class="eyebrow muted">PREDICT BEFORE YOU DRAG</span><button class="stage-action" id="quizDrawerClose" aria-label="关闭预测挑战">✕ 关闭</button></div><p class="control-help">答错不要紧：按反馈里的引导去操作验证（会自动关掉抽屉并切换视图），再回来重答。</p><div id="latticeQuizHost"></div></div>
           </div>
         </div>
+      </section>
+
+      <section class="page-section hidden" id="cellView">
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> NOTES P3–5 · PRIMITIVE CELL</div><h1>原胞手术台</h1></div><p class="intro-line">同一块晶体，换三根基矢，数一数围出来的盒子里有几个格点——晶胞和原胞的区别，数一遍就忘不掉。</p><div class="model-chip">笔记第 3–5 页</div></div>
+
+        <div class="lab-grid">
+          <aside class="control-rail panel">
+            <div class="panel-head"><div><span class="eyebrow muted">EXPERIMENT 01</span><h3>换一组基矢</h3></div><button class="reset-button" id="resetCell">重置</button></div>
+            <div class="control-group"><label for="cellBravais">布拉维格子</label><select id="cellBravais"><option value="sc">简单立方 SC</option><option value="bcc" selected>体心立方 BCC</option><option value="fcc">面心立方 FCC</option></select></div>
+            <div class="control-group"><label for="cellVec0">第一根基矢 a₁</label><select id="cellVec0"></select></div>
+            <div class="control-group"><label for="cellVec1">第二根基矢 a₂</label><select id="cellVec1"></select></div>
+            <div class="control-group"><label for="cellVec2">第三根基矢 a₃</label><select id="cellVec2"></select></div>
+            <div class="control-group"><label>快捷取法</label><div class="preset-row" id="cellPresets"><button class="stage-action" data-cell-preset="conventional">惯用晶胞</button><button class="stage-action" data-cell-preset="primitive">标准原胞</button><button class="stage-action" data-cell-preset="alt">另一组原胞</button><button class="stage-action" data-cell-preset="trap">踩个坑</button></div></div>
+            <p class="control-help">基矢以晶胞边长 a 为单位，括号里是三个分量。判定原胞只有两条：三根都是格矢，盒子里恰好 1 个格点。</p>
+          </aside>
+          <div class="stage-col panel">
+            <div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>平行六面体里装了几个格点</h3></div><div class="stage-actions"><button class="stage-action" id="cellZoomOut" aria-label="缩小">−</button><button class="stage-action" id="cellZoomIn" aria-label="放大">＋</button><button class="stage-action" data-cell-view="oblique">斜视</button><button class="stage-action" data-cell-view="top">俯视</button><button class="stage-action" data-cell-view="front">正视</button></div></div>
+            <div class="stage-body">
+              <div class="canvas-col">
+                <div class="canvas-wrap three-d-canvas-wrap"><canvas id="cellCanvas" width="880" height="540" tabindex="0" role="img" aria-label="可旋转的晶格模型：三根基矢围出一个平行六面体，盒子和盒面上的格点标着份额"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="cellOverlay"></span></div></div>
+                <p class="model-status" id="cellNote"></p>
+              </div>
+              <aside class="mode-rail" aria-live="polite">
+                <div class="verdict cell" id="cellVerdict"><b></b><p></p></div>
+                <div id="cellReadouts"></div>
+                <div id="cellCompare"></div>
+                <details class="why"><summary>晶胞和原胞到底差在哪</summary><p>原胞是最小重复单元，永远只含 1 个格点，所以体积最小。晶胞（晶体学单胞）为了让形状体现对称性，可以比原胞大：BCC 的立方体里有 2 个格点，FCC 有 4 个。简单立方的立方体里本来就只有 1 个格点，这时晶胞就是原胞。</p></details>
+                <div id="cellFound"></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-grid" style="margin-top:14px">
+          <aside class="control-rail panel">
+            <div class="panel-head"><div><span class="eyebrow muted">EXPERIMENT 02</span><h3>把 WS 原胞切出来</h3></div></div>
+            <div class="control-group"><label for="ws2Lattice">平面上的格子</label><select id="ws2Lattice"><option value="triangular">三角格子</option><option value="square">正方格子</option><option value="rectangular">长方格子</option></select></div>
+            <div class="control-group"><div class="range-label"><label for="ws2Shells">请入邻居</label><output id="ws2ShellsValue"></output></div><input id="ws2Shells" type="range" min="1" max="4" step="1" value="1" /></div>
+            <div class="control-divider"></div>
+            <div class="control-group"><label for="ws3Bravais">三维格子</label><select id="ws3Bravais"><option value="sc">简单立方 SC</option><option value="bcc" selected>体心立方 BCC</option><option value="fcc">面心立方 FCC</option></select></div>
+            <div class="control-group"><div class="range-label"><label for="ws3Shells">请入邻居</label><output id="ws3ShellsValue"></output></div><input id="ws3Shells" type="range" min="1" max="3" step="1" value="1" /></div>
+            <p class="control-help">每请一个邻居，就沿「原点到它连线的中垂面」切一刀。青色是第一壳邻居切出的面，琥珀色是第二壳。</p>
+          </aside>
+          <div class="stage-col panel">
+            <div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>中垂面一刀一刀切出来的最小重复单元</h3></div><div class="stage-actions"><button class="stage-action" id="ws3ZoomOut" aria-label="缩小">−</button><button class="stage-action" id="ws3ZoomIn" aria-label="放大">＋</button><button class="stage-action" data-ws3-view="oblique">斜视</button><button class="stage-action" data-ws3-view="top">俯视</button><button class="stage-action" data-ws3-view="front">正视</button></div></div>
+            <div class="ws-grid">
+              <div class="canvas-col"><div class="canvas-wrap three-d-canvas-wrap"><canvas id="ws2Canvas" width="520" height="400" role="img" aria-label="二维格子的 WS 原胞构造"></canvas></div><div class="mode-panel" id="ws2Read"></div></div>
+              <div class="canvas-col"><div class="canvas-wrap three-d-canvas-wrap"><canvas id="ws3Canvas" width="520" height="400" tabindex="0" role="img" aria-label="可旋转的三维 WS 原胞"></canvas></div><div class="mode-panel"><div class="big-fact"><b id="ws3Shape"></b></div><div id="ws3Read"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <section class="panel quiz-panel"><div class="challenge-top"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="cellQuizState">未开始</span></div><div id="cellQuizHost"></div></section>
+      </section>
+
+      <section class="page-section hidden" id="millerView">
+        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> NOTES P5–7 · DIRECTIONS &amp; PLANES</div><h1>晶向与晶面</h1></div><p class="intro-line">点两个格点读出晶向，调三个截距读出晶面，数一数面上的原子——最后玩一局看图报数，看自己能不能一眼读出指数。</p><div class="model-chip">笔记第 5–7 页</div></div>
+        <div class="lab-grid">
+          <aside class="control-rail panel">
+            <div class="panel-head"><div><span class="eyebrow muted">CONTROLS</span><h3>怎么玩</h3></div><button class="reset-button" id="resetMiller">重置</button></div>
+            <div data-miller-ctrl="dir">
+              <div class="control-group"><p class="control-help" style="margin:0">在右边的格子里点两个格点：第一个是起点，第二个是终点。</p><div class="preset-row"><button class="stage-action" data-dir-preset="0,0,0|1,1,1">[111] 体对角线</button><button class="stage-action" data-dir-preset="0,0,0|1,1,0">[110] 面对角线</button><button class="stage-action" data-dir-preset="1,0,0|0,1,0">[1̄10] 带负号</button><button class="stage-action" data-dir-preset="0,0,0|2,2,2">[222] 试试它</button></div></div>
+              <div class="control-group"><label for="dirFamily">高亮等效晶向族</label><select id="dirFamily"><option value="">不显示</option><option value="1,0,0">⟨100⟩</option><option value="1,1,0">⟨110⟩</option><option value="1,1,1">⟨111⟩</option><option value="2,1,0">⟨210⟩</option></select></div>
+              <div class="control-group"><button class="stage-action" id="dirClear">重新选点</button></div>
+            </div>
+            <div data-miller-ctrl="plane" class="hidden">
+              <div class="control-group"><label for="planeInt0">a 轴上的截距</label><select id="planeInt0"></select></div>
+              <div class="control-group"><label for="planeInt1">b 轴上的截距</label><select id="planeInt1"></select></div>
+              <div class="control-group"><label for="planeInt2">c 轴上的截距</label><select id="planeInt2"></select></div>
+              <div class="control-group"><label>笔记里的例题</label><div class="preset-row"><button class="stage-action" data-plane-preset="ex1">4a₁, a₂, a₃</button><button class="stage-action" data-plane-preset="ex2">−2a₁, −2a₂, 2a₃</button><button class="stage-action" data-plane-preset="ex3">¼a₁, ½a₂, ∞a₃</button><button class="stage-action" data-plane-preset="nearest">最近的那张（方法二）</button></div></div>
+              <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="planeNormal" checked /><span class="toggle-switch"></span><span>显示法线</span></label><label class="toggle-row"><input type="checkbox" id="planeFamily" checked /><span class="toggle-switch"></span><span>显示同族的平行面</span></label></div></div>
+            </div>
+            <div data-miller-ctrl="family density" class="hidden">
+              <div class="control-group"><label for="familySelect">晶面族</label><select id="familySelect"><option value="1,0,0">{100}</option><option value="1,1,0">{110}</option><option value="1,1,1" selected>{111}</option><option value="2,1,0">{210}</option><option value="2,1,1">{211}</option></select></div>
+            </div>
+            <div data-miller-ctrl="family" class="hidden">
+              <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="familyDirs" /><span class="toggle-switch"></span><span>同时画出晶向族</span></label></div></div>
+            </div>
+            <div data-miller-ctrl="density" class="hidden">
+              <div class="control-group"><label for="familyStructure">换一种晶体，同一块面上的原子数会变</label><select id="familyStructure"><option value="sc">简单立方 SC</option><option value="bcc">体心立方 BCC</option><option value="fcc" selected>面心立方 FCC</option></select></div>
+            </div>
+            <div data-miller-ctrl="read" class="hidden">
+              <div class="control-group"><label>出题类型</label><div class="preset-row" id="readKind"><button class="stage-action active" data-read-kind="plane" aria-pressed="true">晶面 (hkl)</button><button class="stage-action" data-read-kind="dir" aria-pressed="false">晶向 [uvw]</button></div></div>
+              <div class="control-group"><label>三个指数，按顺序填</label><div class="read-inputs"><input type="text" data-idx="0" inputmode="numeric" aria-label="第一个指数" placeholder="h" /><input type="text" data-idx="1" inputmode="numeric" aria-label="第二个指数" placeholder="k" /><input type="text" data-idx="2" inputmode="numeric" aria-label="第三个指数" placeholder="l" /></div></div>
+              <div class="control-group preset-row"><button class="primary-button" id="readCheck">检查</button><button class="outline-button" id="readNext" hidden>下一题 →</button></div>
+              <p class="control-help" id="readStat"></p>
+            </div>
+          </aside>
+          <div class="stage-col panel">
+            <div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3 id="millerStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="millerZoomOut" aria-label="缩小">−</button><button class="stage-action" id="millerZoomIn" aria-label="放大">＋</button><button class="stage-action" data-miller-view="oblique">斜视</button><button class="stage-action" data-miller-view="top">俯视</button><button class="stage-action" data-miller-view="front">正视</button></div></div>
+            <div class="explore-tabs" role="group" aria-label="训练方式"><button data-miller-mode="dir" class="active" aria-pressed="true">01 晶向</button><button data-miller-mode="plane" aria-pressed="false">02 晶面</button><button data-miller-mode="family" aria-pressed="false">03 等效族</button><button data-miller-mode="density" aria-pressed="false">04 面密度</button><button data-miller-mode="read" aria-pressed="false">05 看图报数</button></div>
+            <div class="stage-body">
+              <div class="canvas-col">
+                <div class="canvas-wrap three-d-canvas-wrap"><canvas id="millerCanvas" width="880" height="520" tabindex="0" role="img" aria-label="立方晶格模型：显示晶向、晶面、等效族与面上的原子"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="millerOverlay"></span></div></div>
+                <p class="model-status" id="millerNote"></p>
+              </div>
+              <aside class="mode-rail" aria-live="polite">
+                <div class="mode-panel" data-miller-panel="dir">
+                  <div class="mode-head"><span class="eyebrow muted">DIRECTION</span><h4>晶向指数</h4></div>
+                  <div class="fact-row"><span>位移（a : b : c）</span><strong id="dirRaw"></strong></div>
+                  <div class="big-index" id="dirIndex"></div>
+                  <p id="dirFamilyRead" class="control-help"></p>
+                  <p class="control-help">晶向指数只记方向、不记长短：把位移约成最小整数。朝负方向的指数加上划线。</p>
+                </div>
+                <div class="mode-panel hidden" data-miller-panel="plane">
+                  <div class="mode-head"><span class="eyebrow muted">MILLER INDICES</span><h4>截距 → 倒数 → 通分</h4></div>
+                  <div class="big-index" id="planeResult"></div>
+                  <div id="planeSteps"></div>
+                </div>
+                <div class="mode-panel hidden" data-miller-panel="family">
+                  <div class="mode-head"><span class="eyebrow muted">FAMILY</span><h4>等效族围出的形状</h4></div>
+                  <div class="big-fact"><b id="familyShape"></b></div>
+                  <div id="familyCounts"></div>
+                  <p class="control-help" id="familyRead"></p>
+                  <p class="control-help"><button class="quiz-go" data-miller-goto="density">→ 这族面上的原子有多密？去 04 数一数</button></p>
+                </div>
+                <div class="mode-panel hidden" data-miller-panel="density">
+                  <div class="mode-head"><span class="eyebrow muted">PLANAR DENSITY</span><h4>这块面上有几个原子</h4></div>
+                  <div id="densityCount"></div>
+                  <div class="big-fact"><b id="densityValue"></b><span>/ a² 面密度</span></div>
+                  <div id="familyDensity"></div>
+                  <p class="control-help">笔记第 7 页的链：指数简单 → 面间距大 → 面密度大 → 对 X 射线的衍射强，所以衍射常选密勒指数简单的晶面。</p>
+                  <p class="control-help"><button class="quiz-go" data-jump="diff">→ 去衍射页看这些面的衍射峰</button></p>
+                </div>
+                <div class="mode-panel hidden" data-miller-panel="read">
+                  <div class="mode-head"><span class="eyebrow muted">READ THE PICTURE</span><h4>看图报数</h4></div>
+                  <p id="readPrompt" class="control-help"></p>
+                  <div class="read-feedback" id="readFeedback"></div>
+                  <p class="control-help">晶面：看它在三根轴上截在哪里，与哪根轴平行。晶向：从箭头尾巴走到箭头尖，每个方向走了几格。</p>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+        <section class="panel quiz-panel"><div class="challenge-top"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="millerQuizState">未开始</span></div><div id="millerQuizHost"></div></section>
       </section>
 
       <section class="page-section hidden" id="ftView">
@@ -433,6 +587,9 @@
               <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">能带与费米面</b> —— 调跳跃积分 t 与电子数 ne，看能带、费米面与填充；金属/绝缘体一拖便知。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">公式实验台</b> —— 傅里叶合成：选谐波次数叠加逼近方波，观察吉布斯过冲。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">CIF 查看器</b> —— 上传/粘贴 CIF 文件或点内置示例（NaCl/石英/方解石），3D 渲染晶体结构，可开周期镜像。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">笔记对照</b> —— 60 个知识点按章节登记：点「去动手」进对应实验，点「测一测」在右侧答题。在实验里真的动过手、题目答对，状态才会亮。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">原胞手术台</b> —— 上半页换三根基矢，看盒子里有几个格点（原胞还是晶胞）；下半页把邻居一个个请进来，用中垂面切出 WS 原胞。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">晶向与晶面</b> —— 01 点两个格点读晶向；02 调三个截距读密勒指数；03 看等效族围出的多面体；04 数一数晶胞被切出的那块面上有几个原子（面密度）；05 看图报数闯关。</p>
               <p class="control-help" style="margin:0 0 10px"><b style="color:#b9c7d4">学习记录</b> —— 概念掌握度与答题历史，只存在你的浏览器本机（登录后云同步）。</p>
               <h3 style="font-size:13px;margin:0 0 6px">晶格画布快捷操作</h3>
               <p class="control-help" style="margin:0 0 10px">拖动或方向键旋转 · Ctrl+滚轮 或 ± 缩放 · 普通滚轮滚动页面 · 「◎ 记录状态」保存视角，之后可一键恢复</p>
@@ -441,7 +598,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.10.1"></script>
+  <script type="module" src="/app.js?v=0.11.0"></script>
 </body>
 </html>
 

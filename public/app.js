@@ -1,14 +1,17 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.10.1';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.10.1';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.10.1';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.10.1';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.10.1';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.10.1';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.10.1';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.10.1';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.10.1';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.10.1';
-import { resizeCanvas } from './js/canvas-util.js?v=0.10.1';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.11.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.11.0';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.11.0';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.11.0';
+import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.11.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.11.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.11.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.11.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.11.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.11.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.11.0';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.11.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.11.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.11.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,6 +19,9 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const views = {
   overview: { section: 'overviewView', label: '首页总览' },
   lattice: { section: 'latticeView', label: '晶格与倒格子' },
+  cell: { section: 'cellView', label: '原胞手术台' },
+  miller: { section: 'millerView', label: '晶向与晶面' },
+  notes: { section: 'notesView', label: '笔记对照' },
   ft: { section: 'ftView', label: '倒格子与傅里叶' },
   diff: { section: 'diffView', label: '衍射与布拉格' },
   systems: { section: 'systemsView', label: '晶系与布拉维' },
@@ -50,6 +56,9 @@ function goTo(viewName) {
   if (viewName === 'diff') refreshDiffractionLayout();
   if (viewName === 'formula') refreshFourierLayout();
   if (viewName === 'cifviewer') refreshCIFLayout();
+  if (viewName === 'cell') refreshCellLayout(); // 三个新页面的画布同样要在切入时重排
+  if (viewName === 'miller') refreshMillerLayout();
+  if (viewName === 'notes') renderNotesMap();
   if (viewName === 'record') renderRecordPage();
   if (viewName === 'overview') { renderOverviewProgress(); renderTodayChallenge(); }
   window.__aiContext = buildAIContext();
@@ -173,6 +182,19 @@ function goDiff(act) {
   $('#dgCanvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 initDiffractionQuiz(goDiff);
+initCellLab({ showToast });
+initMillerLab({ showToast });
+initCellQuiz(goCell);
+initMillerQuiz(goMiller);
+// 原胞手术台 / 晶向与晶面页「→ 去验证」：先切页，再把实验调到题目对应的状态
+function goCell(act) {
+  if (document.getElementById('cellView')?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="cell"]')?.click();
+  document.getElementById(goCellLab(act))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function goMiller(act) {
+  if (document.getElementById('millerView')?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="miller"]')?.click();
+  document.getElementById(goMillerLab(act))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 // 公式台/能带页「→ 去验证」：按动线调参数
 function goFormula(act) {
@@ -280,6 +302,8 @@ function renderOverviewProgress() {
     const total = nodes.reduce((a, n) => a + n.tt, 0);
     note.textContent = `概念掌握 ${solved} / ${total}`;
   }
+  const notesEntry = document.getElementById('notesEntryStat'); // 首页「对照笔记学习」入口卡上的进度
+  if (notesEntry) notesEntry.textContent = notesProgressText();
 }
 renderOverviewProgress();
 
@@ -354,8 +378,12 @@ function routeGo(act) {
   if (a.startsWith('formula')) return goFormula(a);
   if (a.startsWith('band')) return goBand(a);
   if (a.startsWith('exp-')) return goExp(a);
+  if (a.startsWith('cell')) return goCell(a);
+  if (a.startsWith('miller')) return goMiller(a);
   return goVerify(a); // 晶格页四视图（compare/neighbors/reciprocal/stacking）
 }
+// 笔记对照页：登记表、动手状态与「测一测」面板（依赖上面的 views / goTo / routeGo）
+initNotesMap({ views, goTo, routeGo });
 function renderTodayChallenge() {
   const badge = $('#taskBadge'), host = $('#todayHost'), qEl = $('#taskQuestionText');
   if (!host) return;
@@ -408,6 +436,9 @@ function buildAIContext() {
   else if (visible('formulaView')) ctx.push(`页面=公式实验台（傅里叶合成）；最高谐波=${pick('fourierNValue')}`);
   else if (visible('systemsView')) ctx.push('页面=晶系与布拉维（七大晶系/14 种布拉维格子速查表）');
   else if (visible('diffView')) ctx.push(`页面=衍射与布拉格；λ=${pick('dgLambdaValue')}；a=${pick('dgAValue')}；当前2θ=${pick('dgThetaValue')}；结构=${document.getElementById('dgStruct')?.value || 'nacl'}`);
+  else if (visible('cellView')) ctx.push(`页面=原胞手术台；盒子判定=${pick('cellVerdict')}；WS 形状=${pick('ws3Shape')}；三维格子=${document.getElementById('ws3Bravais')?.value || 'bcc'}`);
+  else if (visible('millerView')) ctx.push(`页面=晶向与晶面；当前指数=${pick('millerOverlay')}；晶向=${pick('dirIndex')}；晶面=${pick('planeResult')}`);
+  else if (visible('notesView')) ctx.push(`页面=笔记对照（48 页笔记的 60 个知识点登记表）；${notesProgressText()}`);
   else ctx.push('页面=首页总览');
   const weak = getMastery().filter((m) => m.total > 0 && m.solved < m.total).map((m) => `${m.concept}(${m.solved}/${m.total})`);
   if (weak.length) ctx.push('薄弱概念：' + weak.join('、'));

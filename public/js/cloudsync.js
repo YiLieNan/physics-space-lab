@@ -81,8 +81,8 @@ async function doSync(showToastMsg) {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...headers },
       body: JSON.stringify(auth
-        ? { state: JSON.stringify({ quiz: localStorage.getItem('physics-space-quiz-v1') || '{}', tasks: localStorage.getItem('physics-space-tasks') || '{}' }) }
-        : { code: cfg.code, state: JSON.stringify({ quiz: localStorage.getItem('physics-space-quiz-v1') || '{}', tasks: localStorage.getItem('physics-space-tasks') || '{}' }) })
+        ? { state: JSON.stringify({ quiz: localStorage.getItem('physics-space-quiz-v1') || '{}', tasks: localStorage.getItem('physics-space-tasks') || '{}', notes: localStorage.getItem('physics-space-notes-v1') || '{}' }) }
+        : { code: cfg.code, state: JSON.stringify({ quiz: localStorage.getItem('physics-space-quiz-v1') || '{}', tasks: localStorage.getItem('physics-space-tasks') || '{}', notes: localStorage.getItem('physics-space-notes-v1') || '{}' }) })
     });
     if (!put.ok) throw new Error('上传失败 ' + put.status);
     setLast(new Date().toLocaleString('zh-CN', { hour12: false }));
