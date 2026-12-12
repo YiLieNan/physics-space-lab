@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.12.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.12.1" />
 </head>
 <body>
   <div class="app-shell">
@@ -14,31 +14,30 @@
         <div class="brand-mark"><span></span><span></span><span></span></div>
         <div>
           <div class="brand-name">物理空间</div>
-          <div class="brand-subtitle">PHYSICS SPACE LAB</div>
         </div>
       </div>
 
       <div class="sidebar-label">学习空间</div>
       <nav class="nav-list" aria-label="主导航">
-        <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>首页总览</span><small>01</small></button>
-        <button class="nav-item" data-view="lattice"><span class="nav-icon">◈</span><span>晶格与倒格子</span><small>02</small></button>
-        <button class="nav-item" data-view="cell"><span class="nav-icon">▤</span><span>原胞手术台</span><small>03</small></button>
-        <button class="nav-item" data-view="miller"><span class="nav-icon">⌖</span><span>晶向与晶面</span><small>04</small></button>
-        <button class="nav-item" data-view="ft"><span class="nav-icon">∬</span><span>倒格子与傅里叶</span><small>05</small></button>
-        <button class="nav-item" data-view="diff"><span class="nav-icon">☄</span><span>衍射与布拉格</span><small>06</small></button>
-        <button class="nav-item" data-view="systems"><span class="nav-icon">◇</span><span>晶系与布拉维</span><small>07</small></button>
-        <button class="nav-item" data-view="bond"><span class="nav-icon">⚛</span><span>固体的结合</span><small>08</small></button>
-        <button class="nav-item" data-view="cifviewer"><span class="nav-icon">⬡</span><span>CIF 查看器</span><small>09</small></button>
-        <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span><small>10</small></button>
-        <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span><small>11</small></button>
-        <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span><small>12</small></button>
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>首页总览</span></button>
+        <button class="nav-item" data-view="lattice"><span class="nav-icon">◈</span><span>晶格与倒格子</span></button>
+        <button class="nav-item" data-view="cell"><span class="nav-icon">▤</span><span>原胞手术台</span></button>
+        <button class="nav-item" data-view="miller"><span class="nav-icon">⌖</span><span>晶向与晶面</span></button>
+        <button class="nav-item" data-view="ft"><span class="nav-icon">∬</span><span>倒格子与傅里叶</span></button>
+        <button class="nav-item" data-view="diff"><span class="nav-icon">☄</span><span>衍射与布拉格</span></button>
+        <button class="nav-item" data-view="systems"><span class="nav-icon">◇</span><span>晶系与布拉维</span></button>
+        <button class="nav-item" data-view="bond"><span class="nav-icon">⚛</span><span>固体的结合</span></button>
+        <button class="nav-item" data-view="cifviewer"><span class="nav-icon">⬡</span><span>CIF 查看器</span></button>
+        <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span></button>
+        <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span></button>
+        <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span></button>
       </nav>
 
       <div class="sidebar-label">学习工具</div>
       <nav class="nav-list">
-        <button class="nav-item" data-view="formula"><span class="nav-icon">ƒ</span><span>公式实验台</span><small>13</small></button>
-        <button class="nav-item" data-view="notes"><span class="nav-icon">✎</span><span>笔记对照</span><small>14</small></button>
-        <button class="nav-item" data-view="record"><span class="nav-icon">▣</span><span>学习记录</span><small>15</small></button>
+        <button class="nav-item" data-view="formula"><span class="nav-icon">ƒ</span><span>公式实验台</span></button>
+        <button class="nav-item" data-view="notes"><span class="nav-icon">✎</span><span>笔记对照</span></button>
+        <button class="nav-item" data-view="record"><span class="nav-icon">▣</span><span>学习记录</span></button>
       </nav>
 
       <div class="sidebar-bottom"></div>
@@ -58,12 +57,11 @@
       <section class="page-section" id="overviewView">
         <div class="hero-grid">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="pulse"></span> INTERACTIVE PHYSICS LAB</div>
             <h1>让公式从纸面上<br /><em>站起来。</em></h1>
             <p>把数学符号、空间结构和物理过程连接起来。先预测，再操作，最后用模型验证自己的理解。</p>
             <div class="hero-actions">
-              <button class="primary-button" data-jump="lattice">开始晶格实验 <span>→</span></button>
-              <button class="text-button" data-jump="exponential">先看一个指数模型 <span>↗</span></button>
+              <button class="primary-button" data-jump="lattice">开始晶格实验</button>
+              <button class="text-button" data-jump="exponential">先看一个指数模型</button>
             </div>
           </div>
           <div class="hero-orbit" aria-label="抽象物理模型示意图">
@@ -75,63 +73,63 @@
         </div>
 
         <div class="section-heading">
-          <div><span class="eyebrow muted">LEARNING PATH</span><h2>从看见，到理解</h2></div>
+          <div><h2>从看见，到理解</h2></div>
           <span class="progress-note" id="progressNote">概念掌握加载中…</span>
         </div>
         <div class="learning-grid">
           <button class="path-card featured" data-jump="lattice">
-            <div class="path-number">01</div><div class="path-status" id="pathStatusLattice">正在学习</div>
+            <div class="path-status" id="pathStatusLattice">正在学习</div>
             <h3>晶格与倒格子</h3><p>理解真实空间和倒空间之间的对应关系</p>
             <div class="path-footer"><span>5 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="exponential">
-            <div class="path-number">02</div><div class="path-status planned" id="pathStatusExp">推荐下一步</div>
+            <div class="path-status planned" id="pathStatusExp">推荐下一步</div>
             <h3>指数与复指数</h3><p>从旋转和衰减直觉理解 e<sup>x</sup> 与 e<sup>iθ</sup></p>
             <div class="path-footer"><span>2 个概念 · 预计 12 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="phonon">
-            <div class="path-number">03</div><div class="path-status planned" id="pathStatusPhonon">未开始</div>
+            <div class="path-status planned" id="pathStatusPhonon">未开始</div>
             <h3>声子与色散</h3><p>看见原子链如何产生色散关系</p>
             <div class="path-footer"><span>2 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="formula">
-            <div class="path-number">04</div><div class="path-status planned" id="pathStatusFormula">未开始</div>
+            <div class="path-status planned" id="pathStatusFormula">未开始</div>
             <h3>公式实验台</h3><p>用傅里叶合成把谐波叠成方波</p>
             <div class="path-footer"><span>2 个概念 · 预计 10 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="band">
-            <div class="path-number">05</div><div class="path-status planned" id="pathStatusBand">未开始</div>
+            <div class="path-status planned" id="pathStatusBand">未开始</div>
             <h3>能带与费米面</h3><p>电子填充决定金属还是绝缘体</p>
             <div class="path-footer"><span>2 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="ft">
-            <div class="path-number">06</div><div class="path-status planned" id="pathStatusFT">未开始</div>
+            <div class="path-status planned" id="pathStatusFT">未开始</div>
             <h3>倒格子与傅里叶</h3><p>亲手做一次正空间的傅里叶变换</p>
             <div class="path-footer"><span>3 个概念 · 预计 12 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="diff">
-            <div class="path-number">07</div><div class="path-status planned" id="pathStatusDiff">未开始</div>
+            <div class="path-status planned" id="pathStatusDiff">未开始</div>
             <h3>衍射与布拉格</h3><p>从衍射峰反推晶体结构——倒格子的应用</p>
             <div class="path-footer"><span>2 个概念 · 预计 12 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="systems">
-            <div class="path-number">08</div><div class="path-status planned" id="pathStatusSystems">未开始</div>
+            <div class="path-status planned" id="pathStatusSystems">未开始</div>
             <h3>晶系与布拉维</h3><p>14 种布拉维格子：晶体分类的骨架</p>
             <div class="path-footer"><span>2 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
           </button>
 
           <button class="path-card" data-jump="bond">
-            <div class="path-number">09</div><div class="path-status planned" id="pathStatusBond">未开始</div>
+            <div class="path-status planned" id="pathStatusBond">未开始</div>
             <h3>固体的结合</h3><p>势能井、套构与马德隆常数：晶体为什么抱成一团</p>
             <div class="path-footer"><span>9 个概念 · 预计 25 分钟</span><span class="arrow">→</span></div>
           </button>
         </div>
 
-        <button class="notes-entry" data-jump="notes"><span class="eyebrow muted">YOUR NOTES</span><b>对照笔记学习：60 个知识点，逐个动手、逐个测</b><span id="notesEntryStat"></span><span class="arrow">→</span></button>
+        <button class="notes-entry" data-jump="notes"><b>对照笔记学习：60 个知识点，逐个动手、逐个测</b><span id="notesEntryStat"></span><span class="arrow">→</span></button>
 
         <div class="dashboard-row">
           <div class="panel concept-panel">
-            <div class="panel-head"><div><span class="eyebrow muted">CONCEPT MAP</span><h3>你的概念地图</h3></div></div>
+            <div class="panel-head"><div><h3>你的概念地图</h3></div></div>
             <div class="concept-map">
               <div class="concept-line line-one"></div><div class="concept-line line-two"></div><div class="concept-line line-three"></div>
               <div class="concept-node node-main"><span>晶体<br />周期性</span></div>
@@ -141,7 +139,7 @@
             </div>
           </div>
           <div class="panel task-panel">
-            <div class="panel-head"><div><span class="eyebrow muted">PREDICTION TASK</span><h3>今日挑战</h3></div><span class="task-badge" id="taskBadge">1 个待完成</span></div>
+            <div class="panel-head"><div><h3>今日挑战</h3></div><span class="task-badge" id="taskBadge">1 个待完成</span></div>
             <p class="task-question" id="taskQuestionText"></p>
             <div class="task-options" id="todayHost"></div>
             <div class="task-feedback" id="overviewFeedback"></div>
@@ -152,12 +150,12 @@
       </section>
 
       <section class="page-section hidden" id="notesView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> YOUR NOTES · 48 PAGES</div><h1>笔记对照</h1></div><p class="intro-line">课堂笔记里的每个知识点都登记在这里：先去实验里动手，再回来测一测。动过手、答对题，状态才会亮。</p><div class="model-chip">60 个知识点 · 5 章</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>笔记对照</h1></div><p class="intro-line">课堂笔记里的每个知识点都登记在这里：先去实验里动手，再回来测一测。动过手、答对题，状态才会亮。</p><div class="model-chip">60 个知识点 · 5 章</div></div>
         <div class="notes-stats panel" id="notesStats"></div>
         <div class="notes-layout">
           <div id="notesHost" class="notes-host"></div>
           <aside class="panel notes-quiz" id="notesQuizPanel" aria-live="polite">
-            <div class="challenge-top"><span class="eyebrow muted">QUIZ</span><span class="challenge-state" id="notesQuizState"></span></div>
+            <div class="challenge-top"><span class="challenge-state" id="notesQuizState"></span></div>
             <h3 id="notesQuizTitle">测一测</h3>
             <p class="control-help" id="notesQuizMeta">在左边任意一个知识点上点「测一测」，题目会出现在这里；点题目下方的「去验证」可以直接跳到对应的实验。</p>
             <div id="notesQuizHost"></div>
@@ -166,10 +164,10 @@
       </section>
 
       <section class="page-section hidden" id="latticeView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 01 · CRYSTAL GEOMETRY</div><h1>先看结构，再理解倒空间</h1></div><p class="intro-line">拆开原子层，观察相邻原子，再把真实晶格与倒格子逐一对应。</p><div class="model-chip">三维坐标 · 透视投影</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>先看结构，再理解倒空间</h1></div><p class="intro-line">拆开原子层，观察相邻原子，再把真实晶格与倒格子逐一对应。</p><div class="model-chip">三维坐标 · 透视投影</div></div>
         <div class="lab-grid">
           <aside class="control-rail panel">
-            <div class="panel-head"><div><span class="eyebrow muted">MODEL SETTINGS</span><h3>选择你的晶体</h3></div><button class="reset-button" id="resetLattice">重置</button></div>
+            <div class="panel-head"><div><h3>选择你的晶体</h3></div><button class="reset-button" id="resetLattice">重置</button></div>
             <div class="control-group"><label for="structureSelect">晶格类型</label><select id="structureSelect"><optgroup label="金属常见结构"><option value="sc">简单立方 SC</option><option value="bcc">体心立方 BCC</option><option value="fcc">面心立方 FCC</option><option value="hcp">六方密排 HCP</option></optgroup><optgroup label="典型化合物结构"><option value="nacl">氯化钠 NaCl</option><option value="cscl">氯化铯 CsCl</option><option value="diamond">金刚石 C</option><option value="zns">闪锌矿 ZnS</option></optgroup></select></div>
             <div class="control-group"><div class="range-label"><label for="latticeA">常规晶胞边长 a</label><output id="latticeAValue">1.2 nm</output></div><input id="latticeA" type="range" min="0.4" max="2.4" step="0.1" value="1.2" /></div>
             <div class="control-group" id="extentControl"><div class="range-label"><label for="latticeLayers">点阵范围</label><output id="latticeLayersValue">1 × 1 × 1 晶胞</output></div><input id="latticeLayers" type="range" min="1" max="3" step="1" value="1" /></div>
@@ -180,7 +178,7 @@
             <div class="structure-facts compact" aria-live="polite"><div class="fact-heading"><span>结构档案</span><b id="factStructure"></b></div><p class="control-help" id="factCount"></p><div class="fact-grid"><div class="fact-row"><span>晶胞原子数</span><strong id="factAtoms"></strong></div><div class="fact-row"><span>配位数</span><strong id="factCoordination"></strong></div><div class="fact-row"><span>堆积因子</span><strong id="factPacking"></strong></div><div class="fact-row"><span>接触方向</span><strong id="factContact"></strong></div><div class="fact-row"><span>半径关系</span><strong id="factRadiusRule"></strong></div><div class="fact-row"><span>倒格子</span><strong id="factReciprocal"></strong></div></div></div>
           </aside>
           <div class="stage-col panel">
-            <div class="stage-top"><div><span class="eyebrow muted">EXPLORE THE STRUCTURE</span><h3 id="latticeStageTitle">常规晶胞 · 原子在哪里</h3></div><div class="stage-actions"><button class="stage-action" id="playLattice">▶ 自动旋转</button><button class="stage-action" id="restoreLattice" hidden>↺ 恢复状态</button><button class="stage-action" id="snapshotLattice">◎ 记录状态</button><button class="stage-action quiz-toggle" id="quizToggle" aria-expanded="false"><span class="material-quiz">✦</span>预测挑战 <span class="challenge-state" id="latticeQuizState">未开始</span></button></div></div>
+            <div class="stage-top"><div><h3 id="latticeStageTitle">常规晶胞 · 原子在哪里</h3></div><div class="stage-actions"><button class="stage-action" id="playLattice">▶ 自动旋转</button><button class="stage-action" id="restoreLattice" hidden>↺ 恢复状态</button><button class="stage-action" id="snapshotLattice">◎ 记录状态</button><button class="stage-action quiz-toggle" id="quizToggle" aria-expanded="false"><span class="material-quiz">✦</span>预测挑战 <span class="challenge-state" id="latticeQuizState">未开始</span></button></div></div>
             <div class="explore-tabs" role="group" aria-label="观察方式"><button data-lattice-mode="real" class="active" aria-pressed="true">01 晶胞</button><button data-lattice-mode="stacking" aria-pressed="false">02 分层堆叠</button><button data-lattice-mode="neighbors" aria-pressed="false">03 最近邻</button><button data-lattice-mode="compare" aria-pressed="false">04 双空间</button><button data-lattice-mode="reciprocal" aria-pressed="false">05 倒格子</button></div>
             <div class="stage-body">
               <div class="canvas-col">
@@ -192,14 +190,14 @@
               </div>
               <aside class="mode-rail" aria-live="polite">
                 <div class="mode-panel" data-mode-panel="real">
-                  <div class="mode-head"><span class="eyebrow muted">UNIT CELL</span><h4>接触与堆积</h4></div>
+                  <div class="mode-head"><h4>接触与堆积</h4></div>
                   <div class="fact-row"><span>接触方向</span><strong id="pnContact"></strong></div>
                   <div class="fact-row"><span>半径关系</span><strong id="pnRadius"></strong></div>
                   <details class="why"><summary>堆积因子怎么算？</summary><p>堆积因子 = 晶胞内所有原子的体积之和 ÷ 晶胞体积 = N·(4/3)πr³ / a³。把半径关系代入：SC（N=1，2r=a）得 π/6 ≈ 52.4%；BCC（N=2，4r=√3a）得 √3π/8 ≈ 68.0%；FCC（N=4，4r=√2a）得 π/(3√2) ≈ 74.0%。FCC 与 HCP 并列最高（同为 74%）——"最密堆积"有立方（ABCABC）与六方（ABAB）两种堆叠方式，差别只在层序。</p></details>
                   <p class="control-help">勾选左侧「常规坐标 (111) 截面」可在画面中显示米勒指数 (111) 的三角截面；「接触球」显示方式下球面相切即对应半径关系。</p>
                 </div>
                 <div class="mode-panel hidden" data-mode-panel="stacking">
-                  <div class="mode-head"><span class="eyebrow muted">STACKING</span><h4>层序与层距</h4></div>
+                  <div class="mode-head"><h4>层序与层距</h4></div>
                   <div id="stackControls"><div class="control-group"><div class="range-label"><label for="stackLayers">逐层搭建</label><output id="stackLayersValue">4 层</output></div><input id="stackLayers" type="range" min="1" max="6" step="1" value="4" /></div><div class="control-group"><div class="range-label"><label for="stackExpansion">分层展开</label><output id="stackExpansionValue">1.00 ×</output></div><input id="stackExpansion" type="range" min="1" max="2.5" step="0.05" value="1" /><p class="control-help">1× 为真实层距；拉开只方便观察，不是晶体变形实验。</p></div></div>
                   <b class="stack-sequence" id="stackSequence"></b>
                   <div class="fact-row"><span>堆叠方向</span><strong id="stackingDirection"></strong></div>
@@ -209,18 +207,18 @@
                   <p class="control-help">下图把各层投影到同一平面，没有人为横移；同位置重复层会重合。不同颜色是层位，不是不同元素。</p>
                 </div>
                 <div class="mode-panel hidden" data-mode-panel="neighbors">
-                  <div class="mode-head"><span class="eyebrow muted">NEAREST NEIGHBORS</span><h4>配位数</h4></div>
+                  <div class="mode-head"><h4>配位数</h4></div>
                   <div class="big-fact"><b id="pnCoordination"></b><span>个最近邻</span></div>
                   <details class="why" open><summary>为什么是这个数？</summary><p id="neighborsWhy"></p></details>
                 </div>
                 <div class="mode-panel hidden" data-mode-panel="compare">
-                  <div class="mode-head"><span class="eyebrow muted">REAL ↔ RECIPROCAL</span><h4>一个周期性，两种空间</h4></div>
+                  <div class="mode-head"><h4>一个周期性，两种空间</h4></div>
                   <div class="formula">a ↔ 1/a</div>
                   <p id="factReciprocalText"></p>
                   <p class="control-help">左右不是两种材料，而是同一个周期性在 r 空间与 k 空间的两种表达。拖动 a 滑块：左侧变宽的同时右侧变紧。</p>
                 </div>
                 <div class="mode-panel hidden" data-mode-panel="reciprocal">
-                  <div class="mode-head"><span class="eyebrow muted">RECIPROCAL LATTICE</span><h4>倒格子不是另一堆原子</h4></div>
+                  <div class="mode-head"><h4>倒格子不是另一堆原子</h4></div>
                   <div class="formula">aᵢ · bⱼ = 2πδᵢⱼ</div>
                   <div class="fact-row"><span>常规倒晶胞边长</span><strong id="reciprocalSideValue"></strong></div>
                   <div class="fact-row"><span>原胞体积 V</span><strong id="primitiveVolumeValue"></strong></div>
@@ -231,17 +229,17 @@
                 </div>
               </aside>
             </div>
-            <div class="quiz-drawer" id="quizDrawer" aria-hidden="true"><div class="quiz-drawer-head"><span class="eyebrow muted">PREDICT BEFORE YOU DRAG</span><button class="stage-action" id="quizDrawerClose" aria-label="关闭预测挑战">✕ 关闭</button></div><p class="control-help">答错不要紧：按反馈里的引导去操作验证（会自动关掉抽屉并切换视图），再回来重答。</p><div id="latticeQuizHost"></div></div>
+            <div class="quiz-drawer" id="quizDrawer" aria-hidden="true"><div class="quiz-drawer-head"><button class="stage-action" id="quizDrawerClose" aria-label="关闭预测挑战">✕ 关闭</button></div><p class="control-help">答错不要紧：按反馈里的引导去操作验证（会自动关掉抽屉并切换视图），再回来重答。</p><div id="latticeQuizHost"></div></div>
           </div>
         </div>
       </section>
 
       <section class="page-section hidden" id="cellView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> NOTES P3–5 · PRIMITIVE CELL</div><h1>原胞手术台</h1></div><p class="intro-line">同一块晶体，换三根基矢，数一数围出来的盒子里有几个格点——晶胞和原胞的区别，数一遍就忘不掉。</p><div class="model-chip">笔记第 3–5 页</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>原胞手术台</h1></div><p class="intro-line">同一块晶体，换三根基矢，数一数围出来的盒子里有几个格点——晶胞和原胞的区别，数一遍就忘不掉。</p><div class="model-chip">笔记第 3–5 页</div></div>
 
         <div class="lab-grid">
           <aside class="control-rail panel">
-            <div class="panel-head"><div><span class="eyebrow muted">EXPERIMENT 01</span><h3>换一组基矢</h3></div><button class="reset-button" id="resetCell">重置</button></div>
+            <div class="panel-head"><div><h3>换一组基矢</h3></div><button class="reset-button" id="resetCell">重置</button></div>
             <div class="control-group"><label for="cellBravais">布拉维格子</label><select id="cellBravais"><option value="sc">简单立方 SC</option><option value="bcc" selected>体心立方 BCC</option><option value="fcc">面心立方 FCC</option></select></div>
             <div class="control-group"><label for="cellVec0">第一根基矢 a₁</label><select id="cellVec0"></select></div>
             <div class="control-group"><label for="cellVec1">第二根基矢 a₂</label><select id="cellVec1"></select></div>
@@ -250,7 +248,7 @@
             <p class="control-help">基矢以晶胞边长 a 为单位，括号里是三个分量。判定原胞只有两条：三根都是格矢，盒子里恰好 1 个格点。</p>
           </aside>
           <div class="stage-col panel">
-            <div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>平行六面体里装了几个格点</h3></div><div class="stage-actions"><button class="stage-action" id="cellZoomOut" aria-label="缩小">−</button><button class="stage-action" id="cellZoomIn" aria-label="放大">＋</button><button class="stage-action" data-cell-view="oblique">斜视</button><button class="stage-action" data-cell-view="top">俯视</button><button class="stage-action" data-cell-view="front">正视</button></div></div>
+            <div class="stage-top"><div><h3>平行六面体里装了几个格点</h3></div><div class="stage-actions"><button class="stage-action" id="cellZoomOut" aria-label="缩小">−</button><button class="stage-action" id="cellZoomIn" aria-label="放大">＋</button><button class="stage-action" data-cell-view="oblique">斜视</button><button class="stage-action" data-cell-view="top">俯视</button><button class="stage-action" data-cell-view="front">正视</button></div></div>
             <div class="stage-body">
               <div class="canvas-col">
                 <div class="canvas-wrap three-d-canvas-wrap"><canvas id="cellCanvas" width="880" height="540" tabindex="0" role="img" aria-label="可旋转的晶格模型：三根基矢围出一个平行六面体，盒子和盒面上的格点标着份额"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="cellOverlay"></span></div></div>
@@ -269,7 +267,7 @@
 
         <div class="lab-grid" style="margin-top:14px">
           <aside class="control-rail panel">
-            <div class="panel-head"><div><span class="eyebrow muted">EXPERIMENT 02</span><h3>把 WS 原胞切出来</h3></div></div>
+            <div class="panel-head"><div><h3>把 WS 原胞切出来</h3></div></div>
             <div class="control-group"><label for="ws2Lattice">平面上的格子</label><select id="ws2Lattice"><option value="triangular">三角格子</option><option value="square">正方格子</option><option value="rectangular">长方格子</option></select></div>
             <div class="control-group"><div class="range-label"><label for="ws2Shells">请入邻居</label><output id="ws2ShellsValue"></output></div><input id="ws2Shells" type="range" min="1" max="4" step="1" value="1" /></div>
             <div class="control-divider"></div>
@@ -278,7 +276,7 @@
             <p class="control-help">每请一个邻居，就沿「原点到它连线的中垂面」切一刀。青色是第一壳邻居切出的面，琥珀色是第二壳。</p>
           </aside>
           <div class="stage-col panel">
-            <div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>中垂面一刀一刀切出来的最小重复单元</h3></div><div class="stage-actions"><button class="stage-action" id="ws3ZoomOut" aria-label="缩小">−</button><button class="stage-action" id="ws3ZoomIn" aria-label="放大">＋</button><button class="stage-action" data-ws3-view="oblique">斜视</button><button class="stage-action" data-ws3-view="top">俯视</button><button class="stage-action" data-ws3-view="front">正视</button></div></div>
+            <div class="stage-top"><div><h3>中垂面一刀一刀切出来的最小重复单元</h3></div><div class="stage-actions"><button class="stage-action" id="ws3ZoomOut" aria-label="缩小">−</button><button class="stage-action" id="ws3ZoomIn" aria-label="放大">＋</button><button class="stage-action" data-ws3-view="oblique">斜视</button><button class="stage-action" data-ws3-view="top">俯视</button><button class="stage-action" data-ws3-view="front">正视</button></div></div>
             <div class="ws-grid">
               <div class="canvas-col"><div class="canvas-wrap three-d-canvas-wrap"><canvas id="ws2Canvas" width="520" height="400" role="img" aria-label="二维格子的 WS 原胞构造"></canvas></div><div class="mode-panel" id="ws2Read"></div></div>
               <div class="canvas-col"><div class="canvas-wrap three-d-canvas-wrap"><canvas id="ws3Canvas" width="520" height="400" tabindex="0" role="img" aria-label="可旋转的三维 WS 原胞"></canvas></div><div class="mode-panel"><div class="big-fact"><b id="ws3Shape"></b></div><div id="ws3Read"></div></div></div>
@@ -286,14 +284,14 @@
           </div>
         </div>
 
-        <section class="panel quiz-panel"><div class="challenge-top"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="cellQuizState">未开始</span></div><div id="cellQuizHost"></div></section>
+        <section class="panel quiz-panel"><div class="challenge-top"><span class="challenge-state" id="cellQuizState">未开始</span></div><div id="cellQuizHost"></div></section>
       </section>
 
       <section class="page-section hidden" id="millerView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> NOTES P5–7 · DIRECTIONS &amp; PLANES</div><h1>晶向与晶面</h1></div><p class="intro-line">点两个格点读出晶向，调三个截距读出晶面，数一数面上的原子——最后玩一局看图报数，看自己能不能一眼读出指数。</p><div class="model-chip">笔记第 5–7 页</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>晶向与晶面</h1></div><p class="intro-line">点两个格点读出晶向，调三个截距读出晶面，数一数面上的原子——最后玩一局看图报数，看自己能不能一眼读出指数。</p><div class="model-chip">笔记第 5–7 页</div></div>
         <div class="lab-grid">
           <aside class="control-rail panel">
-            <div class="panel-head"><div><span class="eyebrow muted">CONTROLS</span><h3>怎么玩</h3></div><button class="reset-button" id="resetMiller">重置</button></div>
+            <div class="panel-head"><div><h3>怎么玩</h3></div><button class="reset-button" id="resetMiller">重置</button></div>
             <div data-miller-ctrl="dir">
               <div class="control-group"><p class="control-help" style="margin:0">在右边的格子里点两个格点：第一个是起点，第二个是终点。</p><div class="preset-row"><button class="stage-action" data-dir-preset="0,0,0|1,1,1">[111] 体对角线</button><button class="stage-action" data-dir-preset="0,0,0|1,1,0">[110] 面对角线</button><button class="stage-action" data-dir-preset="1,0,0|0,1,0">[1̄10] 带负号</button><button class="stage-action" data-dir-preset="0,0,0|2,2,2">[222] 试试它</button></div></div>
               <div class="control-group"><label for="dirFamily">高亮等效晶向族</label><select id="dirFamily"><option value="">不显示</option><option value="1,0,0">⟨100⟩</option><option value="1,1,0">⟨110⟩</option><option value="1,1,1">⟨111⟩</option><option value="2,1,0">⟨210⟩</option></select></div>
@@ -323,7 +321,7 @@
             </div>
           </aside>
           <div class="stage-col panel">
-            <div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3 id="millerStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="millerZoomOut" aria-label="缩小">−</button><button class="stage-action" id="millerZoomIn" aria-label="放大">＋</button><button class="stage-action" data-miller-view="oblique">斜视</button><button class="stage-action" data-miller-view="top">俯视</button><button class="stage-action" data-miller-view="front">正视</button></div></div>
+            <div class="stage-top"><div><h3 id="millerStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="millerZoomOut" aria-label="缩小">−</button><button class="stage-action" id="millerZoomIn" aria-label="放大">＋</button><button class="stage-action" data-miller-view="oblique">斜视</button><button class="stage-action" data-miller-view="top">俯视</button><button class="stage-action" data-miller-view="front">正视</button></div></div>
             <div class="explore-tabs" role="group" aria-label="训练方式"><button data-miller-mode="dir" class="active" aria-pressed="true">01 晶向</button><button data-miller-mode="plane" aria-pressed="false">02 晶面</button><button data-miller-mode="family" aria-pressed="false">03 等效族</button><button data-miller-mode="density" aria-pressed="false">04 面密度</button><button data-miller-mode="read" aria-pressed="false">05 看图报数</button></div>
             <div class="stage-body">
               <div class="canvas-col">
@@ -332,26 +330,26 @@
               </div>
               <aside class="mode-rail" aria-live="polite">
                 <div class="mode-panel" data-miller-panel="dir">
-                  <div class="mode-head"><span class="eyebrow muted">DIRECTION</span><h4>晶向指数</h4></div>
+                  <div class="mode-head"><h4>晶向指数</h4></div>
                   <div class="fact-row"><span>位移（a : b : c）</span><strong id="dirRaw"></strong></div>
                   <div class="big-index" id="dirIndex"></div>
                   <p id="dirFamilyRead" class="control-help"></p>
                   <p class="control-help">晶向指数只记方向、不记长短：把位移约成最小整数。朝负方向的指数加上划线。</p>
                 </div>
                 <div class="mode-panel hidden" data-miller-panel="plane">
-                  <div class="mode-head"><span class="eyebrow muted">MILLER INDICES</span><h4>截距 → 倒数 → 通分</h4></div>
+                  <div class="mode-head"><h4>截距 → 倒数 → 通分</h4></div>
                   <div class="big-index" id="planeResult"></div>
                   <div id="planeSteps"></div>
                 </div>
                 <div class="mode-panel hidden" data-miller-panel="family">
-                  <div class="mode-head"><span class="eyebrow muted">FAMILY</span><h4>等效族围出的形状</h4></div>
+                  <div class="mode-head"><h4>等效族围出的形状</h4></div>
                   <div class="big-fact"><b id="familyShape"></b></div>
                   <div id="familyCounts"></div>
                   <p class="control-help" id="familyRead"></p>
                   <p class="control-help"><button class="quiz-go" data-miller-goto="density">→ 这族面上的原子有多密？去 04 数一数</button></p>
                 </div>
                 <div class="mode-panel hidden" data-miller-panel="density">
-                  <div class="mode-head"><span class="eyebrow muted">PLANAR DENSITY</span><h4>这块面上有几个原子</h4></div>
+                  <div class="mode-head"><h4>这块面上有几个原子</h4></div>
                   <div id="densityCount"></div>
                   <div class="big-fact"><b id="densityValue"></b><span>/ a² 面密度</span></div>
                   <div id="familyDensity"></div>
@@ -359,7 +357,7 @@
                   <p class="control-help"><button class="quiz-go" data-jump="diff">→ 去衍射页看这些面的衍射峰</button></p>
                 </div>
                 <div class="mode-panel hidden" data-miller-panel="read">
-                  <div class="mode-head"><span class="eyebrow muted">READ THE PICTURE</span><h4>看图报数</h4></div>
+                  <div class="mode-head"><h4>看图报数</h4></div>
                   <p id="readPrompt" class="control-help"></p>
                   <div class="read-feedback" id="readFeedback"></div>
                   <p class="control-help">晶面：看它在三根轴上截在哪里，与哪根轴平行。晶向：从箭头尾巴走到箭头尖，每个方向走了几格。</p>
@@ -368,14 +366,14 @@
             </div>
           </div>
         </div>
-        <section class="panel quiz-panel"><div class="challenge-top"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="millerQuizState">未开始</span></div><div id="millerQuizHost"></div></section>
+        <section class="panel quiz-panel"><div class="challenge-top"><span class="challenge-state" id="millerQuizState">未开始</span></div><div id="millerQuizHost"></div></section>
       </section>
 
       <section class="page-section hidden" id="bondView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> NOTES P11–16 · COHESION</div><h1>固体的结合</h1></div><p class="intro-line">把原子拖进势能井、把离子晶体拆成两套子格、亲手把马德隆常数一层层加出来，再到周期表上看谁最想抢电子。</p><div class="model-chip">笔记第 11–16 页</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>固体的结合</h1></div><p class="intro-line">把原子拖进势能井、把离子晶体拆成两套子格、亲手把马德隆常数一层层加出来，再到周期表上看谁最想抢电子。</p><div class="model-chip">笔记第 11–16 页</div></div>
         <div class="lab-grid">
           <aside class="control-rail panel">
-            <div class="panel-head"><div><span class="eyebrow muted">CONTROLS</span><h3>怎么玩</h3></div><button class="reset-button" id="resetBond">重置</button></div>
+            <div class="panel-head"><div><h3>怎么玩</h3></div><button class="reset-button" id="resetBond">重置</button></div>
             <div data-bond-ctrl="well">
               <div class="control-group"><label>势能曲线的形状 u = −A/rᵐ + B/rⁿ</label><div class="preset-row"><button class="stage-action" data-bond-preset="ionic">离子晶体 m=1, n=8</button><button class="stage-action" id="bondPresetVdw">范德瓦耳斯 m=6, n=12</button></div></div>
               <div class="control-group"><div class="range-label"><label for="bondM">吸引项的幂 m</label><output id="bondMOut"></output></div><input type="range" id="bondM" min="1" max="6" step="1" value="1" /></div>
@@ -415,7 +413,7 @@
             </div>
           </aside>
           <div class="stage-col panel">
-            <div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3 id="bondStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="bondZoomOut" aria-label="缩小">−</button><button class="stage-action" id="bondZoomIn" aria-label="放大">＋</button><button class="stage-action" data-bond-view="oblique">斜视</button><button class="stage-action" data-bond-view="top">俯视</button><button class="stage-action" data-bond-view="front">正视</button></div></div>
+            <div class="stage-top"><div><h3 id="bondStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="bondZoomOut" aria-label="缩小">−</button><button class="stage-action" id="bondZoomIn" aria-label="放大">＋</button><button class="stage-action" data-bond-view="oblique">斜视</button><button class="stage-action" data-bond-view="top">俯视</button><button class="stage-action" data-bond-view="front">正视</button></div></div>
             <div class="explore-tabs" role="group" aria-label="训练方式"><button data-bond-mode="well" class="active" aria-pressed="true">01 势能井</button><button data-bond-mode="lattice" aria-pressed="false">02 套构拆解</button><button data-bond-mode="madelung" aria-pressed="false">03 马德隆常数</button><button data-bond-mode="energy" aria-pressed="false">04 结合能</button><button data-bond-mode="covalent" aria-pressed="false">05 键的方向</button><button data-bond-mode="electroneg" aria-pressed="false">06 负电性</button></div>
             <div class="stage-body">
               <div class="canvas-col">
@@ -424,7 +422,7 @@
               </div>
               <aside class="mode-rail" aria-live="polite">
                 <div class="mode-panel" data-bond-panel="well">
-                  <div class="mode-head"><span class="eyebrow muted">POTENTIAL WELL</span><h4>此刻的读数</h4></div>
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
                   <div class="fact-row"><span>间距 r</span><strong id="wellR"></strong></div>
                   <div class="fact-row"><span>势能 u(r)</span><strong id="wellU"></strong></div>
                   <div class="fact-row"><span>作用力 f = −du/dr</span><strong id="wellF"></strong></div>
@@ -433,7 +431,7 @@
                   <p class="control-help" id="wellState"></p>
                   <p class="control-help">曲线往右下走（势能随间距增大而下降）：原子被推开，是斥力；往右上走：原子被拉回来，是引力。</p>
                   <div class="insight-divider"></div>
-                  <div class="mode-head"><span class="eyebrow muted">COHESIVE ENERGY</span><h4>结合能与单位</h4></div>
+                  <div class="mode-head"><h4>结合能与单位</h4></div>
                   <p class="control-help">E_b = E_N − E_0：N 个自由原子的总能量，减去它们结合成晶体后的总能量。要把晶体拆散，至少得给它这么多能量。</p>
                   <div class="numeric-row"><input type="text" id="bondEvIn" inputmode="decimal" aria-label="结合能，单位 eV/atom" value="7.3" autocomplete="off" /><span class="numeric-unit">eV/atom</span></div>
                   <p class="control-help" id="bondEvOut"></p>
@@ -441,37 +439,37 @@
                   <p class="control-help">笔记：离子晶体的结合能约 600 kJ/mol，共价晶体（原子晶体）约 700 kJ/mol。</p>
                 </div>
                 <div class="mode-panel hidden" data-bond-panel="lattice">
-                  <div class="mode-head"><span class="eyebrow muted">SUBLATTICES</span><h4>两套子格</h4></div>
+                  <div class="mode-head"><h4>两套子格</h4></div>
                   <div id="latFacts"></div>
                   <div id="latTable"></div>
                 </div>
                 <div class="mode-panel hidden" data-bond-panel="madelung">
-                  <div class="mode-head"><span class="eyebrow muted">MADELUNG</span><h4>把 ±q/r 加起来</h4></div>
+                  <div class="mode-head"><h4>把 ±q/r 加起来</h4></div>
                   <div id="madTable"></div>
                   <p class="control-help" id="madRead"></p>
                   <p class="control-help">精确值（Ewald 求和算出）：<span id="madExact"></span></p>
                   <p class="control-help">配位数越高，马德隆常数越大：ZnS（4）&lt; NaCl（6）&lt; CsCl（8）。这里只演示 NaCl 的加法；另两种结构的立方块表面带电，块相加不能直接用。</p>
                 </div>
                 <div class="mode-panel hidden" data-bond-panel="energy">
-                  <div class="mode-head"><span class="eyebrow muted">COHESION</span><h4>库仑项 × (1 − 1/n)</h4></div>
+                  <div class="mode-head"><h4>库仑项 × (1 − 1/n)</h4></div>
                   <div id="enFacts"></div>
                 </div>
                 <div class="mode-panel hidden" data-bond-panel="covalent">
-                  <div class="mode-head"><span class="eyebrow muted">BONDING</span><h4>配位数与键角</h4></div>
+                  <div class="mode-head"><h4>配位数与键角</h4></div>
                   <div id="covFacts"></div>
                 </div>
                 <div class="mode-panel hidden" data-bond-panel="electroneg">
-                  <div class="mode-head"><span class="eyebrow muted">ELECTRONEGATIVITY</span><h4>x = 0.18 (I + A)</h4></div>
+                  <div class="mode-head"><h4>x = 0.18 (I + A)</h4></div>
                   <div id="enFacts"></div>
                 </div>
               </aside>
             </div>
           </div>
         </div>
-        <section class="panel quiz-panel"><div class="challenge-top"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="bondQuizState">未开始</span></div><div id="bondQuizHost"></div></section>
+        <section class="panel quiz-panel"><div class="challenge-top"><span class="challenge-state" id="bondQuizState">未开始</span></div><div id="bondQuizHost"></div></section>
       </section>
       <section class="page-section hidden" id="ftView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 02B · FOURIER VIEW</div><h1>倒格子与傅里叶</h1></div><p class="intro-line">三幕式：先直觉，后公式。看完你就明白"倒格子是正格子的傅里叶变换"到底在说什么。</p><div class="model-chip">一维演示 · 通向衍射</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>倒格子与傅里叶</h1></div><p class="intro-line">三幕式：先直觉，后公式。看完你就明白"倒格子是正格子的傅里叶变换"到底在说什么。</p><div class="model-chip">一维演示 · 通向衍射</div></div>
         <div class="ft-stage panel">
           <div class="ft-stepper">
             <button class="stage-action" id="ftPrev">← 上一幕</button>
@@ -483,7 +481,6 @@
             <button class="stage-action" id="ftNext">下一幕 →</button>
             <button class="reset-button" id="resetFT">重置</button>
           </div>
-          <div class="ft-quiz"><div class="challenge-top" style="margin-bottom:10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="ftQuizState">未开始</span></div><div id="ftQuizHost"></div></div>
           <div class="ft-act" data-ft-act="1">
             <p class="ft-copy">任何波都是<b>纯波的叠加</b>——就像和弦由几个纯音组成。开关下面的成分、拖动幅度，看合成波怎么变。下面那排"配方条"记录了每个纯音的用量——<b>这张配方表，就是傅里叶变换</b>。</p>
             <div class="canvas-wrap"><canvas id="ftAct1Canvas" width="900" height="380"></canvas></div>
@@ -512,24 +509,24 @@
               <div class="ft-ctrl-row"><span class="ft-ctrl-name">峰间距 2π/a</span><output id="ftPeak"></output><span class="ft-ctrl-name">峰宽 FWHM</span><output id="ftWidth"></output><span class="ft-ctrl-name">探针处 |FT|</span><output id="ftProbe"></output></div>
             </div>
           </div>
-          
+          <div class="ft-quiz"><div class="panel-head"><h3>测一测</h3><span class="challenge-state" id="ftQuizState">未开始</span></div><div id="ftQuizHost"></div></div>
         </div>
       </section>
 
       <section class="page-section hidden" id="diffView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 02C · DIFFRACTION</div><h1>衍射与布拉格</h1></div><p class="intro-line">晶体的原子排列看不见，但衍射峰看得见——从峰位反推晶体结构，正是倒格子最重要的应用。</p><div class="model-chip">粉末衍射 · XRD 原理</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>衍射与布拉格</h1></div><p class="intro-line">晶体的原子排列看不见，但衍射峰看得见——从峰位反推晶体结构，正是倒格子最重要的应用。</p><div class="model-chip">粉末衍射 · XRD 原理</div></div>
         <div class="experiment-layout exponential-layout">
-          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>实验参数</h3></div><button class="reset-button" id="resetDG">重置</button></div><div class="control-group"><label for="dgStruct">晶体结构（决定消光规律）</label><select id="dgStruct"><option value="nacl">氯化钠 NaCl</option><option value="cscl">氯化铯 CsCl</option><option value="sc">简单立方 SC</option><option value="bcc">体心立方 BCC</option><option value="fcc">面心立方 FCC</option><option value="diamond">金刚石</option><option value="zns">闪锌矿 ZnS</option><option value="hcp">六方密排 HCP</option></select></div><div class="control-group"><div class="range-label"><label for="dgLambda">X 射线波长 λ</label><output id="dgLambdaValue">0.60 Å</output></div><input id="dgLambda" type="range" min="0.3" max="1.2" step="0.02" value="0.6" /></div><div class="control-group"><div class="range-label"><label for="dgA">晶格常数 a</label><output id="dgAValue">1.0 Å</output></div><input id="dgA" type="range" min="0.6" max="1.6" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="dgTheta">转动晶体（改变 θ）</label><output id="dgThetaValue">28.0°</output></div><input id="dgTheta" type="range" min="5" max="45" step="0.5" value="14" /></div><div class="mini-note"><span class="note-icon">↻</span><p>转 θ 时注意：只有满足布拉格条件的角度才出现亮线（衍射峰），其余角度一片黑。</p></div></aside>
-          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>布拉格几何 ↔ 粉末衍射谱</h3></div></div><div class="canvas-wrap"><canvas id="dgCanvas" width="900" height="470"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>晶面族</span><span><i class="legend-dot phase-dot"></i>入射/衍射线</span><span><i class="legend-dot exp-dot"></i>衍射峰 (hkl)</span></div></div>
-          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">PHYSICS LENS</span><h3>物理透镜</h3></div></div><div class="challenge-top" style="margin:2px 0 10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="diffQuizState">未开始</span></div><div id="diffQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">布拉格定律</div><div class="formula">nλ = 2d·sinθ</div></div><div class="fact-row" style="margin-top:14px"><span>当前 2θ</span><strong id="dgThetaValue"></strong></div><div class="fact-row"><span>消光规律（随结构变化）</span><strong id="dgExtinct"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>为什么有暗角</strong><p>不满足布拉格条件的方向，散射波互相抵消——衍射是"选择性相长"。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>结构因子</strong><p>晶胞内多个原子的散射波会互相干涉——某些 (hkl) 因此整体消失（消光）。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到倒格子</strong><p>每个衍射峰对应一个倒格点；峰的消缺规律就是结构的"指纹"。</p></div></div></aside>
+          <aside class="control-panel panel"><div class="panel-head"><div><h3>实验参数</h3></div><button class="reset-button" id="resetDG">重置</button></div><div class="control-group"><label for="dgStruct">晶体结构（决定消光规律）</label><select id="dgStruct"><option value="nacl">氯化钠 NaCl</option><option value="cscl">氯化铯 CsCl</option><option value="sc">简单立方 SC</option><option value="bcc">体心立方 BCC</option><option value="fcc">面心立方 FCC</option><option value="diamond">金刚石</option><option value="zns">闪锌矿 ZnS</option><option value="hcp">六方密排 HCP</option></select></div><div class="control-group"><div class="range-label"><label for="dgLambda">X 射线波长 λ</label><output id="dgLambdaValue">0.60 Å</output></div><input id="dgLambda" type="range" min="0.3" max="1.2" step="0.02" value="0.6" /></div><div class="control-group"><div class="range-label"><label for="dgA">晶格常数 a</label><output id="dgAValue">1.0 Å</output></div><input id="dgA" type="range" min="0.6" max="1.6" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="dgTheta">转动晶体（改变 θ）</label><output id="dgThetaValue">28.0°</output></div><input id="dgTheta" type="range" min="5" max="45" step="0.5" value="14" /></div><div class="mini-note"><span class="note-icon">↻</span><p>转 θ 时注意：只有满足布拉格条件的角度才出现亮线（衍射峰），其余角度一片黑。</p></div></aside>
+          <div class="lab-stage panel"><div class="stage-top"><div><h3>布拉格几何 ↔ 粉末衍射谱</h3></div></div><div class="canvas-wrap"><canvas id="dgCanvas" width="900" height="470"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>晶面族</span><span><i class="legend-dot phase-dot"></i>入射/衍射线</span><span><i class="legend-dot exp-dot"></i>衍射峰 (hkl)</span></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><h3>物理透镜</h3></div></div><div class="challenge-top" style="margin:2px 0 10px"><span class="challenge-state" id="diffQuizState">未开始</span></div><div id="diffQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">布拉格定律</div><div class="formula">nλ = 2d·sinθ</div></div><div class="fact-row" style="margin-top:14px"><span>当前 2θ</span><strong id="dgThetaValue"></strong></div><div class="fact-row"><span>消光规律（随结构变化）</span><strong id="dgExtinct"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>为什么有暗角</strong><p>不满足布拉格条件的方向，散射波互相抵消——衍射是"选择性相长"。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>结构因子</strong><p>晶胞内多个原子的散射波会互相干涉——某些 (hkl) 因此整体消失（消光）。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到倒格子</strong><p>每个衍射峰对应一个倒格点；峰的消缺规律就是结构的"指纹"。</p></div></div></aside>
         </div>
       </section>
 
 
             <section class="page-section hidden" id="cifView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> CIF VIEWER</div><h1>CIF 晶体查看器</h1></div><p class="intro-line">上传或粘贴 CIF 文件，解析晶胞参数与原子坐标，3D 渲染真实晶体结构。<b>拖动旋转 · Ctrl+滚轮 或 ± 缩放</b>。</p><div class="model-chip">通用晶体数据格式</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>CIF 晶体查看器</h1></div><p class="intro-line">上传或粘贴 CIF 文件，解析晶胞参数与原子坐标，3D 渲染真实晶体结构。<b>拖动旋转 · Ctrl+滚轮 或 ± 缩放</b>。</p><div class="model-chip">通用晶体数据格式</div></div>
         <div class="experiment-layout exponential-layout">
-          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">SOURCE</span><h3>数据来源</h3></div><button class="reset-button" id="cifResetView">重置视角</button></div>
+          <aside class="control-panel panel"><div class="panel-head"><div><h3>数据来源</h3></div><button class="reset-button" id="cifResetView">重置视角</button></div>
             <label class="primary-button" style="display:block;text-align:center;margin-top:14px;cursor:pointer">上传 .cif 文件<input type="file" id="cifFile" accept=".cif,.txt" hidden /></label>
             <div class="control-group"><label>或粘贴 CIF 内容</label><textarea id="cifPasteArea" rows="5" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:11px;resize:vertical" placeholder="data_..."></textarea><button class="primary-button" id="cifPasteBtn" style="width:100%;margin-top:6px">解析粘贴内容</button></div>
             <div class="control-divider"></div>
@@ -546,7 +543,7 @@
             <button class="outline-button" data-cif-sample="calcite" style="width:100%;margin-top:6px">方解石 CaCO₃</button>
           </aside>
           <div class="lab-stage panel"><div class="canvas-wrap"><canvas id="cifCanvas" width="900" height="500" tabindex="0" role="img" aria-label="CIF 晶体结构三维视图：拖动旋转，Ctrl+滚轮或加减键缩放"></canvas><div class="stage-actions" style="position:absolute;right:10px;top:10px"><button class="stage-action" id="cifZoomOut" aria-label="缩小">−</button><button class="stage-action" id="cifZoomIn" aria-label="放大">＋</button></div></div></div>
-          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CIF INFO</span><h3>晶体信息</h3></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><h3>晶体信息</h3></div></div>
             <div id="cifInfo" class="control-help" style="margin-top:12px">加载 CIF 文件后显示晶胞参数、空间群和原子列表。</div>
           </aside>
         </div>
@@ -555,20 +552,20 @@
       <section class="page-section hidden" id="systemsView">
 
 
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> CRYSTALLOGRAPHY BASICS</div><h1>七大晶系与 14 种布拉维格子</h1></div><p class="intro-line">先在上面的立方体上把 24 个对称操作收集齐，再查速查表：所有晶体按对称性只能归入七个晶系；布拉维证明点阵只有 14 种。晶格实验台里的 SC/BCC/FCC 就是立方晶系的 P/I/F 三种格子。</p></div>
+        <div class="section-intro compact-intro slim"><div><h1>七大晶系与 14 种布拉维格子</h1></div><p class="intro-line">先在上面的立方体上把 24 个对称操作收集齐，再查速查表：所有晶体按对称性只能归入七个晶系；布拉维证明点阵只有 14 种。晶格实验台里的 SC/BCC/FCC 就是立方晶系的 P/I/F 三种格子。</p></div>
         <div class="lab-grid sym-block">
           <aside class="control-rail panel">
-            <div class="panel-head"><div><span class="eyebrow muted">SYMMETRY</span><h3>立方体对称操作</h3></div><button class="reset-button" id="resetSym">清空收集</button></div>
+            <div class="panel-head"><div><h3>立方体对称操作</h3></div><button class="reset-button" id="resetSym">清空收集</button></div>
             <div class="control-group"><label for="symAxes">绕哪条轴转</label><div class="chip-row" id="symAxes"></div><p class="control-help">前 13 条来自笔记；带 ? 的看着也穿过立方体，试试它们行不行。</p></div>
             <div class="control-group"><div class="range-label"><label for="symAngle">转多少度</label><output id="symAngleOut"></output></div><input type="range" id="symAngle" min="0" max="360" step="5" value="120" /></div>
             <div class="control-group preset-row"><button class="stage-action" id="symPlay">▶ 转给我看</button><button class="stage-action" id="symTry">碰碰运气</button></div>
             <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="symInvert" /><span class="toggle-switch"></span><span>转完再做中心反演</span></label></div><p class="control-help">每个顶点穿过中心落到对面。转完还重合的，又是对称操作。</p></div>
           </aside>
           <div class="stage-col panel">
-            <div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>收集立方体的对称操作</h3></div><div class="stage-actions"><button class="stage-action" id="symZoomOut" aria-label="缩小">−</button><button class="stage-action" id="symZoomIn" aria-label="放大">＋</button></div></div>
+            <div class="stage-top"><div><h3>收集立方体的对称操作</h3></div><div class="stage-actions"><button class="stage-action" id="symZoomOut" aria-label="缩小">−</button><button class="stage-action" id="symZoomIn" aria-label="放大">＋</button></div></div>
             <div class="stage-body sym-body">
               <div class="canvas-col"><div class="canvas-wrap three-d-canvas-wrap"><canvas id="symCanvas" width="760" height="480" tabindex="0" role="img" aria-label="可以拖动旋转的立方体：验证转动是否为对称操作"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="symOverlay"></span></div></div><p class="model-status" id="symVerdict"></p></div>
-              <aside class="mode-rail"><div class="mode-panel"><div class="mode-head"><span class="eyebrow muted">COLLECTION</span><h4>这一轮已找到 <span id="symFound"></span></h4></div><div id="symList"></div></div></aside>
+              <aside class="mode-rail"><div class="mode-panel"><div class="mode-head"><h4>这一轮已找到 <span id="symFound"></span></h4></div><div id="symList"></div></div></aside>
             </div>
           </div>
         </div>
@@ -584,50 +581,50 @@
           <section class="panel system-card bravais-card"><div class="sys-head"><h3>14 种布拉维格子</h3><span class="sys-bravais">按晶系</span></div><div class="bravais-groups"><div class="bravais-row"><b>立方</b><span class="chip">P</span><span class="chip">I</span><span class="chip">F</span></div><div class="bravais-row"><b>四方</b><span class="chip">P</span><span class="chip">I</span></div><div class="bravais-row"><b>正交</b><span class="chip">P</span><span class="chip">C</span><span class="chip">I</span><span class="chip">F</span></div><div class="bravais-row"><b>单斜</b><span class="chip">P</span><span class="chip">C</span></div><div class="bravais-row"><b>三斜</b><span class="chip">P</span></div><div class="bravais-row"><b>三方</b><span class="chip">R</span></div><div class="bravais-row"><b>六方</b><span class="chip">P</span></div></div><p class="control-help">P 简单 · I 体心 · F 面心 · C 底心 · R 菱方心（三方格子按六方轴描述时，阵点位于 (⅔,⅓,⅓) 等处——注意 R 不是体心）。</p></section>
         </div>
         <section class="panel" style="padding:16px;margin-top:14px"><div class="sys-head"><h3 style="margin:0;font-size:14px">与晶格实验台对照</h3></div><p class="control-help" style="margin-top:8px">晶格页可选结构对应的布拉维格子：SC = 立方 P；BCC = 立方 I；FCC、金刚石、NaCl、闪锌矿 = 立方 F（后三者是"FCC 点阵 + 多原子基元"）；CsCl = 立方 P（基元含两种离子，体心与角点不同种，所以不是体心格子！）；HCP = 六方 P（基元含两个原子）。<button class="outline-button" data-jump="lattice" style="margin-left:8px">去晶格页实验 →</button></p></section>
-        <section class="panel quiz-panel"><div class="challenge-top"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="symQuizState">未开始</span></div><div id="symQuizHost"></div></section>
+        <section class="panel quiz-panel"><div class="challenge-top"><span class="challenge-state" id="symQuizState">未开始</span></div><div id="symQuizHost"></div></section>
       </section>
 
       <section class="page-section hidden" id="phononView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 03 · LATTICE VIBRATIONS</div><h1>声子与色散</h1></div><p class="intro-line">一维原子链上的集体振动，怎样变成一条 ω(k) 色散曲线——这正是"k 空间"威力的第一课。</p><div class="model-chip">一维单原子链</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>声子与色散</h1></div><p class="intro-line">一维原子链上的集体振动，怎样变成一条 ω(k) 色散曲线——这正是"k 空间"威力的第一课。</p><div class="model-chip">一维单原子链</div></div>
         <div class="experiment-layout phonon-layout">
-          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>模型参数</h3></div><button class="reset-button" id="resetPhonon">重置</button></div><div class="control-group"><div class="range-label"><label for="phMass">原子质量 μ（相对）</label><output id="phMassValue">1.00</output></div><input id="phMass" type="range" min="0.2" max="3" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="phKappa">弹簧劲度 κ（相对）</label><output id="phKappaValue">1.00</output></div><input id="phKappa" type="range" min="0.2" max="3" step="0.05" value="1" /></div><div class="control-divider"></div><div class="control-group"><div class="range-label"><label for="phK">波数 k（第一布里渊区内）</label><output id="phKValue">0.38 π/a</output></div><input id="phK" type="range" min="-1" max="1" step="0.01" value="0.38" /></div><div class="control-group"><div class="range-label"><label for="phN">链上原子数 N</label><output id="phNValue">12</output></div><input id="phN" type="range" min="4" max="32" step="1" value="12" /></div><p class="control-help">k 以 π/a 为单位滑（±1 即布里渊区边界）；μ、κ 是相对值，只改变频率尺度。</p><div class="mini-note"><span class="note-icon">↻</span><p>质量越大频率越低；劲度越大频率越高——都只缩放纵轴，不改变曲线形状。</p></div></aside>
-          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>色散曲线 ↔ 原子链振动</h3></div><div class="stage-actions"><button class="stage-action active" id="playPhonon">▶ 动画</button></div></div><div class="canvas-wrap"><canvas id="phononCanvas" width="900" height="520"></canvas><div class="canvas-overlay"><span class="overlay-tag">ω(k) = 2√(κ/μ)·|sin(ka/2)|</span></div></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>色散曲线 ω(k)</span><span><i class="legend-dot phase-dot"></i>当前 k 的行波</span><span><i class="legend-line"></i>虚线 = 布里渊区边界</span></div></div>
-          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">PHYSICS LENS</span><h3>物理透镜</h3></div></div><div class="challenge-top" style="margin:2px 0 10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="phononQuizState">未开始</span></div><div id="phononQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">色散关系</div><div class="formula">ω(k) = 2√(K/m)·|sin(ka/2)|</div></div><div class="fact-row" style="margin-top:14px"><span>最高频率 ω_max（区边界）</span><strong id="phWmax"></strong></div><div class="fact-row"><span>当前 ω(k)</span><strong id="phOmega"></strong></div><div class="fact-row"><span>群速度 v_g = dω/dk</span><strong id="phVg"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看边界</strong><p>k = ±π/a：相邻原子完全反相，是驻波——群速度为零。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看长波</strong><p>k → 0：整条链一起动，ω ≈ (√(K/m)a)·k，近似直线（声速）。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>这份振动的能量量子就是声子；k 空间和布里渊区从这里开始统治固体物理。</p></div></div></aside>
+          <aside class="control-panel panel"><div class="panel-head"><div><h3>模型参数</h3></div><button class="reset-button" id="resetPhonon">重置</button></div><div class="control-group"><div class="range-label"><label for="phMass">原子质量 μ（相对）</label><output id="phMassValue">1.00</output></div><input id="phMass" type="range" min="0.2" max="3" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="phKappa">弹簧劲度 κ（相对）</label><output id="phKappaValue">1.00</output></div><input id="phKappa" type="range" min="0.2" max="3" step="0.05" value="1" /></div><div class="control-divider"></div><div class="control-group"><div class="range-label"><label for="phK">波数 k（第一布里渊区内）</label><output id="phKValue">0.38 π/a</output></div><input id="phK" type="range" min="-1" max="1" step="0.01" value="0.38" /></div><div class="control-group"><div class="range-label"><label for="phN">链上原子数 N</label><output id="phNValue">12</output></div><input id="phN" type="range" min="4" max="32" step="1" value="12" /></div><p class="control-help">k 以 π/a 为单位滑（±1 即布里渊区边界）；μ、κ 是相对值，只改变频率尺度。</p><div class="mini-note"><span class="note-icon">↻</span><p>质量越大频率越低；劲度越大频率越高——都只缩放纵轴，不改变曲线形状。</p></div></aside>
+          <div class="lab-stage panel"><div class="stage-top"><div><h3>色散曲线 ↔ 原子链振动</h3></div><div class="stage-actions"><button class="stage-action active" id="playPhonon">▶ 动画</button></div></div><div class="canvas-wrap"><canvas id="phononCanvas" width="900" height="520"></canvas><div class="canvas-overlay"><span class="overlay-tag">ω(k) = 2√(κ/μ)·|sin(ka/2)|</span></div></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>色散曲线 ω(k)</span><span><i class="legend-dot phase-dot"></i>当前 k 的行波</span><span><i class="legend-line"></i>虚线 = 布里渊区边界</span></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><h3>物理透镜</h3></div></div><div class="challenge-top" style="margin:2px 0 10px"><span class="challenge-state" id="phononQuizState">未开始</span></div><div id="phononQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">色散关系</div><div class="formula">ω(k) = 2√(K/m)·|sin(ka/2)|</div></div><div class="fact-row" style="margin-top:14px"><span>最高频率 ω_max（区边界）</span><strong id="phWmax"></strong></div><div class="fact-row"><span>当前 ω(k)</span><strong id="phOmega"></strong></div><div class="fact-row"><span>群速度 v_g = dω/dk</span><strong id="phVg"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看边界</strong><p>k = ±π/a：相邻原子完全反相，是驻波——群速度为零。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看长波</strong><p>k → 0：整条链一起动，ω ≈ (√(K/m)a)·k，近似直线（声速）。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>这份振动的能量量子就是声子；k 空间和布里渊区从这里开始统治固体物理。</p></div></div></aside>
         </div>
       </section>
 
       <section class="page-section hidden" id="exponentialView">
-        <div class="section-intro compact-intro"><div><div class="eyebrow"><span class="pulse"></span> MODEL 02 · MATHEMATICAL INTUITION</div><h1>指数与复指数</h1><p>让 e<sup>x</sup> 不再只是一个符号：它可以是衰减、增长，也可以是复平面上的旋转。</p></div><div class="model-chip"><span class="chip-dot"></span>可交互模型</div></div>
+        <div class="section-intro compact-intro"><div><h1>指数与复指数</h1><p>让 e<sup>x</sup> 不再只是一个符号：它可以是衰减、增长，也可以是复平面上的旋转。</p></div><div class="model-chip"><span class="chip-dot"></span>可交互模型</div></div>
         <div class="experiment-layout exponential-layout">
-          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>参数实验</h3></div><button class="reset-button" id="resetExponential">重置</button></div><div class="control-group"><div class="range-label"><label for="expRate">衰减系数 λ⁻¹</label><output id="expRateValue">0.60</output></div><input id="expRate" type="range" min="0.1" max="1.4" step="0.05" value="0.6" /></div><div class="control-group"><div class="range-label"><label for="expFrequency">旋转频率 ω</label><output id="expFrequencyValue">1.00</output></div><input id="expFrequency" type="range" min="0.2" max="2.5" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="expTime">时间 t</label><output id="expTimeValue">2.00</output></div><input id="expTime" type="range" min="0" max="6.28" step="0.05" value="2" /></div><div class="control-divider"></div><div class="mini-note"><span class="note-icon">↻</span><p>复指数的模长可以衰减，角度可以旋转；这就是波函数和相位语言的直觉入口。</p></div></aside>
-          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>衰减曲线 ↔ 复平面旋转</h3></div><div class="stage-actions"><button class="stage-action active" id="playExp">▶ 动画</button></div></div><div class="canvas-wrap"><canvas id="expCanvas" width="900" height="520"></canvas><div class="canvas-overlay"><span class="overlay-tag">e<sup>−x/λ</sup> · e<sup>iωt</sup></span></div></div><div class="stage-legend"><span><i class="legend-dot exp-dot"></i>指数衰减</span><span><i class="legend-dot phase-dot"></i>复平面相位</span><span><i class="legend-line"></i>实时参数</span></div></div>
-          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">MATH LENS</span><h3>数学透镜</h3></div><button class="stage-action" id="expHint">提示</button></div><div class="challenge-top" style="margin:2px 0 10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="expQuizState">未开始</span></div><div id="expQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">两种语言</div><div class="formula">e<sup>−x/λ</sup>　·　e<sup>iθ</sup></div><p>左边描述“大小”如何变化，右边描述“方向/相位”如何变化。</p></div><div id="expHintBox" class="hint-box" hidden></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看模长</strong><p>指数衰减决定向量还有多长。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看相位</strong><p>复指数决定向量在复平面转到哪里。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>波函数、振荡和玻尔兹曼因子都可以从这里继续。</p></div></div></aside>
+          <aside class="control-panel panel"><div class="panel-head"><div><h3>参数实验</h3></div><button class="reset-button" id="resetExponential">重置</button></div><div class="control-group"><div class="range-label"><label for="expRate">衰减系数 λ⁻¹</label><output id="expRateValue">0.60</output></div><input id="expRate" type="range" min="0.1" max="1.4" step="0.05" value="0.6" /></div><div class="control-group"><div class="range-label"><label for="expFrequency">旋转频率 ω</label><output id="expFrequencyValue">1.00</output></div><input id="expFrequency" type="range" min="0.2" max="2.5" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="expTime">时间 t</label><output id="expTimeValue">2.00</output></div><input id="expTime" type="range" min="0" max="6.28" step="0.05" value="2" /></div><div class="control-divider"></div><div class="mini-note"><span class="note-icon">↻</span><p>复指数的模长可以衰减，角度可以旋转；这就是波函数和相位语言的直觉入口。</p></div></aside>
+          <div class="lab-stage panel"><div class="stage-top"><div><h3>衰减曲线 ↔ 复平面旋转</h3></div><div class="stage-actions"><button class="stage-action active" id="playExp">▶ 动画</button></div></div><div class="canvas-wrap"><canvas id="expCanvas" width="900" height="520"></canvas><div class="canvas-overlay"><span class="overlay-tag">e<sup>−x/λ</sup> · e<sup>iωt</sup></span></div></div><div class="stage-legend"><span><i class="legend-dot exp-dot"></i>指数衰减</span><span><i class="legend-dot phase-dot"></i>复平面相位</span><span><i class="legend-line"></i>实时参数</span></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><h3>数学透镜</h3></div><button class="stage-action" id="expHint">提示</button></div><div class="challenge-top" style="margin:2px 0 10px"><span class="challenge-state" id="expQuizState">未开始</span></div><div id="expQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">两种语言</div><div class="formula">e<sup>−x/λ</sup>　·　e<sup>iθ</sup></div><p>左边描述“大小”如何变化，右边描述“方向/相位”如何变化。</p></div><div id="expHintBox" class="hint-box" hidden></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看模长</strong><p>指数衰减决定向量还有多长。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看相位</strong><p>复指数决定向量在复平面转到哪里。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>波函数、振荡和玻尔兹曼因子都可以从这里继续。</p></div></div></aside>
         </div>
       </section>
 
       <section class="page-section hidden" id="formulaView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MATH LAB · FOURIER SYNTHESIS</div><h1>公式实验台 · 傅里叶合成</h1></div><p class="intro-line">周期函数可以拆成波的叠加，也可以用波把它合成出来——倒格子背后正是这个思想。</p><div class="model-chip">奇次谐波 → 方波</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>公式实验台 · 傅里叶合成</h1></div><p class="intro-line">周期函数可以拆成波的叠加，也可以用波把它合成出来——倒格子背后正是这个思想。</p><div class="model-chip">奇次谐波 → 方波</div></div>
         <div class="experiment-layout exponential-layout">
-          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>合成参数</h3></div><button class="reset-button" id="resetFourier">重置</button></div><div class="control-group"><div class="range-label"><label for="fourierN">最高谐波次数 N（只取奇次）</label><output id="fourierNValue">5 次</output></div><input id="fourierN" type="range" min="1" max="49" step="2" value="5" /></div><p class="control-help">对称方波只含奇次谐波：S_N(x) = (4/π)[sin x + sin 3x/3 + … + sin(Nx)/N]。</p><div class="control-divider"></div><div class="control-group"><div class="range-label"><label>叠加项数</label><output id="fourierCountValue">3 项</output></div></div><div class="mini-note"><span class="note-icon">↻</span><p>注意看跳跃边缘：过冲高度不随 N 消失，只是被压得越来越窄——吉布斯现象。</p></div></aside>
-          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>谐波叠加 ↔ 目标方波</h3></div></div><div class="canvas-wrap"><canvas id="fourierCanvas" width="900" height="400"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>合成曲线 S_N</span><span><i class="legend-dot exp-dot"></i>目标方波</span></div></div>
-          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">MATH LENS</span><h3>数学透镜</h3></div></div><div class="challenge-top" style="margin:2px 0 10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="formulaQuizState">未开始</span></div><div id="formulaQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">合成公式</div><div class="formula">S_N = (4/π) Σ sin(nx)/n</div><p>与晶格页互为印证：真实空间的周期性 ↔ 一组波的叠加——倒格子的"倒"字就来自这种分解。</p></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>加谐波</strong><p>N 越大，合成波的整体形状越接近方波。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看边缘</strong><p>跳跃处的过冲约 9%，不随 N 消失——吉布斯现象。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>晶格振动、能带、衍射强度，全部建立在"周期函数 = 波的叠加"之上。</p></div></div></aside>
+          <aside class="control-panel panel"><div class="panel-head"><div><h3>合成参数</h3></div><button class="reset-button" id="resetFourier">重置</button></div><div class="control-group"><div class="range-label"><label for="fourierN">最高谐波次数 N（只取奇次）</label><output id="fourierNValue">5 次</output></div><input id="fourierN" type="range" min="1" max="49" step="2" value="5" /></div><p class="control-help">对称方波只含奇次谐波：S_N(x) = (4/π)[sin x + sin 3x/3 + … + sin(Nx)/N]。</p><div class="control-divider"></div><div class="control-group"><div class="range-label"><label>叠加项数</label><output id="fourierCountValue">3 项</output></div></div><div class="mini-note"><span class="note-icon">↻</span><p>注意看跳跃边缘：过冲高度不随 N 消失，只是被压得越来越窄——吉布斯现象。</p></div></aside>
+          <div class="lab-stage panel"><div class="stage-top"><div><h3>谐波叠加 ↔ 目标方波</h3></div></div><div class="canvas-wrap"><canvas id="fourierCanvas" width="900" height="400"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>合成曲线 S_N</span><span><i class="legend-dot exp-dot"></i>目标方波</span></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><h3>数学透镜</h3></div></div><div class="challenge-top" style="margin:2px 0 10px"><span class="challenge-state" id="formulaQuizState">未开始</span></div><div id="formulaQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">合成公式</div><div class="formula">S_N = (4/π) Σ sin(nx)/n</div><p>与晶格页互为印证：真实空间的周期性 ↔ 一组波的叠加——倒格子的"倒"字就来自这种分解。</p></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>加谐波</strong><p>N 越大，合成波的整体形状越接近方波。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看边缘</strong><p>跳跃处的过冲约 9%，不随 N 消失——吉布斯现象。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>晶格振动、能带、衍射强度，全部建立在"周期函数 = 波的叠加"之上。</p></div></div></aside>
         </div>
       </section>
 
       <section class="page-section hidden" id="bandView">
-        <div class="section-intro compact-intro slim"><div><div class="eyebrow"><span class="pulse"></span> MODEL 04 · ENERGY BANDS</div><h1>能带与费米面</h1></div><p class="intro-line">原子靠拢时，分立能级如何展宽成能带；电子怎么填充，决定了金属还是绝缘体。</p><div class="model-chip">一维紧束缚模型</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>能带与费米面</h1></div><p class="intro-line">原子靠拢时，分立能级如何展宽成能带；电子怎么填充，决定了金属还是绝缘体。</p><div class="model-chip">一维紧束缚模型</div></div>
         <div class="experiment-layout exponential-layout">
-          <aside class="control-panel panel"><div class="panel-head"><div><span class="eyebrow muted">CONTROL DECK</span><h3>模型参数</h3></div><button class="reset-button" id="resetBand">重置</button></div><div class="control-group"><div class="range-label"><label for="bandT">跳跃积分 t（原子轨道交叠）</label><output id="bandTValue">1.00</output></div><input id="bandT" type="range" min="0.2" max="2" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="bandNe">每原子电子数 ne（计自旋）</label><output id="bandNeValue">1.0</output></div><input id="bandNe" type="range" min="0" max="2" step="0.1" value="1" /></div><p class="control-help">t 由原子间距决定：靠得越近交叠越强、能带越宽；拉远则能带塌缩回孤立原子能级。</p><div class="control-divider"></div><div class="mini-note"><span class="note-icon">↻</span><p>带宽 W = 4t；每个 k 态容纳自旋↑↓ 两个电子——每原子 2 电子恰好填满整条带。</p></div></aside>
-          <div class="lab-stage panel"><div class="stage-top"><div><span class="eyebrow muted">LIVE MODEL</span><h3>紧束缚能带 ↔ 电子填充</h3></div></div><div class="canvas-wrap"><canvas id="bandCanvas" width="900" height="460"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>已填充态</span><span><i class="legend-dot reciprocal-dot"></i>能带（空态部分）</span><span><i class="legend-dot exp-dot"></i>自由电子抛物线</span></div></div>
-          <aside class="insight-panel panel"><div class="panel-head"><div><span class="eyebrow muted">PHYSICS LENS</span><h3>物理透镜</h3></div></div><div class="challenge-top" style="margin:2px 0 10px"><span class="eyebrow muted">PREDICT</span><span class="challenge-state" id="bandQuizState">未开始</span></div><div id="bandQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">紧束缚色散</div><div class="formula">E(k) = −2t·cos(ka)</div></div><div class="fact-row" style="margin-top:14px"><span>带宽 W = 4t</span><strong id="bandWidthValue"></strong></div><div class="fact-row"><span>费米能级 E_F</span><strong id="bandEFValue"></strong></div><div class="fact-row"><span>填充率</span><strong id="bandFillValue"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看带宽</strong><p>t 大 = 交叠强 = 能带宽；t→0 时能带塌缩回孤立原子能级。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看填充</strong><p>满带 = 绝缘体（没有空态可去）；半满 = 金属（E_F 附近全是空态）。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>k 空间语言与声子页一脉相承——固体物理的两大主角在此会师。</p></div></div></aside>
+          <aside class="control-panel panel"><div class="panel-head"><div><h3>模型参数</h3></div><button class="reset-button" id="resetBand">重置</button></div><div class="control-group"><div class="range-label"><label for="bandT">跳跃积分 t（原子轨道交叠）</label><output id="bandTValue">1.00</output></div><input id="bandT" type="range" min="0.2" max="2" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="bandNe">每原子电子数 ne（计自旋）</label><output id="bandNeValue">1.0</output></div><input id="bandNe" type="range" min="0" max="2" step="0.1" value="1" /></div><p class="control-help">t 由原子间距决定：靠得越近交叠越强、能带越宽；拉远则能带塌缩回孤立原子能级。</p><div class="control-divider"></div><div class="mini-note"><span class="note-icon">↻</span><p>带宽 W = 4t；每个 k 态容纳自旋↑↓ 两个电子——每原子 2 电子恰好填满整条带。</p></div></aside>
+          <div class="lab-stage panel"><div class="stage-top"><div><h3>紧束缚能带 ↔ 电子填充</h3></div></div><div class="canvas-wrap"><canvas id="bandCanvas" width="900" height="460"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>已填充态</span><span><i class="legend-dot reciprocal-dot"></i>能带（空态部分）</span><span><i class="legend-dot exp-dot"></i>自由电子抛物线</span></div></div>
+          <aside class="insight-panel panel"><div class="panel-head"><div><h3>物理透镜</h3></div></div><div class="challenge-top" style="margin:2px 0 10px"><span class="challenge-state" id="bandQuizState">未开始</span></div><div id="bandQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">紧束缚色散</div><div class="formula">E(k) = −2t·cos(ka)</div></div><div class="fact-row" style="margin-top:14px"><span>带宽 W = 4t</span><strong id="bandWidthValue"></strong></div><div class="fact-row"><span>费米能级 E_F</span><strong id="bandEFValue"></strong></div><div class="fact-row"><span>填充率</span><strong id="bandFillValue"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看带宽</strong><p>t 大 = 交叠强 = 能带宽；t→0 时能带塌缩回孤立原子能级。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看填充</strong><p>满带 = 绝缘体（没有空态可去）；半满 = 金属（E_F 附近全是空态）。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>k 空间语言与声子页一脉相承——固体物理的两大主角在此会师。</p></div></div></aside>
         </div>
       </section>
 
       <section class="page-section hidden" id="recordView">
-        <div class="section-intro compact-intro"><div><div class="eyebrow"><span class="pulse"></span> LEARNING LOG · LOCAL ONLY</div><h1>学习记录</h1><p>你的预测与判题结果只保存在本机浏览器（localStorage），用来追踪每个概念的掌握情况；清除浏览器数据会一并清除记录。</p></div></div>
+        <div class="section-intro compact-intro"><div><h1>学习记录</h1><p>你的预测与判题结果只保存在本机浏览器（localStorage），用来追踪每个概念的掌握情况；清除浏览器数据会一并清除记录。</p></div></div>
         <div class="dashboard-row">
-          <section class="panel concept-panel"><div class="panel-head"><div><span class="eyebrow muted">MASTERY</span><h3>概念掌握度</h3></div><button class="reset-button" id="clearQuizRecords">清空记录</button></div><div id="masteryHost" style="margin-top:16px"></div></section>
-          <section class="panel task-panel"><div class="panel-head"><div><span class="eyebrow muted">HISTORY</span><h3>最近答题</h3></div></div><div id="historyHost" style="margin-top:16px"></div></section>
+          <section class="panel concept-panel"><div class="panel-head"><div><h3>概念掌握度</h3></div><button class="reset-button" id="clearQuizRecords">清空记录</button></div><div id="masteryHost" style="margin-top:16px"></div></section>
+          <section class="panel task-panel"><div class="panel-head"><div><h3>最近答题</h3></div></div><div id="historyHost" style="margin-top:16px"></div></section>
         </div>
       </section>
 
@@ -636,7 +633,7 @@
   </div>
         <div class="ai-drawer" id="aiDrawer" aria-hidden="true">
           <div class="ai-drawer-head">
-            <div><span class="eyebrow muted">AI STUDY BUDDY</span><h3>AI 学伴</h3></div>
+            <div><h3>AI 学伴</h3></div>
             <div style="display:flex;gap:6px">
               <button class="stage-action" id="aiSettingsBtn" aria-label="AI 设置">⚙</button>
               <button class="stage-action" id="aiClose" aria-label="关闭 AI 学伴">✕</button>
@@ -657,7 +654,7 @@
         </div>
         <div class="ai-drawer" id="syncDrawer" aria-hidden="true">
           <div class="ai-drawer-head">
-            <div><span class="eyebrow muted">CLOUD SYNC</span><h3>学习进度云同步</h3></div>
+            <div><h3>学习进度云同步</h3></div>
             <button class="stage-action" id="syncClose" aria-label="关闭云同步">✕</button>
           </div>
           <div style="padding:12px 16px 0"><p class="control-help" style="margin:0">答题记录与新手任务同步到云端服务器，换设备或清缓存后凭<b style="color:var(--cyan)">学习码</b>找回进度。学习码即存取凭据，请勿泄露。</p></div>
@@ -672,7 +669,7 @@
                 <div class="ft-ctrl-row" style="gap:8px"><input id="acctCode" type="text" placeholder="邮箱验证码（6 位）" style="flex:1" maxlength="6" inputmode="numeric" autocomplete="one-time-code" /><button class="outline-button" id="acctSend" style="white-space:nowrap">发送验证码</button></div>
               </div>
               <div class="ft-ctrl-row"><button class="primary-button" id="acctLogin" style="width:100%;padding:9px">登录</button><button class="primary-button" id="acctRegister" style="width:100%;padding:9px" hidden>发送验证码并注册</button></div>
-              <p class="control-help" id="acctHint" style="color:#7c9ab0" hidden></p>
+              <p class="control-help" id="acctHint" style="color:var(--text-3)" hidden></p>
               <p class="control-help" id="acctErr" style="color:var(--danger)" hidden></p>
             </div>
           </div>
@@ -682,7 +679,7 @@
               <button class="stage-action" id="syncCopy">复制</button>
               <button class="stage-action" id="syncRegen">换一个码</button>
             </div>
-            <label class="toggle-row"><input type="checkbox" id="syncAuto" checked /><span class="toggle-switch"></span><span style="font-size:11px;color:#a5b3c1">自动同步（答题后 3 秒 + 打开页面时）</span></label>
+            <label class="toggle-row"><input type="checkbox" id="syncAuto" checked /><span class="toggle-switch"></span><span style="font-size:11px;color:var(--text-2)">自动同步（答题后 3 秒 + 打开页面时）</span></label>
             <p class="control-help" style="margin:10px 0 0">上次同步：<span id="syncLast">从未同步</span></p>
             <button class="primary-button" id="syncNow" style="width:100%;margin-top:10px">☁ 立即同步</button>
             <p class="control-help" style="margin:10px 0 0">需要云端服务在线。AI 接口密钥不属于学习进度，不参与同步。</p>
@@ -692,7 +689,6 @@
         <div class="help-overlay hidden" id="helpOverlay" role="dialog" aria-modal="true">
           <div class="help-card panel">
             <button class="help-close" id="helpClose" aria-label="关闭帮助">×</button>
-            <div class="eyebrow"><span class="pulse"></span> HOW TO USE</div>
             <h2 style="margin:10px 0 4px;font-size:24px;letter-spacing:-.03em">三步上手物理空间实验室</h2>
             <div class="help-steps">
               <div class="insight-step"><span class="step-index">1</span><div><strong>先预测</strong><p>每个模块都有「预测挑战」卡片：凭直觉先选一个答案。猜错正是学习的开始——反馈会告诉你去哪里验证。</p></div></div>
@@ -702,28 +698,28 @@
             <div id="helpReference" hidden>
               <div class="insight-divider"></div>
               <h3 style="font-size:13px;margin:0 0 8px">模块速查</h3>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">晶格与倒格子</b> —— 左栏调参数；右侧五个视图（晶胞/分层堆叠/最近邻/双空间/倒格子）随便切，数据就在画布旁的模式侧栏。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">晶系与布拉维</b> —— 先在上面玩立方体对称操作收集：选一条轴、转一个角度，看立方体能不能转回原样；下面是七大晶系与 14 种布拉维格子速查。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">指数与复指数</b> —— 左侧滑块调 λ 与 ω，右侧「提示」按钮随时给你当前读数的说理。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">倒格子与傅里叶</b> —— 一维 δ 串的傅里叶变换演示：调链长 N 与间距 a，看倒格峰的位置与宽窄。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">声子与色散</b> —— 调质量/劲度/波数/链长，看色散曲线和原子链动画（拉到边界会变成驻波）。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">衍射与布拉格</b> —— 左栏选波长/晶面/结构，画布同时显示布拉格几何与粉末谱；切结构看消光规律怎么变。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">能带与费米面</b> —— 调跳跃积分 t 与电子数 ne，看能带、费米面与填充；金属/绝缘体一拖便知。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">公式实验台</b> —— 傅里叶合成：选谐波次数叠加逼近方波，观察吉布斯过冲。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">CIF 查看器</b> —— 上传/粘贴 CIF 文件或点内置示例（NaCl/石英/方解石），3D 渲染晶体结构，可开周期镜像。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">笔记对照</b> —— 60 个知识点按章节登记：点「去动手」进对应实验，点「测一测」在右侧答题。在实验里真的动过手、题目答对，状态才会亮。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">原胞手术台</b> —— 上半页换三根基矢，看盒子里有几个格点（原胞还是晶胞）；下半页把邻居一个个请进来，用中垂面切出 WS 原胞。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">晶向与晶面</b> —— 01 点两个格点读晶向；02 调三个截距读密勒指数；03 看等效族围出的多面体；04 数一数晶胞被切出的那块面上有几个原子（面密度）；05 看图报数闯关。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:#b9c7d4">固体的结合</b> —— 01 势能井：拖原子、加拉力，看它什么时候被拉断；02 把三种离子晶体拆成两套子格；03 一层层把马德隆常数加出来；04 看库仑项加排斥项怎样得到结合能；05 数键角和配位数；06 在周期表上看负电性，玩「比一比」。</p>
-              <p class="control-help" style="margin:0 0 10px"><b style="color:#b9c7d4">学习记录</b> —— 概念掌握度与答题历史，只存在你的浏览器本机（登录后云同步）。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">晶格与倒格子</b> —— 左栏调参数；右侧五个视图（晶胞/分层堆叠/最近邻/双空间/倒格子）随便切，数据就在画布旁的模式侧栏。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">晶系与布拉维</b> —— 先在上面玩立方体对称操作收集：选一条轴、转一个角度，看立方体能不能转回原样；下面是七大晶系与 14 种布拉维格子速查。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">指数与复指数</b> —— 左侧滑块调 λ 与 ω，右侧「提示」按钮随时给你当前读数的说理。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">倒格子与傅里叶</b> —— 一维 δ 串的傅里叶变换演示：调链长 N 与间距 a，看倒格峰的位置与宽窄。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">声子与色散</b> —— 调质量/劲度/波数/链长，看色散曲线和原子链动画（拉到边界会变成驻波）。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">衍射与布拉格</b> —— 左栏选波长/晶面/结构，画布同时显示布拉格几何与粉末谱；切结构看消光规律怎么变。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">能带与费米面</b> —— 调跳跃积分 t 与电子数 ne，看能带、费米面与填充；金属/绝缘体一拖便知。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">公式实验台</b> —— 傅里叶合成：选谐波次数叠加逼近方波，观察吉布斯过冲。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">CIF 查看器</b> —— 上传/粘贴 CIF 文件或点内置示例（NaCl/石英/方解石），3D 渲染晶体结构，可开周期镜像。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">笔记对照</b> —— 60 个知识点按章节登记：点「去动手」进对应实验，点「测一测」在右侧答题。在实验里真的动过手、题目答对，状态才会亮。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">原胞手术台</b> —— 上半页换三根基矢，看盒子里有几个格点（原胞还是晶胞）；下半页把邻居一个个请进来，用中垂面切出 WS 原胞。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">晶向与晶面</b> —— 01 点两个格点读晶向；02 调三个截距读密勒指数；03 看等效族围出的多面体；04 数一数晶胞被切出的那块面上有几个原子（面密度）；05 看图报数闯关。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">固体的结合</b> —— 01 势能井：拖原子、加拉力，看它什么时候被拉断；02 把三种离子晶体拆成两套子格；03 一层层把马德隆常数加出来；04 看库仑项加排斥项怎样得到结合能；05 数键角和配位数；06 在周期表上看负电性，玩「比一比」。</p>
+              <p class="control-help" style="margin:0 0 10px"><b style="color:var(--text-2)">学习记录</b> —— 概念掌握度与答题历史，只存在你的浏览器本机（登录后云同步）。</p>
               <h3 style="font-size:13px;margin:0 0 6px">晶格画布快捷操作</h3>
               <p class="control-help" style="margin:0 0 10px">拖动或方向键旋转 · Ctrl+滚轮 或 ± 缩放 · 普通滚轮滚动页面 · 「◎ 记录状态」保存视角，之后可一键恢复</p>
             </div>
-            <div class="help-actions"><button class="primary-button" id="helpStart">开始晶格实验 →</button><button class="outline-button" id="helpBrowse">我自己逛逛</button></div>
+            <div class="help-actions"><button class="primary-button" id="helpStart">开始晶格实验</button><button class="outline-button" id="helpBrowse">我自己逛逛</button></div>
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.12.0"></script>
+  <script type="module" src="/app.js?v=0.12.1"></script>
 </body>
 </html>
 

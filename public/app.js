@@ -1,19 +1,19 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.12.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.12.0';
-import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.12.0';
-import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.12.0';
-import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.12.0';
-import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.12.0';
-import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.12.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.12.0';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.12.0';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.12.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.12.0';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.12.0';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.12.0';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.12.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.12.0';
-import { resizeCanvas } from './js/canvas-util.js?v=0.12.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.12.1';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.12.1';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.12.1';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.12.1';
+import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.12.1';
+import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.12.1';
+import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.12.1';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.12.1';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.12.1';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.12.1';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.12.1';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.12.1';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.12.1';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.12.1';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.12.1';
+import { resizeCanvas } from './js/canvas-util.js?v=0.12.1';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -82,13 +82,20 @@ $$('[data-jump]').forEach((item) => item.addEventListener('click', () => goTo(it
 
 // ---------- 帮助中心 + 首次访问引导 ----------
 const helpOverlay = $('#helpOverlay');
+// 浮层打开时把底下的页面设为 inert：键盘 Tab 不会走到被盖住的控件
+function setHelpInert(on) {
+  document.querySelectorAll('.app-shell, .ai-drawer, .toast').forEach((el) => { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); });
+  if (on) $('#helpClose')?.focus();
+}
 function openHelp(fullReference) {
   helpOverlay?.classList.remove('hidden');
+  setHelpInert(true);
   const ref = $('#helpReference');
   if (ref) ref.hidden = !fullReference;
 }
 function closeHelp() {
   helpOverlay?.classList.add('hidden');
+  setHelpInert(false);
   localStorage.setItem('physics-space-onboarded', '1');
 }
 $('#helpClose')?.addEventListener('click', closeHelp);
@@ -342,7 +349,7 @@ function renderRecordPage() {
   const log = getHistory();
   $('#historyHost').innerHTML = log.length
     ? log.slice(0, 12).map((it) => `<div class="history-row"><span class="history-mark ${it.correct ? 'ok' : 'bad'}">${it.correct ? '✓' : '✗'}</span><span>${esc(it.concept)}</span><span style="flex:1"></span><span>${esc(String(it.at).slice(5, 16)).replace('T', ' ')}</span></div>`).join('')
-    : '<p style="color:#68788d;font-size:11px;margin:0">还没有答题记录。晶格、指数、傅里叶、衍射、声子、能带、公式实验台各页都有 PREDICT 预测卡——去任何一页做第一道预测。</p>';
+    : '<p style="color:var(--text-3);font-size:11px;margin:0">还没有答题记录。晶格、指数、傅里叶、衍射、声子、能带、公式实验台各页都有「预测挑战」——去任何一页做第一道预测。</p>';
 }
 $('#clearQuizRecords')?.addEventListener('click', () => { clearQuizRecords(); renderRecordPage(); showToast('学习记录已清空'); });
 
@@ -420,7 +427,7 @@ function renderTodayChallenge() {
     badge.textContent = doneToday ? '今日已完成 ✓' : allMastered ? '复习模式' : '1 个待完成';
     badge.classList.toggle('done', doneToday || allMastered);
   }
-  if (qEl) qEl.innerHTML = `${esc(q.prompt)}<br/><span style="font-size:10px;color:#68788d">${doneToday ? '今日挑战已完成 ✓——这题是加餐，可做可不做。' : allMastered ? '全站概念已全部掌握，今天这题是复习。' : (sourceHint || '每日一题 · 随学习进度挑选')}</span>`;
+  if (qEl) qEl.innerHTML = `${esc(q.prompt)}<br/><span style="font-size:10px;color:var(--text-4)">${doneToday ? '今日挑战已完成 ✓——这题是加餐，可做可不做。' : allMastered ? '全站概念已全部掌握，今天这题是复习。' : (sourceHint || '每日一题 · 随学习进度挑选')}</span>`;
   host.innerHTML = q.options.map((o, i) => `<button data-i="${i}">${esc(o.label)}</button>`).join('');
   host.onclick = (ev) => {
     const b = ev.target.closest('button');

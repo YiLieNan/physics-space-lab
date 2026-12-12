@@ -5,7 +5,7 @@
 
 const $ = (selector) => document.querySelector(selector);
 const TAU = Math.PI * 2;
-import { resizeCanvas } from './canvas-util.js?v=0.12.0';
+import { resizeCanvas } from './canvas-util.js?v=0.12.1';
 
 const state = {
   canvas: null, ctx: null, mu: 1, kappa: 1, kQuanta: 0.38, // k 以 π/a 为单位（−1..1）
