@@ -1,7 +1,7 @@
 // notes-map.js —— 笔记对照页：48 页课堂笔记拆成 60 个知识点，逐条登记页码、动手实验和对应题目。
 // 「已动手」只认真实操作（在对应实验的控件或画布上动过）；掌握度取题库里最近一次的答题结果。
 // 第一、二章的页码已逐页核对；第三至五章的页码是初读时的约数，做到对应那一期时再校对。
-import { questionsById, renderQuiz } from './quiz.js?v=0.12.1';
+import { questionsById, renderQuiz } from './quiz.js?v=0.12.2';
 
 const TOUCH_KEY = 'physics-space-notes-v1';
 const QUIZ_KEY = 'physics-space-quiz-v1';

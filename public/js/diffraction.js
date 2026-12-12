@@ -1,9 +1,9 @@
 // diffraction.js —— 衍射与布拉格：XRD 的物理核心。
 // 布拉格定律 nλ = 2d·sinθ；粉末谱峰位 2θ = 2·asin(λ/2d)；峰的有无由结构因子决定（消光）。
 // 全部数值由 crystal-model.js 实时计算（powderPeaks），零硬编码。静态重绘，无动画循环。
-import { resizeCanvas } from './canvas-util.js?v=0.12.1';
+import { resizeCanvas } from './canvas-util.js?v=0.12.2';
 
-import { powderPeaks } from './crystal-model.js?v=0.12.1';
+import { powderPeaks } from './crystal-model.js?v=0.12.2';
 
 const $ = (selector) => document.querySelector(selector);
 const TAU = Math.PI * 2;

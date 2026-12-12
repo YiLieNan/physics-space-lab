@@ -20,8 +20,8 @@ import {
   cross,
   unit,
   norm as length
-} from './crystal-model.js?v=0.12.1';
-import { resizeCanvas } from './canvas-util.js?v=0.12.1';
+} from './crystal-model.js?v=0.12.2';
+import { resizeCanvas } from './canvas-util.js?v=0.12.2';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
