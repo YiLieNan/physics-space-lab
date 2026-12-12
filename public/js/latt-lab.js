@@ -5,17 +5,20 @@
 // 双原子链：声学支与光学支，两种原子各自动多少；3n 支：数一数原胞里的原子，再数支数；
 // 简谐近似：势阱底部换成抛物线，能级 (n+½)ħω；推导闯关：把两条色散关系一步一步推出来。
 // 所有数值由 latt-model.js 计算。
-import { resizeCanvas } from './canvas-util.js?v=0.13.0';
-import { line, arrow, glowDot } from './draw3d.js?v=0.13.0';
+import { resizeCanvas } from './canvas-util.js?v=0.14.0';
+import { line, arrow, glowDot } from './draw3d.js?v=0.14.0';
 import {
   monoOmega, monoLimits, aliasPair, bornKarman, ringCloses,
   diatomicOmega, diatomicLimits, diatomicMode,
   passBands, bandIndex, waveInfo, drivenChain, monoMasses, diMasses, measureDecay, cabs,
   CELL_ATOMS, branchCount,
-  MORSE, morseU, harmonicBeta, harmonicU, turningPoints, harmonicTurning, levelEnergy
-} from './latt-model.js?v=0.13.0';
-import { addQuizRecord } from './quiz.js?v=0.13.0';
-import { labTouch } from './notes-map.js?v=0.13.0';
+  MORSE, morseU, harmonicBeta, harmonicU, turningPoints, harmonicTurning, levelEnergy,
+  reciprocalCell, bzVolume, HUANG, NACL, lstPredictLO, reducedMass, huangSummary, opticalDirect, ionicPolarization, depolarizationField,
+  chainQMax, chainG, chainPhonon, PROBES, probeEnergy, probeWavevector, bestScatter, reachableFraction
+} from './latt-model.js?v=0.14.0';
+import { primitiveVectors, cellVolume } from './crystal-model.js?v=0.14.0';
+import { addQuizRecord } from './quiz.js?v=0.14.0';
+import { labTouch } from './notes-map.js?v=0.14.0';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -42,7 +45,10 @@ const state = {
   di: { branch: 'acoustic', M: 2, q: 0.5 * PI / 2 },
   br: { idx: 0, N: 8, tapped: {}, reveal: false, pol: 'long' },
   harm: { n: 1, x: 0, v: 0, parabola: false },
-  dv: { track: 'mono', step: 0, solved: false, dirty: false, bad: null, explain: '', finished: {} }
+  dv: { track: 'mono', step: 0, solved: false, dirty: false, bad: null, explain: '', finished: {} },
+  bz: { type: 'bcc', counted: {}, reveal: false },
+  huang: { W: 0.6, pol: 'long', Z: 1, eps: 2.5 },
+  probe: { kind: 'neutron', E: 40, q: 0.6, branch: 'acoustic' }
 };
 
 function background(ctx, title) {
@@ -71,6 +77,7 @@ function curve(ctx, x0, x1, f, color, width = 2, dash = []) {
 function dot(ctx, p, r, color) {
   ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill(); ctx.restore();
 }
+function frame(ctx, b) { ctx.save(); ctx.strokeStyle = 'rgba(151,184,205,.28)'; ctx.lineWidth = 1; ctx.strokeRect(b.x, b.y, b.w, b.h); ctx.restore(); }
 // 相邻原子之间的弹簧：跟着两端的原子一起拉伸、压缩
 function spring(ctx, a, b, color) {
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
@@ -600,6 +607,201 @@ function picDi(ctx, step) {
   }
 }
 
+// ---------- 布里渊区：数一数常规立方胞里有几个倒格点 ----------
+const BZ_NAMES = { sc: '简单立方', bcc: '体心立方', fcc: '面心立方' }, BZ_RECIP = { sc: '简单立方', bcc: '面心立方', fcc: '体心立方' };
+const BZ_KIND = { corner: ['角上的点', '8 个 × ⅛ = 1', 1], face: ['面心的点', '6 个 × ½ = 3', 3], body: ['体心的点', '1 个 × 1 = 1', 1] };
+const BZ_V = { cx: 240, top: 104, ex: 150, dy: 48, h: 156 };
+const bzPoint = (u, v, w) => ({ x: BZ_V.cx + u * BZ_V.ex - v * BZ_V.ex, y: BZ_V.top + (u + v) * BZ_V.dy + w * BZ_V.h });
+// 三类点的位置：角上 8 个、面心 6 个、体心 1 个。back = true 的点被立方体挡住，只画虚线圈
+function bzSites(kinds) {
+  const out = [], P = (u, v, w) => bzPoint(u, v, w), mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  if (kinds.includes('corner')) for (let u = 0; u < 2; u += 1) for (let v = 0; v < 2; v += 1) for (let w = 0; w < 2; w += 1) out.push({ kind: 'corner', p: P(u, v, w), back: u === 0 && v === 0 && w === 1 });
+  if (kinds.includes('face')) {
+    out.push({ kind: 'face', p: mid(P(0, 0, 0), P(1, 1, 0)), back: false });            // 顶面
+    out.push({ kind: 'face', p: mid(P(0, 0, 1), P(1, 1, 1)), back: true });             // 底面
+    out.push({ kind: 'face', p: mid(P(1, 0, 0), P(1, 1, 1)), back: false });            // 前右面
+    out.push({ kind: 'face', p: mid(P(0, 1, 0), P(1, 1, 1)), back: false });            // 前左面
+    out.push({ kind: 'face', p: mid(P(0, 0, 0), P(0, 1, 1)), back: true });             // 后面
+    out.push({ kind: 'face', p: mid(P(0, 0, 0), P(1, 0, 1)), back: true });             // 另一个后面
+  }
+  if (kinds.includes('body')) out.push({ kind: 'body', p: P(0.5, 0.5, 0.5), back: true });
+  return out;
+}
+function drawBzvol(ctx) {
+  const B = state.bz, cell = reciprocalCell(B.type), kinds = cell.groups.map((g) => g.kind), sites = bzSites(kinds);
+  const shown = B.reveal || kinds.every((k) => B.counted[k]), P = (u, v, w) => bzPoint(u, v, w);
+  const poly = (pts, fill) => { ctx.save(); ctx.fillStyle = fill; ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.fill(); ctx.restore(); };
+  background(ctx, '布里渊区 · 先数一数：倒格子的常规立方胞里有几个倒格点？');
+  poly([P(0, 0, 0), P(1, 0, 0), P(1, 1, 0), P(0, 1, 0)], 'rgba(118,227,209,.07)');                      // 顶面
+  poly([P(1, 0, 0), P(1, 1, 0), P(0, 1, 0), P(0, 1, 1), P(1, 1, 1), P(1, 0, 1)], 'rgba(255,255,255,.035)');   // 两个前面的轮廓
+  [[P(0, 0, 0), P(0, 0, 1)], [P(0, 0, 1), P(1, 0, 1)], [P(0, 0, 1), P(0, 1, 1)]].forEach(([a, b]) => line(ctx, a, b, 'rgba(151,184,205,.28)', 1.4, [4, 5]));   // 被挡住的三条棱
+  [[P(0, 0, 0), P(1, 0, 0)], [P(0, 0, 0), P(0, 1, 0)], [P(1, 0, 0), P(1, 1, 0)], [P(0, 1, 0), P(1, 1, 0)], [P(1, 0, 0), P(1, 0, 1)], [P(0, 1, 0), P(0, 1, 1)], [P(1, 1, 0), P(1, 1, 1)], [P(1, 0, 1), P(1, 1, 1)], [P(0, 1, 1), P(1, 1, 1)]].forEach(([a, b]) => line(ctx, a, b, 'rgba(196,211,223,.75)', 1.4));
+  sites.forEach((s) => {
+    const col = s.kind === 'corner' ? CYAN : s.kind === 'face' ? AMBER : PURPLE, r = s.kind === 'body' ? 10 : 9;
+    if (s.back && !shown && !B.counted[s.kind]) { ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = col; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(s.p.x, s.p.y, r, 0, TAU); ctx.stroke(); ctx.restore(); }
+    else if (shown || B.counted[s.kind]) glowDot(ctx, s.p, r, col, s.kind === 'corner' ? 'rgba(118,227,209,.28)' : s.kind === 'face' ? 'rgba(255,202,122,.28)' : 'rgba(191,156,255,.32)');
+    else { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.p.x, s.p.y, r, 0, TAU); ctx.stroke(); ctx.restore(); }
+  });
+  txt(ctx, `${BZ_NAMES[B.type]}晶体的倒格子是${BZ_RECIP[B.type]}，常规立方胞的边长是 ${cell.side === 2 * PI ? '2π/a' : '4π/a'}`, 40, 58, INK, 13, 'left', 600);
+  txt(ctx, shown ? `数完了：一共 ${trim(cell.points)} 个倒格点，每个布里渊区分到 1 个` : '点一下空心圈：这一类点一起算进来', 40, 400, shown ? CYAN : INK, 12, 'left', shown ? 600 : 400);
+  txt(ctx, '虚线圈是被立方体挡住的点，同样算数', 40, 428, DIM, 12);
+  // 右：数数账本，数完了再走两条路算布里渊区的体积
+  let y = 100;
+  txt(ctx, '数数账本', 480, y, INK, 13, 'left', 600); y += 40;
+  cell.groups.forEach((g) => {
+    const info = BZ_KIND[g.kind], on = shown || !!B.counted[g.kind];
+    txt(ctx, on ? '✓' : '？', 480, y, on ? CYAN : DIM, 14, 'left', 700);
+    txt(ctx, `${info[0]}　${on ? info[1] : '＿＿＿＿＿＿'}`, 510, y, on ? INK : DIM, 12);
+    y += 40;
+  });
+  y += 8;
+  txt(ctx, shown ? `常规胞里一共 ${trim(cell.points)} 个倒格点` : '还有没点的：把每一类都点一遍', 480, y, shown ? CYAN : INK, 13, 'left', 600); y += 48;
+  if (shown) {
+    const omega = cellVolume(primitiveVectors(B.type, 1)), k = trim(bzVolume(B.type) / PI ** 3);
+    txt(ctx, '第一条路：数格点', 480, y, INK, 12, 'left', 600); y += 30;
+    txt(ctx, `常规胞体积 ${trim(cell.volume / PI ** 3)} π³/a³ ÷ ${trim(cell.points)} 个点 = ${k} π³/a³`, 480, y, INK, 12); y += 40;
+    txt(ctx, '第二条路：倒格子原胞的体积', 480, y, INK, 12, 'left', 600); y += 30;
+    txt(ctx, `原胞体积 Ω = ${omega === 1 ? 'a³' : `a³/${trim(1 / omega)}`}，(2π)³/Ω = ${trim((TAU ** 3 / omega) / PI ** 3)} π³/a³`, 480, y, INK, 12); y += 40;
+    txt(ctx, '两条路一样：布里渊区的体积 = (2π)³/Ω', 480, y, CYAN, 13, 'left', 600);
+  }
+}
+function tapBzSite(pt) {
+  const B = state.bz, site = bzSites(reciprocalCell(B.type).groups.map((g) => g.kind)).find((s) => Math.hypot(s.p.x - pt.x, s.p.y - pt.y) <= 22);
+  if (!site || B.counted[site.kind]) return false;
+  B.counted[site.kind] = true;
+  B.reveal = false;
+  apply(); labTouch('c3-11');
+  return true;
+}
+
+// ---------- 长光学波：黄昆方程 ----------
+function huangState() {
+  const Hh = state.huang, p = { ...HUANG, Z: Hh.Z, epsInf: Hh.eps }, s = huangSummary(p), mu = reducedMass(p.M, p.m), long = Hh.pol === 'long';
+  const u = Hh.W / Math.sqrt(mu * p.Omega), Pion = ionicPolarization(u, p), E = depolarizationField(Pion, long, p);
+  return { p, s, mu, u, up: (p.m * u) / (p.M + p.m), um: (-p.M * u) / (p.M + p.m), Pion, E, Ptot: s.b21 * Hh.W + s.b22 * E, direct: opticalDirect(p), om: long ? s.wLO : s.wTO };
+}
+function drawHuang(ctx) {
+  const Hh = state.huang, { s, u, up, um, Pion, E, Ptot, direct, om } = huangState(), long = Hh.pol === 'long', ph = Math.cos(state.t * 2.2 * (om / s.wTO));
+  background(ctx, '长光学波 · 黄昆方程：离子怎么振，电场怎么来');
+  txt(ctx, long ? '纵波：离子的位移沿着链 → 产生极化，还伴随一个退极化电场' : '横波：离子的位移垂直于链 → 有极化，没有退极化电场（E = 0）', 40, 58, INK, 13, 'left', 600);
+  // 上：离子链。长光学波里正负离子反向振动，原胞的质心不动（M·u₊ = −m·u₋）
+  const cw = 100, left = 64, base = 150, sc = 34;
+  line(ctx, { x: left - 24, y: base }, { x: left + cw * 8 + 10, y: base }, 'rgba(151,184,205,.25)', 1, [4, 6]);
+  for (let c = 0; c < 8; c += 1) {
+    for (const [off, du, col, r, sign] of [[24, up, AMBER, 10, '+'], [72, um, CYAN, 7, '−']]) {
+      const rest = { x: left + cw * c + off, y: base }, d = du * sc * ph, pt = long ? { x: rest.x + d, y: base } : { x: rest.x, y: base - d };
+      if (Math.abs(du * sc) > 3) arrow(ctx, rest, pt, col, 1.6);
+      glowDot(ctx, pt, r, col, col === AMBER ? 'rgba(255,202,122,.22)' : 'rgba(118,227,209,.22)');
+      txt(ctx, sign, pt.x, base + r + 18, col, 12, 'center', 700);
+    }
+  }
+  txt(ctx, `W = √(μ/Ω)·u = ${trim(Hh.W, 2)}　　u = x₊ − x₋ = ${trim(u, 3)}　　质心不动：M·u₊ = −m·u₋`, 40, 200, INK, 12);
+  // 中：极化 P 与退极化电场 E（纵波才有，方向和 P 相反）
+  const ay = 272, sx0 = 150, sx1 = 730;
+  ctx.save(); ctx.strokeStyle = 'rgba(151,184,205,.4)'; ctx.lineWidth = 1; ctx.strokeRect(sx0, ay - 40, sx1 - sx0, 80); ctx.restore();
+  for (let i = 0; i < 6; i += 1) {
+    const x = sx0 + 48 + i * 110;
+    if (Math.abs(Ptot) > 0.02) arrow(ctx, { x, y: ay - 10 }, { x: x + 38 * Math.tanh(Ptot), y: ay - 10 }, PURPLE, 2.4);
+    if (long && Math.abs(E) > 0.02) arrow(ctx, { x, y: ay + 16 }, { x: x + 38 * Math.tanh(E), y: ay + 16 }, AMBER, 2);
+  }
+  if (long && Math.abs(Ptot) > 0.02) {
+    txt(ctx, Ptot > 0 ? '+' : '−', sx1 + 16, ay + 5, AMBER, 15, 'center', 700);
+    txt(ctx, Ptot > 0 ? '−' : '+', sx0 - 16, ay + 5, CYAN, 15, 'center', 700);
+  }
+  txt(ctx, `紫色箭头：极化 P = b₂₁W + b₂₂E = ${signed(Ptot, 3)}`, 40, 224, PURPLE, 12, 'left', 600);
+  txt(ctx, long ? `琥珀箭头：退极化场 E = −P离/ε∞ = ${signed(E, 3)}，方向和 P 相反` : '横向的极化没有配套的电场：E = 0', 40, 338, long ? AMBER : INK, 12);
+  // 左下：两种长光学波的频率。白点是直接解离子牛顿方程的结果，和黄昆方程对得上
+  const bx = 70, bw = 236, wTop = 2.8;                         // 条的长度留出余量：数值不和右边的公式打架
+  txt(ctx, '两种长光学波的频率', 40, 372, INK, 12, 'left', 600);
+  [['横光学波 ω_TO', s.wTO, CYAN, direct.wTO], ['纵光学波 ω_LO', s.wLO, AMBER, direct.wLO]].forEach(([name, w, col, d], i) => {
+    const y = 402 + i * 50;
+    txt(ctx, name, bx, y + 4, col, 12);
+    ctx.fillStyle = col; ctx.fillRect(bx + 118, y - 9, (Math.min(w, wTop) / wTop) * bw, 18);
+    glowDot(ctx, { x: bx + 118 + (Math.min(d, wTop) / wTop) * bw, y }, 4, WHITE, 'rgba(244,247,250,.5)');
+    txt(ctx, trim(w, 3), bx + 118 + (Math.min(w, wTop) / wTop) * bw + 12, y + 4, col, 13, 'left', 600);
+  });
+  txt(ctx, '白点：直接解离子的牛顿方程得到的同一个频率', 40, 504, DIM, 12);
+  // 右下：黄昆方程本身
+  const ex = 530;
+  txt(ctx, '黄昆方程', ex, 372, INK, 13, 'left', 600);
+  txt(ctx, 'Ẇ = b₁₁W + b₁₂E', ex, 402, WHITE, 14, 'left', 600);
+  txt(ctx, `b₁₁ = −ω_TO² = ${trim(s.b11, 3)}　b₁₂ = Z/√(μΩ) = ${trim(s.b12, 3)}`, ex, 424, INK, 12);
+  txt(ctx, 'P = b₂₁W + b₂₂E', ex, 452, WHITE, 14, 'left', 600);
+  txt(ctx, `b₂₁ = ${trim(s.b21, 3)}　b₂₂ = ε∞ − 1 = ${trim(s.b22, 3)}`, ex, 474, INK, 12);
+  txt(ctx, 'b₁₂ = b₂₁：来自同一个有效电荷 Z', ex, 500, CYAN, 12);
+}
+
+// ---------- 振动谱的实验测定 ----------
+const PROBE_BOX = { x: 60, y: 84, w: 380, h: 280 }, PROBE_W = 50;
+const PROBE_NOTE = {
+  neutron: ['中子非弹性散射：最有效', ['中子的能量和波数都跟声子差不多：', '散射前后能量、动量变了多少，都量得出来。', '局限：有的原子核对中子有很强的俘获能力。']],
+  xray: ['X 射线：动量够，能量差太多', ['波数够大，可能量（几 keV）是声子的上百万倍：', '散射前后的能量变化只有百万分之几，分辨不出。']],
+  light: ['可见光：只能碰到 q ≈ 0 的声子', ['能量变化看得清，可波数只有 10⁻³ Å⁻¹，', '连布里渊区的边都摸不到，只能测 q ≈ 0 的声子：', '喇曼散射测光学声子，布里渊散射测声学声子。']]
+};
+const supDigit = (n) => String(n).replace(/-/g, '⁻').replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+// 不小于 0.01 的数直接写出来，再小的才用科学记数法
+function sci(x, d = 2) {
+  const a = Math.abs(x);
+  if (!(a > 0)) return '0';
+  if (a >= 0.01) return trim(x, d);
+  const e = Math.floor(Math.log10(a));
+  return `${(x / 10 ** e).toFixed(d)}×10${supDigit(e)}`;
+}
+// 探针的能量用它顺手的单位：中子 meV、X 射线 keV、可见光 eV。声子的能量始终用 meV
+const probeE = (probe, E) => (probe === 'xray' ? `${trim(E / 1000, E >= 1e6 ? 3 : 2)} keV` : probe === 'light' ? `${trim(E / 1000, 3)} eV` : `${trim(E, 1)} meV`);
+const pctTxt = (x, d = 1) => `${trim(100 * x, d)}%`;
+function probeState() {
+  const R = state.probe, E = probeEnergy(R.kind, R.E), q = chainQMax() * R.q;
+  return { R, cfg: PROBES[R.kind], E, q, r: bestScatter(R.kind, E, q, R.branch), frac: reachableFraction(R.kind, E, R.branch, undefined, 600) };
+}
+function drawProbe(ctx) {
+  const { R, cfg, E, q, r, frac } = probeState(), qM = chainQMax(), box = PROBE_BOX;
+  const X = (qq) => box.x + (qq / qM) * box.w, Y = (w) => box.y + box.h - (w / PROBE_W) * box.h, inv = (sx) => ((sx - box.x) / box.w) * qM;
+  background(ctx, '实验测定 · 用哪一种探针去碰晶格，才量得出格波的频率和波数？');
+  txt(ctx, 'ħω（meV）', box.x, 52, DIM, 12);
+  txt(ctx, `要测的声子：q = ${trim(q, 3)} Å⁻¹，${R.branch === 'acoustic' ? '声学支' : '光学支'}，ħω = ${trim(r.hw, 1)} meV`, box.x, 72, INK, 12);
+  frame(ctx, box);
+  curve(ctx, box.x, box.x + box.w, (sx) => Y(chainPhonon(inv(sx), 'acoustic')), 'rgba(118,227,209,.32)', 2);
+  curve(ctx, box.x, box.x + box.w, (sx) => Y(chainPhonon(inv(sx), 'optical')), 'rgba(255,202,122,.32)', 2);
+  const reach = (branch, col) => {                        // 这份探针碰得到的 q：加粗
+    for (let i = 2; i <= 60; i += 1) if (bestScatter(R.kind, E, (qM * i) / 60, branch).ok) line(ctx, { x: X((qM * (i - 1)) / 60), y: Y(chainPhonon((qM * (i - 1)) / 60, branch)) }, { x: X((qM * i) / 60), y: Y(chainPhonon((qM * i) / 60, branch)) }, col, 5);
+  };
+  reach('acoustic', CYAN); reach('optical', AMBER);
+  line(ctx, { x: X(q), y: box.y }, { x: X(q), y: box.y + box.h }, 'rgba(244,247,250,.6)', 1.2, [5, 4]);
+  glowDot(ctx, { x: X(q), y: Y(r.hw) }, 7, WHITE, 'rgba(244,247,250,.35)');
+  txt(ctx, '声学支', box.x + box.w - 10, Y(25) + 24, CYAN, 12, 'right', 600);
+  txt(ctx, '光学支', box.x + box.w - 10, Y(35) - 16, AMBER, 12, 'right', 600);
+  for (const w of [25, 50]) { line(ctx, { x: box.x - 5, y: Y(w) }, { x: box.x, y: Y(w) }, 'rgba(151,184,205,.5)', 1); txt(ctx, String(w), box.x - 10, Y(w) + 4, DIM, 12, 'right'); }
+  txt(ctx, '0', box.x, box.y + box.h + 22, DIM, 12, 'center'); txt(ctx, `${trim(qM, 3)} Å⁻¹`, box.x + box.w, box.y + box.h + 22, DIM, 12, 'center');
+  txt(ctx, '粗线：这份探针碰得到的 q　细线：碰不到的', box.x + box.w, box.y + box.h + 44, INK, 12, 'right');
+  // 右：散射三角形 k⃗_i = k⃗_f + Q⃗（Q⃗ = q⃗ + G⃗）：顶点 O 在下，两条边张角 θ
+  const ki = probeWavevector(R.kind, E), kf = r.E_f > 0 ? probeWavevector(R.kind, r.E_f) : 0, th = (r.theta * PI) / 180;
+  txt(ctx, '散射三角形 k⃗_i = k⃗_f + Q⃗，其中 Q⃗ = q⃗ + G⃗', 480, 250, INK, 13, 'left', 600);
+  if (r.ok) {
+    const O = { x: 670, y: 424 };
+    const fit = Math.min(320 / Math.max(1e-12, (ki + kf) * Math.sin(th / 2)), 118 / Math.max(1e-12, Math.max(ki, kf) * Math.cos(th / 2)));
+    const A = { x: O.x - ki * fit * Math.sin(th / 2), y: O.y - ki * fit * Math.cos(th / 2) }, C = { x: O.x + kf * fit * Math.sin(th / 2), y: O.y - kf * fit * Math.cos(th / 2) };
+    arrow(ctx, O, A, CYAN, 2.6); arrow(ctx, O, C, BLUE, 2.6); arrow(ctx, C, A, AMBER, 2.6);
+    txt(ctx, 'k⃗_i', O.x + (A.x - O.x) * 0.55 - 12, O.y + (A.y - O.y) * 0.55 + 4, CYAN, 12, 'right', 600);
+    txt(ctx, 'k⃗_f', O.x + (C.x - O.x) * 0.55 + 12, O.y + (C.y - O.y) * 0.55 + 4, BLUE, 12, 'left', 600);
+    txt(ctx, `Q⃗　θ = ${trim(r.theta, 1)}°`, (A.x + C.x) / 2, Math.min(A.y, C.y) - 10, AMBER, 12, 'center', 600);
+    txt(ctx, `出射 ${probeE(R.kind, r.E_f)}，k = ${sci(kf)} Å⁻¹`, 480, 470, BLUE, 12);
+  } else {
+    // 凑不出三角形：蓝圈是出射波矢的终点能到的地方，琥珀圈是离入射终点恰好 Q⃗ 的点，两个圈碰不到
+    const O = { x: 560, y: 386 }, fit = 62 / Math.max(ki, kf, Math.abs(r.Q), 1e-12), A = { x: O.x - ki * fit * 0.3, y: O.y - ki * fit * 0.954 };
+    arrow(ctx, O, A, CYAN, 2.6);
+    txt(ctx, 'k⃗_i', A.x - 10, A.y + 4, CYAN, 12, 'right', 600);
+    const dashRing = (c, rad, col) => { if (rad > 0.5) { ctx.save(); ctx.strokeStyle = col; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, TAU); ctx.stroke(); ctx.restore(); } };
+    if (kf > 0) { dashRing(O, kf * fit, 'rgba(140,183,255,.7)'); dashRing(A, Math.abs(r.Q) * fit, 'rgba(255,202,122,.85)'); }
+    txt(ctx, r.reason === 'energy' ? `入射能量 ${probeE(R.kind, E)} 比声子的 ${trim(r.hw, 1)} meV 还低：造不出这个声子` : '蓝圈和琥珀圈碰不到：凑不出三角形', 480, 470, RED, 12, 'left', 600);
+  }
+  const [head, lines] = PROBE_NOTE[R.kind];
+  txt(ctx, head, 480, 84, CYAN, 13, 'left', 600);
+  lines.forEach((s, i) => txt(ctx, s, 480, 108 + i * 22, INK, 12));
+  txt(ctx, `能碰到这支格波的 ${pctTxt(frac, 1)}　　能量变化 ΔE/E = ${sci(r.hw / E)}`, 480, 214, AMBER, 12, 'left', 600);
+  txt(ctx, `入射 ${probeE(R.kind, E)}，k = ${sci(ki)} Å⁻¹`, 480, 446, CYAN, 12);
+}
+
 // ---------- 右侧读数 ----------
 function updateAliasPanel() {
   const A = state.alias, p = aliasPair(A.q), om = p.omega;
@@ -749,8 +951,68 @@ function updateDerivePanel() {
   $('#lattDeriveDoneText').textContent = `你把${spec.title}推了一遍${d.dirty ? '，中途有选错的地方，记为待复习' : '，一次都没有选错'}。可以换另一条链再推，或者到下面答题。`;
 }
 
+function updateBzPanel() {
+  const B = state.bz, c = reciprocalCell(B.type), all = B.reveal || c.groups.every((g) => B.counted[g.kind]), omega = cellVolume(primitiveVectors(B.type, 1));
+  $('#lattBzType').value = B.type;
+  $$('#lattView [data-bz-kind]').forEach((b) => { const on = !!B.counted[b.dataset.bzKind]; b.classList.toggle('hidden', !c.groups.some((g) => g.kind === b.dataset.bzKind)); b.classList.toggle('active', on); });
+  $('#lattBzFacts').innerHTML = [
+    factRow('正格子', BZ_NAMES[B.type]),
+    factRow('倒格子的常规立方胞', `${BZ_RECIP[B.type]}，边长 ${c.side === 2 * PI ? '2π/a' : '4π/a'}`),
+    factRow('常规胞的体积', `${trim(c.volume / PI ** 3)} π³/a³`),
+    ...c.groups.map((g) => { const i = BZ_KIND[g.kind]; return factRow(i[0], all || B.counted[g.kind] ? i[1] : '？（去画布上点一下）'); }),
+    factRow('常规胞里的倒格点数', all ? String(trim(c.points)) : '？'),
+    factRow('第一布里渊区的体积 = 常规胞体积 ÷ 点数', all ? `${trim(bzVolume(B.type) / PI ** 3)} π³/a³` : '？'),
+    factRow('原胞体积 Ω（取自晶体模型）', omega === 1 ? 'a³' : `a³/${trim(1 / omega)}`),
+    factRow('另一条路：(2π)³/Ω', `${trim((TAU ** 3 / omega) / PI ** 3)} π³/a³${all ? '　两条路一样 ✓' : ''}`)
+  ].join('');
+}
+function updateHuangPanel() {
+  const Hh = state.huang, { s, mu, u, Pion, E, Ptot, direct } = huangState(), long = Hh.pol === 'long';
+  $('#lattHuangW').value = String(Hh.W); $('#lattHuangWOut').textContent = trim(Hh.W, 2);
+  $$('#lattView [data-latt-huang-mode]').forEach((b) => b.classList.toggle('active', b.dataset.lattHuangMode === Hh.pol));
+  $('#lattHuangZ').value = String(Hh.Z); $('#lattHuangZOut').textContent = trim(Hh.Z, 1);
+  $('#lattHuangE').value = String(Hh.eps); $('#lattHuangEOut').textContent = trim(Hh.eps, 1);
+  $('#lattHuangFacts').innerHTML = [
+    `<div class="verdict ${long ? 'cell' : 'ok'}"><b>${long ? '纵光学波：有退极化场，频率更高' : '横光学波：没有退极化场'}</b><p>${long ? '离子沿链错开，两端出现束缚电荷，产生的电场把离子往回拉——多了一份恢复力' : '离子垂直于链振动，没有沿着传播方向的退极化场'}</p></div>`,
+    factRow('约化质量 μ = Mm/(M+m)', trim(mu, 3)),
+    factRow('相对位移 u = x₊ − x₋', signed(u, 3)),
+    factRow('W = √(μ/Ω)·u', signed(Hh.W, 2)),
+    factRow('离子极化 P离 = Z·u/Ω', signed(Pion, 3)),
+    factRow('电场 E（纵波 −P离/ε∞，横波 0）', signed(E, 3)),
+    factRow('总极化 P = b₂₁W + b₂₂E', signed(Ptot, 3)),
+    factRow('b₁₁ = −k/μ', trim(s.b11, 3)), factRow('b₁₂ = b₂₁ = Z/√(μΩ)', trim(s.b12, 3)), factRow('b₂₂ = ε∞ − 1', trim(s.b22, 3)),
+    factRow('ω_TO：黄昆方程 / 直接解牛顿方程', `${trim(s.wTO, 3)} / ${trim(direct.wTO, 3)}`),
+    factRow('ω_LO：黄昆方程 / 直接解牛顿方程', `${trim(s.wLO, 3)} / ${trim(direct.wLO, 3)}`),
+    factRow('LST：ε(0)/ε∞ 对 ω_LO²/ω_TO²', `${trim(s.eps0 / s.epsInf, 3)} 对 ${trim((s.wLO ** 2) / (s.wTO ** 2), 3)}`),
+    `<p class="control-help">NaCl：ε(0)/ε(∞) = ${NACL.eps0}/${NACL.epsInf}，ν_TO = ${NACL.nuTO} THz，LST 关系预言 ν_LO ≈ ${trim(lstPredictLO(), 1)} THz。</p>`
+  ].join('');
+}
+function updateProbePanel() {
+  const { R, cfg, E, q, r, frac } = probeState(), kE = $('#lattProbeE');
+  $('#lattProbeKind').value = R.kind;
+  kE.min = String(cfg.min); kE.max = String(cfg.max); kE.step = String(cfg.step); kE.value = String(R.E);
+  $('#lattProbeEOut').textContent = `${R.E} ${cfg.unit}`;
+  const qEl = $('#lattProbeQ');                              // 可见光只碰得到 q ≈ 0：滑块改成在 0 附近细调
+  qEl.min = R.kind === 'light' ? '0.001' : '0.05'; qEl.step = R.kind === 'light' ? '0.001' : '0.01';
+  qEl.value = String(R.q); $('#lattProbeQOut').textContent = `${trim(q, 4)} Å⁻¹`;
+  $$('#lattView [data-latt-probe-branch]').forEach((b) => b.classList.toggle('active', b.dataset.lattProbeBranch === R.branch));
+  const why = { energy: '入射探针的能量比这个声子还低，造不出它', triangle: '动量对不上：k⃗_i、k⃗_f 和 q⃗ + G⃗ 凑不出一个三角形' }[r.reason] || '';
+  $('#lattProbeFacts').innerHTML = [
+    `<div class="verdict ${r.ok ? 'ok' : 'bad'}"><b>${r.ok ? '能测到这个声子' : '测不到这个声子'}</b><p>${r.ok ? `出射时能量少了一份 ħω = ${trim(r.hw, 1)} meV；晶格接走动量 q⃗ + G⃗，这里 G = ${trim(r.G, 3)} Å⁻¹` : why}</p></div>`,
+    factRow('探针', cfg.name),
+    factRow('入射能量', probeE(R.kind, E)),
+    factRow('入射波数 k', `${sci(probeWavevector(R.kind, E))} Å⁻¹`),
+    factRow('要测的声子 q', `${trim(q, 3)} Å⁻¹`),
+    factRow('声子的能量 ħω', `${trim(r.hw, 1)} meV`),
+    factRow('出射能量', r.E_f > 0 ? probeE(R.kind, r.E_f) : '不够'),
+    factRow('能量变化 ΔE/E', sci(r.hw / E)),
+    factRow('散射角 θ（出射方向偏转了多少）', r.ok ? `${trim(r.theta, 1)}°` : '—'),
+    factRow(`这份探针能碰到的 q 占${R.branch === 'acoustic' ? '声学支' : '光学支'}的比例`, pctTxt(frac, 1))
+  ].join('');
+}
+
 // ---------- 总调度 ----------
-const MODES = { alias: drawAlias, ring: drawRing, filter: drawFilter, diatomic: drawDiatomic, branches: drawBranches, harmonic: drawHarmonic, derive: drawDerive };
+const MODES = { alias: drawAlias, ring: drawRing, filter: drawFilter, diatomic: drawDiatomic, branches: drawBranches, harmonic: drawHarmonic, bzvol: drawBzvol, huang: drawHuang, probe: drawProbe, derive: drawDerive };
 const TITLES = {
   alias: ['两种波长 · 同一组原子位移，两个不同的波数', 'q 和 q + 2π/a 画出的两条曲线，在每一个原子上完全重合。把曲线藏起来，你还分得清吗？'],
   ring: ['周期边界条件 · 把链弯成一个环', '首尾相接后，波绕一圈回到起点必须刚好接上：只有整数的 l 才行，于是 q 只能取分立的值。'],
@@ -758,6 +1020,9 @@ const TITLES = {
   diatomic: ['双原子链 · 声学支与光学支', '两种原子质量不同，色散曲线断成两支，中间隔出一段频率隙。拖动标记，看每一种原子各自动多少。'],
   branches: ['3n 支 · 数一数原胞里的原子', '先在左边逐个点原子，数出一个原胞里有几个原子；数对了，右边 3n 支格波就数得出来。'],
   harmonic: ['简谐近似 · 势阱底部换成抛物线', '在平衡位置附近，原子间势能可以用抛物线代替。能量只能按 ħω 一级一级地变化——那一份能量就是声子。'],
+  bzvol: ['布里渊区 · 数一数倒格点，算一算体积', '每个布里渊区正好分到一个倒格点。先在常规胞里把三类点数清楚，再用两条路算布里渊区的体积。'],
+  huang: ['长光学波 · 黄昆方程', '长光学波里正负离子反向振动。离子的位移产生极化，纵波还伴随一个退极化电场——所以纵波的频率比横波高。'],
+  probe: ['实验测定 · 用什么探针去量格波', '要同时量出声子的能量和动量，探针的这两样都得和声子差不多。换一换探针，看哪些 q 碰得到。'],
   derive: ['推导闯关 · 两条色散关系自己推', '每一步三个选项，选对了才往下走。两条链各七步：单原子链、双原子链。']
 };
 // 「已动手」按模式记到笔记登记表对应的知识点
@@ -765,7 +1030,7 @@ function notesOf(mode) {
   if (mode === 'filter') return state.filter.kind === 'mono' ? ['c3-06'] : ['c3-09'];
   if (mode === 'alias') return state.alias.only ? ['c3-03', 'c3-04'] : ['c3-03'];
   if (mode === 'derive') return state.dv.track === 'mono' ? ['c3-02'] : ['c3-09'];
-  return { ring: ['c3-05'], diatomic: ['c3-09'], branches: ['c3-10'], harmonic: ['c3-01'] }[mode] || [];
+  return { ring: ['c3-05'], diatomic: ['c3-09'], branches: ['c3-10'], harmonic: ['c3-01'], bzvol: ['c3-11'], huang: ['c3-12'], probe: ['c3-13'] }[mode] || [];
 }
 function draw() {
   if (state.ctx) MODES[state.mode](state.ctx);
@@ -787,6 +1052,9 @@ function overlayText() {
     return shown ? `3n = ${3 * n} 支` : `原胞里有几个原子？`;
   }
   if (m === 'harmonic') return `εₙ = ${trim(levelEnergy(state.harm.n), 2)} D`;
+  if (m === 'bzvol') { const B = state.bz, c = reciprocalCell(B.type); return B.reveal || c.groups.every((g) => B.counted[g.kind]) ? `${trim(c.points)} 个倒格点` : '几个倒格点？'; }
+  if (m === 'huang') return `ω_LO/ω_TO = ${trim(huangState().s.wLO / huangState().s.wTO, 3)}`;
+  if (m === 'probe') return probeState().r.ok ? '能测到' : '测不到';
   return `${Math.min(state.dv.step + 1, 7)} / 7 步`;
 }
 function updateModeUI() {
@@ -800,7 +1068,7 @@ function updateModeUI() {
 }
 function apply(touch = false) {
   solveFilter();
-  updateAliasPanel(); updateRingPanel(); updateFilterPanel(); updateDiPanel(); updateBrPanel(); updateHPanel(); updateDerivePanel();
+  updateAliasPanel(); updateRingPanel(); updateFilterPanel(); updateDiPanel(); updateBrPanel(); updateHPanel(); updateDerivePanel(); updateBzPanel(); updateHuangPanel(); updateProbePanel();
   updateModeUI();
   requestDraw();
   if (touch) labTouch(...notesOf(state.mode));
@@ -877,6 +1145,10 @@ export function initLattLab() {
       const wAt = ((BOX_DI.y + BOX_DI.h - pt.y) / BOX_DI.h) * wMax;
       D.q = q;
       D.branch = Math.abs(diatomicMode(q, 'acoustic', 1, D.M).omega - wAt) <= Math.abs(diatomicMode(q, 'optical', 1, D.M).omega - wAt) ? 'acoustic' : 'optical';
+    } else if (drag.mode === 'probe' && pt.x > PROBE_BOX.x - 20 && pt.x < PROBE_BOX.x + PROBE_BOX.w + 20 && pt.y > PROBE_BOX.y - 30 && pt.y < PROBE_BOX.y + PROBE_BOX.h + 30) {
+      const R = state.probe, qq = chainQMax() * clamp((pt.x - PROBE_BOX.x) / PROBE_BOX.w, 0, 1), wAt = ((PROBE_BOX.y + PROBE_BOX.h - pt.y) / PROBE_BOX.h) * PROBE_W;
+      R.q = clamp((pt.x - PROBE_BOX.x) / PROBE_BOX.w, 0, 1);
+      R.branch = Math.abs(chainPhonon(qq, 'acoustic') - wAt) <= Math.abs(chainPhonon(qq, 'optical') - wAt) ? 'acoustic' : 'optical';
     } else return;
     apply();
   };
@@ -884,7 +1156,8 @@ export function initLattLab() {
     const pt = local(e), m = state.mode;
     if (m === 'branches' && tapAtom(pt)) return;          // 点一下就生效的：数原子、点能级
     if (m === 'harmonic' && tapLevel(pt)) return;
-    if (m !== 'alias' && m !== 'filter' && m !== 'diatomic') return;
+    if (m === 'bzvol' && tapBzSite(pt)) return;
+    if (m !== 'alias' && m !== 'filter' && m !== 'diatomic' && m !== 'probe') return;
     drag = { mode: m, from: pt, q: state.alias.q, moved: 0 };
     canvas.setPointerCapture(e.pointerId);
     moveDrag(pt);
@@ -953,9 +1226,32 @@ export function initLattLab() {
     Object.assign(state.br, { idx: 0, N: 8, tapped: {}, reveal: false, pol: 'long' });
     Object.assign(state.harm, { n: 1, parabola: false }); resetBall();
     Object.assign(state.dv, { track: 'mono', step: 0, solved: false, dirty: false, bad: null, explain: '', finished: {} });
+    Object.assign(state.bz, { type: 'bcc', counted: {}, reveal: false });
+    Object.assign(state.huang, { W: 0.6, pol: 'long', Z: 1, eps: 2.5 });
+    Object.assign(state.probe, { kind: 'neutron', E: 40, q: 0.6, branch: 'acoustic' });
     state.paused = false; $('#lattPause').textContent = '❚❚ 暂停';
     setLattMode('alias');
   });
+  // 布里渊区
+  $('#lattBzType').addEventListener('change', (e) => { Object.assign(state.bz, { type: e.target.value, counted: {}, reveal: false }); apply(true); });
+  $$('#lattView [data-bz-kind]').forEach((b) => b.addEventListener('click', () => { state.bz.counted[b.dataset.bzKind] = true; state.bz.reveal = false; apply(true); }));
+  $('#lattBzReveal').addEventListener('click', () => { state.bz.reveal = true; apply(true); });
+  $('#lattBzAgain').addEventListener('click', () => { Object.assign(state.bz, { counted: {}, reveal: false }); apply(true); });
+  // 长光学波
+  $('#lattHuangW').addEventListener('input', (e) => { state.huang.W = Number(e.target.value); apply(true); });
+  $$('#lattView [data-latt-huang-mode]').forEach((b) => b.addEventListener('click', () => { state.huang.pol = b.dataset.lattHuangMode; apply(true); }));
+  $('#lattHuangZ').addEventListener('input', (e) => { state.huang.Z = Number(e.target.value); apply(true); });
+  $('#lattHuangE').addEventListener('input', (e) => { state.huang.eps = Number(e.target.value); apply(true); });
+  // 实验测定
+  $('#lattProbeKind').addEventListener('change', (e) => {
+    const k = e.target.value, R = state.probe;                      // 可见光换过来时直接落到它碰得到的 q ≈ 0；换走时把 q 拉回其它探针的滑块范围
+    Object.assign(R, { kind: k, E: PROBES[k].value, q: k === 'light' ? 0.002 : Math.max(0.05, R.q), branch: 'acoustic' });
+    apply(true);
+  });
+  $('#lattProbeE').addEventListener('input', (e) => { state.probe.E = Number(e.target.value); apply(true); });
+  $('#lattProbeQ').addEventListener('input', (e) => { state.probe.q = Number(e.target.value); apply(true); });
+  $$('#lattView [data-latt-probe-branch]').forEach((b) => b.addEventListener('click', () => { state.probe.branch = b.dataset.lattProbeBranch; apply(true); }));
+  $('#lattProbeZone').addEventListener('click', () => { Object.assign(state.probe, { q: 1, branch: 'acoustic' }); apply(true); });
   let resizeQueued = false;
   window.addEventListener('resize', () => {
     if (resizeQueued) return;
@@ -981,5 +1277,13 @@ export function goLatt(act) {
   else if (act === 'latt-harm') { setLattMode('harmonic'); }
   else if (act === 'latt-derive-di') { startTrack('di'); setLattMode('derive'); }
   else if (act === 'latt-derive') { startTrack('mono'); setLattMode('derive'); }
+  else if (act === 'latt-bzvol') { Object.assign(state.bz, { type: 'fcc', counted: {}, reveal: false }); setLattMode('bzvol'); }
+  else if (act === 'latt-bzvol-bcc') { Object.assign(state.bz, { type: 'bcc', counted: {}, reveal: false }); setLattMode('bzvol'); }
+  else if (act === 'latt-huang' || act === 'latt-huang-trans') { Object.assign(state.huang, { W: 0.6, pol: act === 'latt-huang-trans' ? 'trans' : 'long' }); setLattMode('huang'); }
+  else if (act === 'latt-probe' || act === 'latt-probe-edge' || act === 'latt-probe-xray' || act === 'latt-probe-light') {
+    Object.assign(state.probe, { kind: act === 'latt-probe-xray' ? 'xray' : act === 'latt-probe-light' ? 'light' : 'neutron', q: act === 'latt-probe-edge' ? 1 : act === 'latt-probe-light' ? 0.002 : 0.6, branch: 'acoustic' });
+    state.probe.E = PROBES[state.probe.kind].value;
+    setLattMode('probe');
+  }
   return 'lattCanvas';
 }

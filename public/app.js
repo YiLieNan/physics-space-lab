@@ -1,20 +1,21 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.13.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.13.0';
-import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.13.0';
-import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.13.0';
-import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.13.0';
-import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.13.0';
-import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.13.0';
-import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.13.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.13.0';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.13.0';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.13.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.13.0';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.13.0';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.13.0';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.13.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.13.0';
-import { resizeCanvas } from './js/canvas-util.js?v=0.13.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.14.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.14.0';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.14.0';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.14.0';
+import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.14.0';
+import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.14.0';
+import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.14.0';
+import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.14.0';
+import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.14.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.14.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.14.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.14.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.14.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.14.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.14.0';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.14.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.14.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.14.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -33,6 +34,7 @@ const views = {
   exponential: { section: 'exponentialView', label: '指数与复指数' },
   phonon: { section: 'phononView', label: '声子与色散' },
   latt: { section: 'lattView', label: '晶格振动' },
+  thermal: { section: 'thermalView', label: '声子与热学性质' },
   band: { section: 'bandView', label: '能带与费米面' },
   formula: { section: 'formulaView', label: '公式实验台' },
   record: { section: 'recordView', label: '学习记录' }
@@ -65,6 +67,7 @@ function goTo(viewName) {
   if (viewName === 'miller') refreshMillerLayout();
   if (viewName === 'bond') refreshBondLayout();
   if (viewName === 'latt') refreshLattLayout();
+  if (viewName === 'thermal') refreshThermalLayout(); // 声子与热学性质的画布同理
   if (viewName === 'systems') refreshSymmetryLayout(); // 固体的结合、立方体对称操作的画布同理
   if (viewName === 'notes') renderNotesMap();
   if (viewName === 'record') renderRecordPage();
@@ -76,6 +79,7 @@ function goTo(viewName) {
   setPhononVisible(viewName === 'phonon');
   setBondActive(viewName === 'bond'); // 势能井的振动、结合能的滑动只在本页可见时跑
   setLattActive(viewName === 'latt'); // 晶格振动的链、环、小球同理
+  setThermalActive(viewName === 'thermal'); // 声子统计的链、热传导的粒子同理
   if (viewName === 'exponential') { resizeCanvas(exp.canvas, 900, 520); drawExp(); } // 重排清位图，切入必重画
   if (('#' + viewName) !== location.hash) history.replaceState(null, '', '#' + viewName); // 刷新后可停在当前页
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -207,6 +211,8 @@ initBondLab({ showToast });
 initBondQuiz(goBond);
 initLattLab({ showToast });
 initLattQuiz(goLatt);
+initThermalLab();
+initThermalQuiz(goThermal);
 initSymmetryLab({ showToast });
 initSymmetryQuiz(goSym);
 // 原胞手术台 / 晶向与晶面页「→ 去验证」：先切页，再把实验调到题目对应的状态
@@ -228,6 +234,11 @@ function goBond(act) {
 function goLatt(act) {
   if (document.getElementById('lattView')?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="latt"]')?.click();
   document.getElementById(goLattLab(act))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+// 声子与热学性质页「→ 去验证」：先切页，再把实验调到题目对应的状态
+function goThermal(act) {
+  if (document.getElementById('thermalView')?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="thermal"]')?.click();
+  document.getElementById(goThermalLab(act))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 // 晶系页「→ 去验证」：把立方体调到题目说的那一转
 function goSym(act) {
@@ -308,7 +319,7 @@ $('#expHint')?.addEventListener('click', () => {
   box.hidden = false;
 });
 
-// 首页学习进度：概念掌握度聚合（17 个概念节点，随模块扩展自动纳入）
+// 首页学习进度：概念掌握度聚合（随模块扩展自动纳入）
 function renderOverviewProgress() {
   const mastery = getMastery();
   const find = (c) => mastery.find((m) => m.concept === c) || { solved: 0, total: 0 };
@@ -322,7 +333,8 @@ function renderOverviewProgress() {
     { id: 'pathStatusDiff', concepts: ['布拉格衍射', '结构因子与消光'] },
     { id: 'pathStatusSystems', concepts: ['晶系与布拉维', '对称操作'] },
     { id: 'pathStatusBond', concepts: ['结合能', '势能与作用力', '离子晶体结构', '马德隆常数', '离子晶体结合能', '共价结合', '金属结合', '范德瓦耳斯结合', '负电性'] },
-    { id: 'pathStatusLatt', concepts: ['两种波长', '周期边界', '滤波器', '双原子链', '3n 支', '简谐近似', '声子', '长声学波', '三维布里渊区'] }
+    { id: 'pathStatusLatt', concepts: ['两种波长', '周期边界', '滤波器', '双原子链', '3n 支', '简谐近似', '声子', '长声学波', '三维布里渊区', '布里渊区体积', '长光学波', '实验测定'] },
+    { id: 'pathStatusThermal', concepts: ['声子统计', '模式密度', '热容', '倒逆过程', '热传导', '热膨胀'] }
   ].map((n) => {
     const st = n.concepts.reduce((a, c) => a + find(c).solved, 0);
     const tt = n.concepts.reduce((a, c) => a + find(c).total, 0);
@@ -423,6 +435,7 @@ function routeGo(act) {
   if (a.startsWith('miller')) return goMiller(a);
   if (a.startsWith('bond')) return goBond(a);
   if (a.startsWith('latt-')) return goLatt(a);
+  if (a.startsWith('thermal-')) return goThermal(a);
   if (a.startsWith('systems-sym')) return goSym(act);
   return goVerify(a); // 晶格页四视图（compare/neighbors/reciprocal/stacking）
 }
@@ -479,7 +492,8 @@ function buildAIContext() {
   else if (visible('bandView')) ctx.push(`页面=能带与费米面；带宽=${pick('bandWidthValue')}；E_F=${pick('bandEFValue')}；填充率=${pick('bandFillValue')}`);
   else if (visible('formulaView')) ctx.push(`页面=公式实验台（傅里叶合成）；最高谐波=${pick('fourierNValue')}`);
   else if (visible('bondView')) ctx.push(`页面=固体的结合；模式=${pick('bondStageTitle')}；读数=${pick('bondOverlay')}；势能井 r=${pick('wellR')}、rₘ=${pick('wellRm')}、抗张强度=${pick('wellTensile')}；马德隆精确值=${pick('madExact')}；结合能=${pick('enFacts')}；配位数=${pick('covFacts')}`);
-  else if (visible('lattView')) ctx.push(`页面=晶格振动（笔记第三章 p17–29）；模式=${pick('lattStageTitle')}；读数=${pick('lattOverlay')}；${[...document.querySelectorAll('#lattView [data-latt-panel]')].find((p) => !p.classList.contains('hidden'))?.textContent || ''}`);
+  else if (visible('lattView')) ctx.push(`页面=晶格振动（笔记第三章 p17–33）；模式=${pick('lattStageTitle')}；读数=${pick('lattOverlay')}；${[...document.querySelectorAll('#lattView [data-latt-panel]')].find((p) => !p.classList.contains('hidden'))?.textContent || ''}`);
+  else if (visible('thermalView')) ctx.push(`页面=声子与热学性质（笔记第三章 p22–23、28、30–33）；模式=${pick('thStageTitle')}；读数=${pick('thOverlay')}；${[...document.querySelectorAll('#thermalView [data-th-panel]')].find((p) => !p.classList.contains('hidden'))?.textContent || ''}`);
   else if (visible('systemsView')) ctx.push(`页面=晶系与布拉维（七大晶系/14 种布拉维格子速查表 + 立方体对称操作收集）；${pick('symOverlay')}；当前判定=${pick('symVerdict')}`);
   else if (visible('diffView')) ctx.push(`页面=衍射与布拉格；λ=${pick('dgLambdaValue')}；a=${pick('dgAValue')}；当前2θ=${pick('dgThetaValue')}；结构=${document.getElementById('dgStruct')?.value || 'nacl'}`);
   else if (visible('cellView')) ctx.push(`页面=原胞手术台；盒子判定=${pick('cellVerdict')}；WS 形状=${pick('ws3Shape')}；三维格子=${document.getElementById('ws3Bravais')?.value || 'bcc'}`);

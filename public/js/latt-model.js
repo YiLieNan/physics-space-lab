@@ -2,7 +2,7 @@
 // 约定：单原子链 a = 1 是原子间距；双原子链 a = 1 是最近邻间距（一个原胞 = 2a）；力常数 β；轻原子 m；重原子 M。
 // 单原子链  ω² = (2β/m)(1 − cos q) = (4β/m) sin²(q/2)，第一布里渊区 −π/a < q ≤ π/a
 // 双原子链  ω² = β(m+M)/(mM) · [1 ± √(1 − 4mM sin²q/(m+M)²)]，第一布里渊区 −π/2a < q ≤ π/2a
-import { crystals, primitiveVectors, cellVectors, cellVolume } from './crystal-model.js?v=0.13.0';
+import { crystals, primitiveVectors, cellVectors, cellVolume } from './crystal-model.js?v=0.14.0';
 
 const TAU = Math.PI * 2;
 
@@ -215,4 +215,120 @@ export const levelEnergy = (n, hbarOmega = 0.1) => (n + 0.5) * hbarOmega;
 export function notesExample(m = 5 * 1.67e-27, ratio = 4, beta = 15) {
   const L = diatomicLimits(m, ratio * m, beta);
   return { acousticMax: L.wAMax, opticalMin: L.wOMin, opticalMax: L.wOMax };
+}
+
+// ---------- 布里渊区的体积（笔记 p28） ----------
+// 倒格子的常规胞：边长，以及里面有几个倒格点（角上的算 1/8、面上的算 1/2、体内的算 1）。
+// 简单立方 ↔ 简单立方（边长 2π/a）；体心立方 ↔ 面心立方、面心立方 ↔ 体心立方（边长 4π/a）。只支持这三种
+export function reciprocalCell(type) {
+  if (!['sc', 'bcc', 'fcc'].includes(type)) throw new RangeError('Only sc / bcc / fcc are supported');
+  const side = type === 'sc' ? 2 * Math.PI : 4 * Math.PI;
+  const groups = [{ kind: 'corner', n: 8, share: 1 / 8 }];
+  if (type === 'bcc') groups.push({ kind: 'face', n: 6, share: 1 / 2 });
+  if (type === 'fcc') groups.push({ kind: 'body', n: 1, share: 1 });
+  return { type, side, volume: side ** 3, groups, points: groups.reduce((a, g) => a + g.n * g.share, 0) };
+}
+// 布里渊区把常规胞里的倒格点一人一个分完：V_BZ = V_常规胞 / 点数
+export function bzVolume(type) {
+  const c = reciprocalCell(type);
+  return c.volume / c.points;
+}
+
+// ---------- 黄昆方程：离子晶体的长光学波（笔记 p28） ----------
+// 一维离子链的 k ≈ 0 光学模：正负离子（电荷 ±Z、约化质量 μ）之间有短程弹簧 k，原胞体积 Ω，
+// 电子云的屏蔽用 ε_∞ 表示（ε₀ 取 1）。相对位移 u = x₊ − x₋，W = √(μ/Ω)·u。
+//   Ẇ = b₁₁W + b₁₂E      （离子相对振动的动力学方程：短程恢复力 + 电场对离子的作用力）
+//   P  = b₂₁W + b₂₂E      （离子相对位移产生的极化 + 电子云的附加极化）
+// 交叉系数 b₁₂ = b₂₁ = Z/√(μΩ)：电场推离子的力和离子位移产生的极化，来自同一个电荷 Z
+export const HUANG = { Z: 1, k: 1, M: 2, m: 1, Omega: 1, epsInf: 2.5 };
+export const reducedMass = (M, m) => (M * m) / (M + m);
+export function huangCoeffs(p = HUANG) {
+  const mu = reducedMass(p.M, p.m), c = p.Z / Math.sqrt(mu * p.Omega);
+  return { b11: -p.k / mu, b12: c, b21: c, b22: p.epsInf - 1 };
+}
+// 横光学波（TO）：没有宏观电场，ω_TO² = −b₁₁。
+// 纵光学波（LO）：D = ε₀E + P = 0，E = −b₂₁W/(ε₀ + b₂₂)，ω_LO² = −b₁₁ + b₁₂b₂₁/(ε₀ + b₂₂)
+export function huangSummary(p = HUANG) {
+  const c = huangCoeffs(p);
+  const wTO2 = -c.b11, wLO2 = -c.b11 + (c.b12 * c.b21) / (1 + c.b22);
+  return { ...c, wTO: Math.sqrt(wTO2), wLO: Math.sqrt(wLO2), eps0: 1 + c.b22 - (c.b12 * c.b21) / c.b11, epsInf: 1 + c.b22 };
+}
+// 不经过黄昆方程，直接按牛顿方程算：纵模的相对位移产生退极化场 E = −P/ε_∞，多一份恢复力；横模不产生电场
+export function opticalDirect(p = HUANG) {
+  const inv = 1 / p.M + 1 / p.m;
+  return { wTO: Math.sqrt(p.k * inv), wLO: Math.sqrt((p.k + (p.Z * p.Z) / (p.Omega * p.epsInf)) * inv) };
+}
+// 相对位移 u 引起的离子极化 P = Ze·u/Ω；纵模的退极化场 E = −P/ε_∞，横模 E = 0
+export const ionicPolarization = (u, p = HUANG) => (p.Z * u) / p.Omega;
+export const depolarizationField = (P, longitudinal, p = HUANG) => (longitudinal ? -P / p.epsInf : 0);
+// 介电函数 ε(ω) = ε_∞(ω² − ω_LO²)/(ω² − ω_TO²)：在 ω_TO 处发散（横光学波），在 ω_LO 处过零（纵光学波）
+export function huangEpsilon(w, s = huangSummary(HUANG)) {
+  return s.epsInf * ((w * w - s.wLO * s.wLO) / (w * w - s.wTO * s.wTO));
+}
+// LST 关系：ω_LO²/ω_TO² = ε(0)/ε(∞)。NaCl 的实验值（维基百科 Lyddane–Sachs–Teller relation 条目）
+export const NACL = { eps0: 5.9, epsInf: 2.25, nuTO: 4.9 };
+export const lstPredictLO = (d = NACL) => d.nuTO * Math.sqrt(d.eps0 / d.epsInf);
+
+// ---------- 声子测量台：测定振动谱的实验方法（笔记 p29） ----------
+// 基本常数（CODATA 2018）：中子质量、普朗克常量、电子电荷；ħc = 1973.269804 eV·Å；hc = 1239.841984 eV·nm
+export const NEUTRON_MASS = 1.674927498e-27, HBAR_SI = 1.054571817e-34, E_MEV = 1.602176634e-22;
+export const HBAR_C = 1973.269804, HC_EV_NM = 1239.841984;
+// 能量为 E（meV）的中子的波数（Å⁻¹）和波长（Å）：E = 2.07214 k²
+export const neutronK = (E) => Math.sqrt((2 * NEUTRON_MASS * E * E_MEV) / (HBAR_SI * HBAR_SI)) * 1e-10;
+export const neutronWavelength = (E) => (2 * Math.PI) / neutronK(E);
+// 光子：任何能量都是 E = ħck
+export const photonK = (E_eV) => E_eV / HBAR_C;
+export const photonEnergy = (lambdaNm) => HC_EV_NM / lambdaNm;
+// 模型晶体：一维双原子链，最近邻间距 2 Å（原胞 4 Å，布里渊区 ±π/4 Å⁻¹），M/m = 2，声学支最高 ħω = 25 meV
+export const MODEL_CHAIN = { a: 2, scale: 25, M: 2 };
+export const chainQMax = (c = MODEL_CHAIN) => Math.PI / (2 * c.a);
+export const chainG = (c = MODEL_CHAIN) => (2 * Math.PI) / (2 * c.a);                 // 倒格矢 2π/(2a)
+// 产生一个波数 q（Å⁻¹）、在 branch 支上的声子要交出的能量（meV）
+export const chainPhonon = (q, branch, c = MODEL_CHAIN) => c.scale * diatomicOmega(q * c.a, branch, 1, c.M);
+export const PROBES = {
+  neutron: { name: '中子', unit: 'meV', min: 5, max: 200, step: 1, value: 40 },
+  xray: { name: 'X 射线', unit: 'keV', min: 5, max: 20, step: 0.5, value: 10 },
+  light: { name: '可见光', unit: 'nm', min: 400, max: 700, step: 5, value: 532 }
+};
+// 把滑块读数换成入射能量（meV）
+export function probeEnergy(probe, value) {
+  if (probe === 'xray') return value * 1e6;
+  if (probe === 'light') return photonEnergy(value) * 1e3;
+  return value;
+}
+export const probeWavevector = (probe, E_meV) => (probe === 'neutron' ? neutronK(E_meV) : photonK(E_meV / 1e3));
+// 单声子散射：入射粒子（E_i、k⃗_i）产生一个声子（q 沿链方向、ħω），自己变成（E_f、k⃗_f）。
+// 能量守恒 E_f = E_i − ħω；动量守恒 k⃗_f = k⃗_i − (q + G)·x̂，G 是链方向的倒格矢（0 或 ±2π/2a）。
+// 返回为了让三角形闭合，入射方向要和链成多大角度 φ、散射角 θ 是多少；凑不出来就是这一对 (E_i, q, G) 做不到
+export function scatter(probe, E_i, q, branch = 'acoustic', G = 0, c = MODEL_CHAIN) {
+  const hw = chainPhonon(q, branch, c), E_f = E_i - hw, Q = q + G;
+  const k_i = probeWavevector(probe, E_i), k_f = E_f > 0 ? probeWavevector(probe, E_f) : 0;
+  const out = { probe, E_i, E_f, hw, q, branch, G, Q, k_i, k_f, cosPhi: NaN, cosTheta: NaN, phi: NaN, theta: NaN, ok: false, reason: '' };
+  if (E_f <= 0) { out.reason = 'energy'; return out; }
+  if (Math.abs(Q) < 1e-12) {                                   // 动量几乎不变：只有 ħω ≈ 0 时才行
+    out.ok = hw < 1e-9; out.reason = out.ok ? '' : 'triangle'; return out;
+  }
+  const cPhi = (k_i * k_i + Q * Q - k_f * k_f) / (2 * k_i * Q), cTheta = (k_i * k_i + k_f * k_f - Q * Q) / (2 * k_i * k_f);
+  out.cosPhi = cPhi; out.cosTheta = cTheta;
+  if (cPhi < -1 - 1e-9 || cPhi > 1 + 1e-9 || cTheta < -1 - 1e-9 || cTheta > 1 + 1e-9) { out.reason = 'triangle'; return out; }
+  out.phi = (Math.acos(Math.max(-1, Math.min(1, cPhi))) * 180) / Math.PI;
+  out.theta = (Math.acos(Math.max(-1, Math.min(1, cTheta))) * 180) / Math.PI;
+  out.ok = true;
+  return out;
+}
+// 自动挑一个能用的倒格矢：先试 G = 0，再试 ±2π/2a
+export function bestScatter(probe, E_i, q, branch = 'acoustic', c = MODEL_CHAIN) {
+  for (const G of [0, -chainG(c), chainG(c)]) { const r = scatter(probe, E_i, q, branch, G, c); if (r.ok) return r; }
+  return scatter(probe, E_i, q, branch, 0, c);
+}
+// 这个探针、这个能量，能碰到这支格波的多大一段（q 从 0 到布里渊区边界）
+// n 是取样点数：可见光只碰得到 q ≈ 0 的一小段，要取密一点才看得出比例
+export function reachableFraction(probe, E_i, branch = 'acoustic', c = MODEL_CHAIN, n = 60) {
+  const qMax = chainQMax(c); let ok = 0;
+  for (let i = 1; i <= n; i += 1) if (bestScatter(probe, E_i, (qMax * i) / n, branch, c).ok) ok += 1;
+  return ok / n;
+}
+// 这个探针在这一对 (E_i, q) 上能定准什么：frac = 能碰到的 q 占这支格波的多大一段，rel = 能量变化的占比 ħω/E_i
+export function probeVerdict(probe, E_i, r, c = MODEL_CHAIN) {
+  return { frac: reachableFraction(probe, E_i, r.branch, c), rel: r.hw / E_i, kind: probe };
 }

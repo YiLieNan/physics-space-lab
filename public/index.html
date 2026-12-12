@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.13.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.14.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -31,6 +31,7 @@
         <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span></button>
         <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span></button>
         <button class="nav-item" data-view="latt"><span class="nav-icon">〰</span><span>晶格振动</span></button>
+        <button class="nav-item" data-view="thermal"><span class="nav-icon">♨</span><span>声子与热学性质</span></button>
         <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span></button>
       </nav>
 
@@ -128,7 +129,12 @@
           <button class="path-card" data-jump="latt">
             <div class="path-status planned" id="pathStatusLatt">未开始</div>
             <h3>晶格振动</h3><p>两种波长、周期边界、双原子链与滤波器：格波怎么振动、哪些频率传得过去</p>
-            <div class="path-footer"><span>9 个概念 · 预计 40 分钟</span><span class="arrow">→</span></div>
+            <div class="path-footer"><span>12 个概念 · 预计 55 分钟</span><span class="arrow">→</span></div>
+          </button>
+          <button class="path-card" data-jump="thermal">
+            <div class="path-status planned" id="pathStatusThermal">未开始</div>
+            <h3>声子与热学性质</h3><p>声子统计、模式密度、爱因斯坦与德拜的热容、热传导与热膨胀</p>
+            <div class="path-footer"><span>6 个概念 · 预计 35 分钟</span><span class="arrow">→</span></div>
           </button>
         </div>
 
@@ -601,7 +607,7 @@
       </section>
 
       <section class="page-section hidden" id="lattView">
-        <div class="section-intro compact-intro slim"><div><h1>晶格振动</h1></div><p class="intro-line">把链弯成环收集分立的波数、给双原子链通上驱动看哪些频率传得过去、自己把两条色散关系一步一步推出来。</p><div class="model-chip">笔记第 17–29 页</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>晶格振动</h1></div><p class="intro-line">把链弯成环收集分立的波数、给双原子链通上驱动看哪些频率传得过去、在常规胞里数倒格点、用中子去碰一碰晶格，再把两条色散关系一步一步自己推出来。</p><div class="model-chip">笔记第 17–33 页</div></div>
         <div class="lab-grid">
           <aside class="control-rail panel">
             <div class="panel-head"><div><h3>怎么玩</h3></div><button class="reset-button" id="resetLatt">重置</button></div>
@@ -640,6 +646,25 @@
               <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="lattHParabola" /><span class="toggle-switch"></span><span>把真实势换成抛物线</span></label></div></div>
               <p class="control-help">能量以离解能 D 为单位，相邻能级的间隔 ħω = 0.1 D。</p>
             </div>
+            <div data-latt-ctrl="bzvol" class="hidden">
+              <div class="control-group"><label for="lattBzType">哪种晶体</label><select id="lattBzType"><option value="bcc" selected>体心立方（钠、铁）</option><option value="fcc">面心立方（铜、铝）</option><option value="sc">简单立方（钋）</option></select></div>
+              <div class="control-group"><label>或者直接算一类点</label><div class="preset-row"><button class="stage-action" data-bz-kind="corner">角上的点</button><button class="stage-action" data-bz-kind="face">面心的点</button><button class="stage-action" data-bz-kind="body">体心的点</button></div></div>
+              <div class="control-group preset-row"><button class="stage-action" id="lattBzReveal">直接告诉我答案</button><button class="stage-action" id="lattBzAgain">重新数</button></div>
+              <p class="control-help">到画布上点空心圈：虚线圈是被立方体挡住的倒格点，同样算数。</p>
+            </div>
+            <div data-latt-ctrl="huang" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="lattHuangW">正负离子的相对位移（W = √(μ/Ω)·u）</label><output id="lattHuangWOut"></output></div><input type="range" id="lattHuangW" min="0.2" max="1.5" step="0.01" value="0.6" /><p class="control-help">看链怎么动：长光学波里正负离子反向振动，质心不动。</p></div>
+              <div class="control-group"><label>离子的位移方向</label><div class="preset-row"><button class="stage-action" data-latt-huang-mode="long">纵波（沿着链）</button><button class="stage-action" data-latt-huang-mode="trans">横波（垂直链）</button></div></div>
+              <div class="control-group"><div class="range-label"><label for="lattHuangZ">有效电荷 Z</label><output id="lattHuangZOut"></output></div><input type="range" id="lattHuangZ" min="0.2" max="2" step="0.05" value="1" /></div>
+              <div class="control-group"><div class="range-label"><label for="lattHuangE">电子的介电贡献 ε∞</label><output id="lattHuangEOut"></output></div><input type="range" id="lattHuangE" min="1" max="5" step="0.1" value="2.5" /><p class="control-help">Z 和 ε∞ 与右侧的黄昆方程用同一套无量纲单位。</p></div>
+            </div>
+            <div data-latt-ctrl="probe" class="hidden">
+              <div class="control-group"><label for="lattProbeKind">用哪种探针</label><select id="lattProbeKind"><option value="neutron" selected>中子</option><option value="xray">X 射线</option><option value="light">可见光</option></select></div>
+              <div class="control-group"><div class="range-label"><label for="lattProbeE">探针的能量（可见光是波长）</label><output id="lattProbeEOut"></output></div><input type="range" id="lattProbeE" min="5" max="200" step="1" value="40" /><p class="control-help">模型链的晶格常数 a = 2 Å，声学支最高 25 meV。</p></div>
+              <div class="control-group"><div class="range-label"><label for="lattProbeQ">要测的声子波数 q</label><output id="lattProbeQOut"></output></div><input type="range" id="lattProbeQ" min="0.05" max="1" step="0.01" value="0.6" /><p class="control-help">也可以在色散图里拖动：横着定 q，竖着定声学支还是光学支。</p></div>
+              <div class="control-group"><label>测哪一支</label><div class="preset-row"><button class="stage-action" data-latt-probe-branch="acoustic">声学支</button><button class="stage-action" data-latt-probe-branch="optical">光学支</button></div></div>
+              <div class="control-group preset-row"><button class="stage-action" id="lattProbeZone">跳到区边界</button></div>
+            </div>
             <div data-latt-ctrl="derive" class="hidden">
               <div class="control-group"><label>推哪一条链</label><div class="preset-row"><button class="stage-action" data-latt-track="mono">单原子链</button><button class="stage-action" data-latt-track="di">双原子链</button></div></div>
               <div class="control-group preset-row"><button class="stage-action" id="lattDeriveRestart">从头再推一遍</button></div>
@@ -647,10 +672,10 @@
           </aside>
           <div class="stage-col panel">
             <div class="stage-top"><div><h3 id="lattStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="lattPause">❚❚ 暂停</button></div></div>
-            <div class="explore-tabs" role="group" aria-label="训练方式"><button data-latt-mode="alias" class="active" aria-pressed="true">两种波长</button><button data-latt-mode="ring" aria-pressed="false">周期边界</button><button data-latt-mode="filter" aria-pressed="false">滤波器</button><button data-latt-mode="diatomic" aria-pressed="false">双原子链</button><button data-latt-mode="branches" aria-pressed="false">3n 支</button><button data-latt-mode="harmonic" aria-pressed="false">简谐近似</button><button data-latt-mode="derive" aria-pressed="false">推导闯关</button></div>
+            <div class="explore-tabs" role="group" aria-label="训练方式"><button data-latt-mode="harmonic" aria-pressed="false">简谐近似</button><button data-latt-mode="alias" class="active" aria-pressed="true">两种波长</button><button data-latt-mode="ring" aria-pressed="false">周期边界</button><button data-latt-mode="filter" aria-pressed="false">滤波器</button><button data-latt-mode="diatomic" aria-pressed="false">双原子链</button><button data-latt-mode="branches" aria-pressed="false">3n 支</button><button data-latt-mode="bzvol" aria-pressed="false">布里渊区</button><button data-latt-mode="huang" aria-pressed="false">长光学波</button><button data-latt-mode="probe" aria-pressed="false">实验测定</button><button data-latt-mode="derive" aria-pressed="false">推导闯关</button></div>
             <div class="stage-body">
               <div class="canvas-col">
-                <div class="canvas-wrap three-d-canvas-wrap"><canvas id="lattCanvas" width="880" height="520" tabindex="0" role="img" aria-label="晶格振动模型：两种波长、首尾相接的环、受驱动的链、双原子链的色散、3n 支格波、简谐近似的势阱与推导闯关"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="lattOverlay"></span></div></div>
+                <div class="canvas-wrap three-d-canvas-wrap"><canvas id="lattCanvas" width="880" height="520" tabindex="0" role="img" aria-label="晶格振动模型：简谐近似的势阱、两种波长、首尾相接的环、受驱动的链、双原子链的色散、3n 支格波、数倒格点、长光学波与实验测定、推导闯关"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="lattOverlay"></span></div></div>
                 <p class="model-status" id="lattNote"></p>
               </div>
               <aside class="mode-rail" aria-live="polite">
@@ -686,6 +711,22 @@
                   <div class="insight-divider"></div>
                   <p class="control-help">N 个原子耦合在一起的振动，可以重新组合成 3N 个互不相干的简谐振子（简正坐标）；每一支格波就是一个简正模。</p>
                 </div>
+                <div class="mode-panel hidden" data-latt-panel="bzvol">
+                  <div class="mode-head"><h4>数数账本</h4></div>
+                  <div id="lattBzFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">倒格子的常规立方胞里有几个倒格点，它就装了几个原胞的体积。所以每个布里渊区恰好对应一个原胞——和正空间里「一个原胞一个格点」是一回事。</p>
+                </div>
+                <div class="mode-panel hidden" data-latt-panel="huang">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="lattHuangFacts"></div>
+                </div>
+                <div class="mode-panel hidden" data-latt-panel="probe">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="lattProbeFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">实验上量的是出射探针的能量损失 ħω 和动量转移 Q⃗。Q⃗ = q⃗ + G⃗，倒格矢 G⃗ 由晶格提供，所以折回第一布里渊区的 q⃗ 才是要测的声子波数。</p>
+                </div>
                 <div class="mode-panel hidden" data-latt-panel="derive">
                   <div class="mode-head"><h4>选下一步</h4></div>
                   <p class="control-help" id="lattDeriveProgress"></p>
@@ -700,6 +741,93 @@
           </div>
         </div>
         <section class="panel quiz-panel"><div class="challenge-top"><span class="challenge-state" id="lattQuizState">未开始</span></div><div id="lattQuizHost"></div></section>
+      </section>
+
+      <section class="page-section hidden" id="thermalView">
+        <div class="section-intro compact-intro slim"><div><h1>声子与热学性质</h1></div><p class="intro-line">给格波抽样数一数声子、看每个频率上挤着多少个模式、让爱因斯坦和德拜比一比热容，再跟着声子去传热、看原子为什么随温度「往外挪」。</p><div class="model-chip">笔记第 22–23、28、30–33 页</div></div>
+        <div class="lab-grid">
+          <aside class="control-rail panel">
+            <div class="panel-head"><div><h3>怎么玩</h3></div><button class="reset-button" id="resetThermal">重置</button></div>
+            <div data-th-ctrl="stat">
+              <div class="control-group"><div class="range-label"><label for="thStatT">温度 k_BT（以 ħω 计）</label><output id="thStatTOut"></output></div><input type="range" id="thStatT" min="0.1" max="3" step="0.01" value="1" /><p class="control-help">也可以在画布右边的温度曲线上左右拖动。</p></div>
+              <div class="control-group"><div class="range-label"><label for="thStatQ">波数 q</label><output id="thStatQOut"></output></div><input type="range" id="thStatQ" min="0.1" max="0.98" step="0.005" value="0.35" /><p class="control-help">以 π/a 为单位：频率越低，这支格波里的声子越多。</p></div>
+              <div class="control-group preset-row"><button class="stage-action" id="thStatDraw">抽 100 次</button><button class="stage-action" id="thStatClear">清空</button></div>
+            </div>
+            <div data-th-ctrl="modes" class="hidden">
+              <div class="control-group"><label for="thModesKind">哪一种晶格</label><select id="thModesKind"><option value="mono" selected>一维单原子链</option><option value="di">一维双原子链</option><option value="3d">三维简立方晶格</option></select></div>
+              <div class="control-group" id="thModesNGroup"><div class="range-label"><label for="thModesN">链上的原子数 N</label><output id="thModesNOut"></output></div><input type="range" id="thModesN" min="12" max="60" step="1" value="24" /></div>
+              <div class="control-group"><div class="range-label"><label for="thModesW">频率窗口的起点 ω</label><output id="thModesWOut"></output></div><input type="range" id="thModesW" min="0" max="1.9" step="0.01" value="1.6" /><p class="control-help">窗口宽 dω = 0.1。也可以在色散图里上下拖动琥珀色的窗口。</p></div>
+            </div>
+            <div data-th-ctrl="heat" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="thHeatT">温度 T（对数刻度）</label><output id="thHeatTOut"></output></div><input type="range" id="thHeatT" min="-2" max="1" step="0.001" value="-0.523" /><p class="control-help">从 0.01 Θ_D 到 10 Θ_D。也可以在图里左右拖动温度线。</p></div>
+              <div class="control-group"><div class="range-label"><label for="thHeatRatio">爱因斯坦温度 ÷ 德拜温度 Θ_E/Θ_D</label><output id="thHeatRatioOut"></output></div><input type="range" id="thHeatRatio" min="0.2" max="1.5" step="0.01" value="0.5" /></div>
+              <div class="control-group"><label>看哪种材料（在图上点一行也行）</label><div class="preset-row"><button class="stage-action" data-th-mat="pb">铅</button><button class="stage-action" data-th-mat="cu">铜</button><button class="stage-action" data-th-mat="ge">锗</button><button class="stage-action" data-th-mat="si">硅</button><button class="stage-action" data-th-mat="c">金刚石</button></div></div>
+            </div>
+            <div data-th-ctrl="umklapp" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="thUmkQ1">声子 1 的波矢 q₁</label><output id="thUmkQ1Out"></output></div><input type="range" id="thUmkQ1" min="-1.95" max="1.95" step="0.005" value="0.9" /></div>
+              <div class="control-group"><div class="range-label"><label for="thUmkQ2">声子 2 的波矢 q₂</label><output id="thUmkQ2Out"></output></div><input type="range" id="thUmkQ2" min="-1.95" max="1.95" step="0.005" value="0.9" /><p class="control-help">以 π/a 为单位。也可以在图里拖动两个声子。</p></div>
+              <div class="control-group preset-row"><button class="stage-action" id="thUmkU">来一次倒逆过程</button><button class="stage-action" id="thUmkN">正常过程</button><button class="stage-action" id="thUmkOpp">两个声子迎面相撞</button></div>
+            </div>
+            <div data-th-ctrl="conduct" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="thCondL">声子的平均自由程 l（对数刻度）</label><output id="thCondLOut"></output></div><input type="range" id="thCondL" min="-1.7" max="1.3" step="0.001" value="-0.301" /><p class="control-help">短：碰撞频繁；长：一路飞到底。</p></div>
+              <div class="control-group"><div class="range-label"><label for="thCondLen">棒长 L</label><output id="thCondLenOut"></output></div><input type="range" id="thCondLen" min="0.2" max="5" step="0.05" value="1" /></div>
+              <div class="control-group"><label>哪种散射在起作用</label><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="thCondBoundary" checked /><span class="toggle-switch"></span><span>边界散射</span></label><label class="toggle-row"><input type="checkbox" id="thCondDefect" checked /><span class="toggle-switch"></span><span>缺陷散射</span></label><label class="toggle-row"><input type="checkbox" id="thCondUmklapp" checked /><span class="toggle-switch"></span><span>声子间的倒逆碰撞</span></label></div><p class="control-help">右下的曲线：这些散射开着或关掉时，热导率随温度怎么变。</p></div>
+            </div>
+            <div data-th-ctrl="expand" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="thExpT">温度 k_BT / ħω</label><output id="thExpTOut"></output></div><input type="range" id="thExpT" min="0" max="1.5" step="0.01" value="1.5" /><p class="control-help">也可以在右上的曲线里左右拖动。</p></div>
+              <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="thExpParabola" /><span class="toggle-switch"></span><span>把势阱换成对称的抛物线</span></label></div></div>
+              <div class="control-group"><label for="thExpMat">换一种材料</label><select id="thExpMat"><option value="al" selected>铝</option><option value="cu">铜</option><option value="fe">铁</option><option value="glass">普通玻璃</option><option value="c">金刚石</option><option value="invar">殷钢</option><option value="quartz">熔融石英</option></select></div>
+              <div class="control-group"><div class="range-label"><label for="thExpDT">升温多少</label><output id="thExpDTOut"></output></div><input type="range" id="thExpDT" min="0" max="200" step="1" value="100" /></div>
+            </div>
+          </aside>
+          <div class="stage-col panel">
+            <div class="stage-top"><div><h3 id="thStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="thPause">❚❚ 暂停</button></div></div>
+            <div class="explore-tabs" role="group" aria-label="训练方式"><button data-th-mode="stat" class="active" aria-pressed="true">声子统计</button><button data-th-mode="modes" aria-pressed="false">模式密度</button><button data-th-mode="heat" aria-pressed="false">热容</button><button data-th-mode="umklapp" aria-pressed="false">倒逆过程</button><button data-th-mode="conduct" aria-pressed="false">热传导</button><button data-th-mode="expand" aria-pressed="false">热膨胀</button></div>
+            <div class="stage-body">
+              <div class="canvas-col">
+                <div class="canvas-wrap three-d-canvas-wrap"><canvas id="thermalCanvas" width="880" height="520" tabindex="0" role="img" aria-label="声子与热学性质模型：声子统计、模式密度、热容、倒逆过程、热传导与热膨胀"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="thOverlay"></span></div></div>
+                <p class="model-status" id="thNote"></p>
+              </div>
+              <aside class="mode-rail" aria-live="polite">
+                <div class="mode-panel" data-th-panel="stat">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="thStatFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">高温时 k_BT ≫ ħω，n̄ ≈ k_BT/ħω，声子可以有很多；低温时 ħω ≫ k_BT，n̄ ≈ e^{−ħω/k_BT}，声子被「冻结」。</p>
+                </div>
+                <div class="mode-panel hidden" data-th-panel="modes">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="thModesFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">一维链的色散曲线在区边界附近最平，投影过去点最密：g(ω) 在 ωm 处发散。三维晶格低频下 g(ω) ∝ ω²，没有这种发散。</p>
+                </div>
+                <div class="mode-panel hidden" data-th-panel="heat">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="thHeatFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">爱因斯坦模型让所有原子以同一个频率振动，忽略了各格波之间的频率差别，低温下热容掉得太快；德拜模型考虑了频率分布，低频的声学支还在出力，热容按 T³ 下降，和实验对得上。</p>
+                </div>
+                <div class="mode-panel hidden" data-th-panel="umklapp">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="thUmkFacts"></div>
+                </div>
+                <div class="mode-panel hidden" data-th-panel="conduct">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="thCondFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">平均自由程由两件事决定：声子和声子之间的碰撞、缺陷对声子的散射。</p>
+                </div>
+                <div class="mode-panel hidden" data-th-panel="expand">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="thExpFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">热膨胀是由于原子间的非简谐作用引起的：势阱越不对称，膨胀越厉害。</p>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+        <section class="panel quiz-panel"><div class="challenge-top"><span class="challenge-state" id="thermalQuizState">未开始</span></div><div id="thermalQuizHost"></div></section>
       </section>
 
       <section class="page-section hidden" id="exponentialView">
@@ -829,7 +957,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.13.0"></script>
+  <script type="module" src="/app.js?v=0.14.0"></script>
 </body>
 </html>
 

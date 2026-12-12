@@ -4,9 +4,12 @@ import {
   bornKarman, ringCloses, ringWave, diatomicOmega2, diatomicOmega, diatomicLimits, diatomicMode, diatomicQ,
   passBands, bandIndex, waveInfo, dampingAt, drivenChain, monoMasses, diMasses, measureDecay,
   atomsPerCell, CELL_ATOMS, cellAtomCount, branchCount,
-  MORSE, morseU, harmonicBeta, harmonicU, turningPoints, harmonicTurning, levelEnergy, notesExample
+  MORSE, morseU, harmonicBeta, harmonicU, turningPoints, harmonicTurning, levelEnergy, notesExample,
+  reciprocalCell, bzVolume, HUANG, reducedMass, huangCoeffs, huangSummary, opticalDirect, ionicPolarization, depolarizationField,
+  huangEpsilon, NACL, lstPredictLO, neutronK, neutronWavelength, photonK, photonEnergy, MODEL_CHAIN, chainQMax, chainG, chainPhonon,
+  PROBES, probeEnergy, probeWavevector, scatter, bestScatter, reachableFraction, probeVerdict
 } from '../public/js/latt-model.js';
-import { crystals } from '../public/js/crystal-model.js';
+import { crystals, cellVectors, primitiveVectors, reciprocalVectors, cellVolume } from '../public/js/crystal-model.js';
 
 const close = (a, b, eps = 1e-9, msg = '') => assert.ok(Math.abs(a - b) < eps, `${msg} ${a} ≠ ${b}`);
 const S2 = Math.sqrt(2), S3 = Math.sqrt(3), PI = Math.PI, TAU = 2 * PI;
@@ -239,5 +242,92 @@ function residual(masses, om, opt) {
   close(r.opticalMax / 1e13, 6.7, 0.1, '(ω₊)max ≈ 6.7×10¹³');
   close(r.opticalMax / r.acousticMax, Math.sqrt(5), 1e-12, '比值 √5');
   close(r.opticalMin / r.acousticMax, 2, 1e-12, '比值 √(M/m)');
+}
+// ---------- 布里渊区的体积（笔记 p28） ----------
+{
+  const expect = { sc: [1, 2 * PI], bcc: [4, 4 * PI], fcc: [2, 4 * PI] };          // [常规胞里的倒格点数, 常规胞边长]
+  for (const t of ['sc', 'bcc', 'fcc']) {
+    const c = reciprocalCell(t);
+    close(c.points, expect[t][0], 1e-12, `${t} 倒格子常规胞里的格点数`); close(c.side, expect[t][1], 1e-12);
+    // 两条独立的路：数格点 → V_常规胞 / 点数；正倒格子基矢的矢量运算 → (2π)³/Ω
+    // Ω = 原胞体积 = 常规胞体积 / 常规胞里的原子数（体心立方 2 个、面心立方 4 个）
+    close(bzVolume(t), (crystals[t].atoms * TAU ** 3) / cellVolume(cellVectors(t, 1)), 1e-9, `${t}：V_BZ = (2π)³/Ω`);
+    close(bzVolume(t), cellVolume(reciprocalVectors(primitiveVectors(t, 1))), 1e-6, `${t}：与 crystal-model 的倒格子原胞体积一致`);
+    close(c.volume, c.points * bzVolume(t), 1e-6, '布里渊区把常规胞分完');
+  }
+  close(bzVolume('fcc') / (4 * PI) ** 3, 0.5, 1e-12, '面心立方：第一布里渊区是 (4π/a)³ 的一半');
+  close(bzVolume('bcc') / (4 * PI) ** 3, 0.25, 1e-12, '体心立方：是 (4π/a)³ 的四分之一');
+  assert.throws(() => reciprocalCell('hcp'));
+}
+
+// ---------- 黄昆方程（笔记 p28） ----------
+{
+  const sets = [HUANG, { Z: 2, k: 1, M: 2, m: 1, Omega: 1, epsInf: 2.5 }, { Z: 1, k: 3, M: 5, m: 2, Omega: 4, epsInf: 1.5 }, { Z: 0.5, k: 0.4, M: 1, m: 3, Omega: 0.7, epsInf: 6 }];
+  for (const p of sets) {
+    const s = huangSummary(p), mu = reducedMass(p.M, p.m);
+    close(s.b11, -p.k / mu, 1e-12, 'b₁₁ = −ω_TO²'); close(s.b12, p.Z / Math.sqrt(mu * p.Omega), 1e-12);
+    close(s.b12, s.b21, 1e-12, 'b₁₂ = b₂₁'); close(s.b22, p.epsInf - 1, 1e-12);
+    const d = opticalDirect(p);
+    close(s.wTO, d.wTO, 1e-12, '横光学波：没有电场'); close(s.wLO, d.wLO, 1e-12, '纵光学波：直接解牛顿方程');
+    close(s.wLO ** 2, s.wTO ** 2 + (p.Z * p.Z) / (mu * p.Omega * p.epsInf), 1e-12, 'LO² = TO² + Z²/(μΩε_∞)');
+    assert.ok(s.wLO > s.wTO || p.Z === 0, '纵光学波的频率更高');
+    close(s.eps0 / s.epsInf, s.wLO ** 2 / s.wTO ** 2, 1e-10, 'LST 关系：ε(0)/ε(∞) = ω_LO²/ω_TO²');
+    // 两个方程里的交叉系数：W = √(μ/Ω)·u，离子极化 P = Z·u/Ω = b₂₁W，电场对离子的作用折合到 W 上是 b₁₂E
+    const W = 0.37, u = W * Math.sqrt(p.Omega / mu);
+    close(ionicPolarization(u, p), s.b21 * W, 1e-12, 'P = b₂₁W');
+    const E = depolarizationField(ionicPolarization(u, p), true, p);
+    close(E, -s.b21 * W / (1 + s.b22), 1e-12, 'D = 0：E = −b₂₁W/(ε₀ + b₂₂)');
+    close(depolarizationField(1, false, p), 0, 1e-12, '横波没有退极化场');
+    // 介电函数
+    close(huangEpsilon(0, s), s.eps0, 1e-9); close(huangEpsilon(1e6, s), s.epsInf, 1e-6);
+    close(huangEpsilon(s.wLO, s), 0, 1e-9, '在 ω_LO 处过零'); assert.ok(Math.abs(huangEpsilon(s.wTO * (1 + 1e-6), s)) > 1e4, '在 ω_TO 处发散');
+  }
+  const neutral = huangSummary({ ...HUANG, Z: 0 });
+  close(neutral.wLO, neutral.wTO, 1e-12, '不带电：纵波和横波一样快'); close(neutral.b12, 0); close(neutral.eps0, neutral.epsInf);
+  const big = huangSummary({ ...HUANG, Z: 3 });
+  assert.ok(big.wLO ** 2 - big.wTO ** 2 > (huangSummary(HUANG).wLO ** 2 - huangSummary(HUANG).wTO ** 2) * 8, '电荷越大，LO–TO 劈裂越大');
+  // NaCl：LST 关系预言的纵光学波频率
+  close(lstPredictLO(), 7.94, 0.02, 'NaCl：4.9 THz × √(5.9/2.25)');
+}
+
+// ---------- 声子测量台（笔记 p29） ----------
+close(neutronK(2.07214), 1, 2e-5, '中子：E(meV) = 2.07214 k²');
+close(neutronWavelength(2.07214 * PI * PI), 2, 1e-3, '能量 20.45 meV 的中子：德布罗意波长 2 Å');
+close(photonK(1239.841984), TAU / 10, 1e-9, '1 nm 的光：k = 2π/λ');
+close(photonEnergy(532), 2.33053, 1e-4, '532 nm 的绿光');
+{
+  const qM = chainQMax(), G = chainG();
+  close(qM, PI / 4, 1e-12); close(G, PI / 2, 1e-12);
+  close(chainPhonon(0, 'acoustic'), 0); close(chainPhonon(qM, 'acoustic'), 25, 1e-12); close(chainPhonon(0, 'optical'), 25 * Math.sqrt(3), 1e-12);
+  close(chainPhonon(qM, 'optical'), 25 * Math.sqrt(2), 1e-12);
+  // 三条路径：中子、X 射线、可见光的入射能量与波数
+  close(probeEnergy('xray', 10), 1e7); close(probeEnergy('light', 532), 2330.53, 0.05); close(probeEnergy('neutron', 40), 40);
+  close(probeWavevector('neutron', 40), neutronK(40), 1e-12); close(probeWavevector('xray', 1e7), (1e7 / 1e3) / 1973.269804, 1e-9, '10 keV 的 X 射线：k ≈ 5 Å⁻¹');
+  // 区边界的声学声子：G = 0 凑不出三角形，换一个倒格矢就行了
+  const r0 = scatter('neutron', 40, qM, 'acoustic', 0), rG = scatter('neutron', 40, qM, 'acoustic', G);
+  assert.equal(r0.ok, false); assert.equal(r0.reason, 'triangle'); assert.equal(rG.ok, true);
+  close(rG.E_f, 15, 1e-12); close(rG.k_i, neutronK(40), 1e-12); close(rG.k_f, neutronK(15), 1e-12);
+  close(rG.k_i ** 2 + rG.k_f ** 2 - 2 * rG.k_i * rG.k_f * Math.cos((rG.theta * PI) / 180), rG.Q ** 2, 1e-9, '余弦定理：|k⃗_i − k⃗_f| = q + G');
+  close(rG.k_i ** 2 + rG.Q ** 2 - 2 * rG.k_i * rG.Q * Math.cos((rG.phi * PI) / 180), rG.k_f ** 2, 1e-9, '入射方向与链的夹角');
+  const best = bestScatter('neutron', 40, qM, 'acoustic');
+  assert.ok(best.ok); assert.equal(best.G, G, '先试 G = 0，不行再试 −G，最后 +G');
+  const poor = scatter('neutron', 20, qM, 'acoustic', G);
+  assert.equal(poor.ok, false); assert.equal(poor.reason, 'energy', '入射能量不够，造不出这个声子');
+  // 能量的相对变化：X 射线只有百万分之几，中子是百分之几十——所以中子量得准
+  const x = probeVerdict('xray', 1e7, bestScatter('xray', 1e7, qM, 'optical'));
+  assert.ok(x.rel < 1e-5 && x.frac === 1, `X 射线：ΔE/E = ${x.rel.toExponential(2)}`);
+  assert.equal(probeVerdict('neutron', 40, rG).frac, 1, '中子：整支格波都够得着');
+  // 可见光正好反过来：能量变化看得出来，可波数只有 10⁻³ Å⁻¹ 量级，只碰得到布里渊区中心（q ≈ 0）那一小段
+  const kL = probeWavevector('light', 2330.53);
+  close(kL, TAU / 5320, 1e-9, '532 nm 的光：k ≈ 1.2×10⁻³ Å⁻¹');
+  const l = probeVerdict('light', 2330.53, bestScatter('light', 2330.53, 0.001, 'optical'));
+  assert.ok(l.rel > 0.01 && l.rel < 0.03, `可见光：ΔE/E = ${l.rel.toFixed(4)}，能量分辨率很好`);
+  assert.equal(l.frac, 0, '但波数太小：从 0 到区边界取 60 个 q，一个都够不着');
+  assert.equal(scatter('light', 2330.53, kL, 'optical', 0).ok, true, '布里渊区中心附近可以');
+  assert.equal(scatter('light', 2330.53, 2 * kL * 0.99, 'optical', 0).ok, true);
+  assert.equal(scatter('light', 2330.53, 2 * kL * 1.01, 'optical', 0).reason, 'triangle', 'q 超过 k_i + k_f 就碰不到');
+  assert.equal(scatter('light', 2330.53, 0.001, 'optical', G).reason, 'triangle', '倒格矢比光子的波数大三个数量级');
+  assert.ok((2 * kL) / qM < 0.005, '够得着的 q 不到整支格波的 0.5%');
+  for (const [id, p] of Object.entries(PROBES)) assert.ok(p.min < p.value && p.value <= p.max, id);
 }
 console.log('latt-model tests passed');

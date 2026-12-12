@@ -601,9 +601,445 @@ export const QUESTIONS = {
       explain: '对。(2π)³/Ω = 4·(2π)³/a³ = 32π³/a³，而 (4π/a)³ = 64π³/a³，所以是它的 ½。面心立方的倒格子是体心立方，边长 4π/a，但那个立方体里有两个倒格点，第一布里渊区只占它的一半。',
       retry: '先算 (2π)³ ÷ (a³/4)，再和 (4π/a)³ = 64π³/a³ 比较。'
     },
+    // ---------- 布里渊区体积（笔记 p28） ----------
+    {
+      qid: 'latt-bz-count', concept: '布里渊区体积', go: { act: 'latt-bzvol', label: '去常规立方胞里点着数一遍' },
+      prompt: '体心立方晶体的倒格子是面心立方。边长 4π/a 的常规立方胞里，一共有几个倒格点？',
+      options: [
+        { label: '4 个：角上 8 个各算 ⅛，面心 6 个各算 ½', correct: true, explain: '正确。8×⅛ + 6×½ = 1 + 3 = 4。' },
+        { label: '2 个', correct: false, explain: '2 个是面心立方晶体的情形（它的倒格子是体心立方）：8×⅛ + 1 = 2。体心立方的倒格子是面心立方。' },
+        { label: '1 个', correct: false, explain: '1 个是简单立方的情形。体心立方的倒格子是面心立方，常规立方胞里有 4 个倒格点。' }
+      ]
+    },
+    {
+      qid: 'latt-bz-vol-bcc', concept: '布里渊区体积', type: 'numeric',
+      prompt: '体心立方晶体的原胞体积 Ω = a³/2。第一布里渊区的体积 (2π)³/Ω 是 (4π/a)³ 的多少倍？（可以填分数）',
+      answer: 0.25, tol: 0.005, unit: '倍',
+      go: { act: 'latt-bzvol-bcc', label: '去数体心立方的倒格点' },
+      explain: '对。(2π)³/Ω = 2·(2π)³/a³ = 16π³/a³，(4π/a)³ = 64π³/a³，比值 ¼——正好是「常规胞里 4 个倒格点，每个布里渊区分到一个」。',
+      retry: '先算 (2π)³ ÷ (a³/2) = 16π³/a³，再和 (4π/a)³ = 64π³/a³ 相除。'
+    },
+    {
+      qid: 'latt-bz-same', concept: '布里渊区体积', go: { act: 'latt-bzvol', label: '去换三种晶体比一比' },
+      prompt: '简单立方、体心立方、面心立方三种晶体的晶格常数都是 a。它们第一布里渊区的体积 (2π)³/Ω：',
+      options: [
+        { label: '面心立方的最大：是简单立方的 4 倍；体心立方是 2 倍', correct: true, explain: '正确。原胞越小，布里渊区越大：Ω = a³、a³/2、a³/4，对应 (2π)³/a³ 的 1、2、4 倍。' },
+        { label: '简单立方的最大，因为它的原胞最大', correct: false, explain: '正好反过来：体积 = (2π)³/Ω，原胞越大，布里渊区越小。' },
+        { label: '三种一样大', correct: false, explain: '布里渊区的体积等于倒格子原胞的体积 (2π)³/Ω，Ω 不同就不同。' }
+      ]
+    },
+    // ---------- 长光学波：黄昆方程（笔记 p28–29） ----------
+    {
+      qid: 'latt-huang-move', concept: '长光学波', go: { act: 'latt-huang', label: '去看正负离子怎么振动' },
+      prompt: '由正负两种离子组成的晶体，在长光学波下会出现宏观极化现象。这时正负离子是怎样运动的？',
+      options: [
+        { label: '正负离子反向振动，每个原胞的质心不动', correct: true, explain: '正确。相对位移 u = u₊ − u₋ 不为零，晶体出现宏观极化。模型里 M·u₊ = −m·u₋。' },
+        { label: '正负离子一起同相振动', correct: false, explain: '同相振动、质心跟着动的是长声学波，不产生离子的相对位移。' },
+        { label: '只有正离子在振动', correct: false, explain: '质心不动要求 M·u₊ = −m·u₋，两种离子都在动，只是振幅和质量成反比。' }
+      ]
+    },
+    {
+      qid: 'latt-huang-eq', concept: '长光学波', go: { act: 'latt-huang', label: '去看黄昆方程和右侧读数的对应' },
+      prompt: '黄昆方程：Ẇ = b₁₁W + b₁₂E⃗，P⃗ = b₂₁W + b₂₂E⃗（W = √(μ/Ω)·(u₊ − u₋)）。两式的含义分别是：',
+      options: [
+        { label: '第一式：离子相对振动的动力学方程；第二式：相对位移产生的极化 + 宏观电场带来的附加极化', correct: true, explain: '正确。笔记 p28 的两条红字旁注就是这个意思。' },
+        { label: '两式分别是能量守恒和动量守恒', correct: false, explain: '它们不是守恒律：一个是离子的运动方程，一个是极化的来源。' },
+        { label: '第一式是热传导方程，第二式是状态方程', correct: false, explain: '两式都只围绕一件事：正负离子的相对位移 W、极化 P⃗ 和宏观电场 E⃗ 之间的关系。' }
+      ]
+    },
+    {
+      qid: 'latt-huang-sym', concept: '长光学波', go: { act: 'latt-huang', label: '去对比读数里的 b₁₂ 和 b₂₁' },
+      prompt: '关于黄昆方程的系数，可以证明：',
+      options: [
+        { label: 'b₁₂ = b₂₁', correct: true, explain: '正确。笔记上写着「可证：b₁₂ = b₂₁」：推离子的力和离子的极化来自同一个有效电荷。' },
+        { label: 'b₁₁ = b₂₂', correct: false, explain: 'b₁₁ = −ω_TO² 是负的频率平方，b₂₂ = ε∞ − 1 是电子的极化率，两者没有相等关系。' },
+        { label: '四个系数互不相关', correct: false, explain: 'b₁₂ 和 b₂₁ 是相等的。' }
+      ]
+    },
+    {
+      qid: 'latt-huang-lo', concept: '长光学波', go: { act: 'latt-huang-trans', label: '去把纵波切成横波，看频率怎么变' },
+      prompt: '长光学波中，纵波（LO）的频率比横波（TO）高。原因是：',
+      options: [
+        { label: '离子的纵向位移产生极化，还伴随一个退极化电场，多了一份恢复力', correct: true, explain: '正确。横波没有这个电场，频率就低一些。' },
+        { label: '纵波里离子的质量更大', correct: false, explain: '质量是离子的属性，和振动方向无关。' },
+        { label: '纵波跑得更快，所以频率更高', correct: false, explain: '长波极限下两支波的群速度都是零；频率高低只由恢复力决定。' }
+      ]
+    },
+    {
+      qid: 'latt-huang-lst', concept: '长光学波', type: 'numeric',
+      prompt: 'LST 关系：ω_LO²/ω_TO² = ε(0)/ε(∞)。NaCl 的 ε(0) = 5.9，ε(∞) = 2.25，ν_TO = 4.9 THz。预言的 ν_LO 是多少 THz（保留一位小数）？',
+      answer: 7.9, tol: 0.1, unit: 'THz',
+      go: { act: 'latt-huang', label: '去看右侧的 LST 一行' },
+      explain: '对。ν_LO = 4.9 × √(5.9/2.25) = 4.9 × 1.62 = 7.9 THz。',
+      retry: 'ν_LO = ν_TO × √(ε(0)/ε(∞))，先算根号里的 5.9 ÷ 2.25。'
+    },
+    {
+      qid: 'latt-huang-lst-model', concept: '长光学波', type: 'numeric',
+      prompt: '在模型默认参数下（Z = 1，ε∞ = 2.5），读数里「LST：ε(0)/ε∞ 对 ω_LO²/ω_TO²」两边相等。这个数是多少（保留一位小数）？',
+      answer: 1.4, tol: 0.01, unit: '',
+      go: { act: 'latt-huang', label: '去读数里找 LST 那一行' },
+      explain: '对。ε(0) = ε∞ + Z²/(kΩ) = 2.5 + 1 = 3.5，3.5 ÷ 2.5 = 1.4；ω_LO² = ω_TO² + Z²/(μΩε∞) = 1.5 + 0.6 = 2.1，2.1 ÷ 1.5 = 1.4。',
+      retry: 'ε(0)/ε∞ = 3.5 ÷ 2.5。'
+    },
+    // ---------- 振动谱的实验测定（笔记 p29） ----------
+    {
+      qid: 'latt-probe-why', concept: '实验测定', go: { act: 'latt-probe', label: '去换成中子看它能碰到哪些 q' },
+      prompt: '中子的非弹性散射是确定晶格振动谱最有效的方法，主要是因为：',
+      options: [
+        { label: '中子的能量和波数都跟声子差不多，能量损失和动量转移都测得出来', correct: true, explain: '正确。实验中测入射和散射中子的能量得到 ħω，由两者的几何关系定出声子的波矢。' },
+        { label: '中子的能量极高，能把任何声子都打出来', correct: false, explain: '能量太高反而分不清：X 射线就是这样，能量变化只占百万分之几。' },
+        { label: '中子不带电，所以不与晶格作用', correct: false, explain: '不带电使中子能深入晶体并与原子核作用，正是因为有作用才能被散射。' }
+      ]
+    },
+    {
+      qid: 'latt-probe-how', concept: '实验测定', go: { act: 'latt-probe', label: '去看散射三角形' },
+      prompt: '用中子非弹性散射测声子谱：固定入射中子，怎样得到一个声子的频率和波矢？',
+      options: [
+        { label: '能量差给出 ħω；入射和散射中子的方向定出动量转移，减去晶格提供的倒格矢后得到 q', correct: true, explain: '正确。k⃗_i = k⃗_f + q⃗ + G⃗，G⃗ 是倒格矢。' },
+        { label: '只测入射中子的能量', correct: false, explain: '频率来自入射和散射中子的能量差。' },
+        { label: '测中子跑了多长时间', correct: false, explain: '用的是能量守恒和动量守恒，不是计时。' }
+      ]
+    },
+    {
+      qid: 'latt-probe-limit', concept: '实验测定', go: { act: 'latt-probe', label: '去试试能量调低会怎样' },
+      prompt: '中子非弹性散射测格波谱的局限性是：',
+      options: [
+        { label: '不适用于原子核对中子有强俘获能力的情况', correct: true, explain: '正确。这是笔记上的原话。' },
+        { label: '只能测 q ≈ 0 附近的声子', correct: false, explain: '那是可见光的局限：波数只有 10⁻³ Å⁻¹ 量级。' },
+        { label: '只能测光学支', correct: false, explain: '声学支和光学支都能测，只要入射能量够。' }
+      ]
+    },
+    {
+      qid: 'latt-probe-xray', concept: '实验测定', go: { act: 'latt-probe-xray', label: '去换成 X 射线看能量变化占多少' },
+      prompt: 'X 射线的波数足够大，为什么却很难用它测格波谱？',
+      options: [
+        { label: '它的能量（几 keV）比声子高上百万倍，散射前后的能量变化只占百万分之几，分辨不出来', correct: true, explain: '正确。动量是够的，差在能量的分辨上。' },
+        { label: 'X 射线的波数太小，够不到布里渊区的边界', correct: false, explain: '波数太小的是可见光。X 射线的波数和倒格矢是同一个量级。' },
+        { label: 'X 射线会被晶体全部吸收', correct: false, explain: 'X 射线能穿过晶体，问题在能量差太小。' }
+      ]
+    },
+    {
+      qid: 'latt-probe-raman', concept: '实验测定', go: { act: 'latt-probe-light', label: '去换成可见光看它能碰到哪些 q' },
+      prompt: '可见光的非弹性散射：发射或吸收光学声子的散射叫什么？',
+      options: [
+        { label: '喇曼散射', correct: true, explain: '正确。发射或吸收声学声子的叫布里渊散射。' },
+        { label: '布里渊散射', correct: false, explain: '布里渊散射对应的是声学声子；光学声子的是喇曼散射。' },
+        { label: '康普顿散射', correct: false, explain: '康普顿散射是光子和电子的散射，不涉及声子。' }
+      ]
+    },
+    {
+      qid: 'latt-probe-k', concept: '实验测定', type: 'numeric',
+      prompt: '中子的能量和波数：E = 2.07 × k²（E 以 meV、k 以 Å⁻¹ 计）。波数 k = 2 Å⁻¹ 的中子，能量是多少 meV（保留两位小数）？',
+      answer: 8.29, tol: 0.02, unit: 'meV',
+      go: { act: 'latt-probe', label: '去拖探针能量，看读数里的入射波数' },
+      explain: '对。E = 2.07 × 4 = 8.29 meV。它和声子的能量（几到几十 meV）、波数（Å⁻¹ 量级）正好是一家人——这就是中子好用的原因。',
+      retry: '把 k = 2 代进 E = 2.07 × k²。'
+    },
     // 占位：两条色散关系的「推导闯关」在晶格振动页内进行，答题记录挂在这两个 qid 上
     { qid: 'latt-derive-mono', concept: '单原子链推导', type: 'inmodule', prompt: '推导闯关：一维单原子链' },
     { qid: 'latt-derive-di', concept: '双原子链推导', type: 'inmodule', prompt: '推导闯关：一维双原子链' }
+  ],
+  thermal: [
+    // ---------- 声子统计（笔记 p22–23、28） ----------
+    {
+      qid: 'phonon-bose-limit', concept: '声子统计', type: 'numeric',
+      prompt: '平均声子数 n̄ = 1/(e^{ħω/k_BT} − 1)。当 k_BT = 10 ħω 时，n̄ 约等于多少（保留一位小数）？',
+      answer: 9.5, tol: 0.1, unit: '个',
+      go: { act: 'thermal-stat-hot', label: '去把温度调高，和 k_BT/ħω 比一比' },
+      explain: '对。n̄ = 1/(e^{0.1} − 1) = 9.51 ≈ 10 = k_BT/ħω：高温下 n̄ ≈ k_BT/ħω。',
+      retry: 'ħω/k_BT = 0.1，先算 e^{0.1} − 1 ≈ 0.105。'
+    },
+    {
+      qid: 'phonon-high', concept: '声子统计', go: { act: 'thermal-stat-hot', label: '去高温下对比两个极限' },
+      prompt: '温度很高（k_BT ≫ ħω）时，一支格波里的平均声子数 n̄ 近似等于：',
+      options: [
+        { label: 'k_BT/ħω', correct: true, explain: '正确。eˣ ≈ 1 + x，n̄ ≈ 1/x = k_BT/ħω。' },
+        { label: 'e^{−ħω/k_BT}', correct: false, explain: '这是低温极限。' },
+        { label: 'ħω/k_BT', correct: false, explain: '倒过来了：温度越高，声子越多。' }
+      ]
+    },
+    {
+      qid: 'phonon-low', concept: '声子统计', go: { act: 'thermal-stat', label: '去把温度调低看 n̄ 怎么掉' },
+      prompt: '温度很低（ħω ≫ k_BT）时，平均声子数 n̄ 近似等于：',
+      options: [
+        { label: 'e^{−ħω/k_BT}：随温度下降按指数趋于零，声子被「冻结」', correct: true, explain: '正确。' },
+        { label: 'k_BT/ħω，按线性趋于零', correct: false, explain: '线性趋于零的是高温极限的式子；低温下是指数式的。' },
+        { label: '保持为 1', correct: false, explain: '声子数不是固定的，温度低了平均声子数趋于零。' }
+      ]
+    },
+    {
+      qid: 'phonon-fluct', concept: '声子统计', go: { act: 'thermal-stat', label: '去抽 100 次，看声子数的分布' },
+      prompt: '关于一支格波里的声子数，下面哪种说法对？',
+      options: [
+        { label: '每次去看，声子数都可能不同；只有平均值由温度决定', correct: true, explain: '正确。抽样得到的分布有涨落，平均之后才和公式 n̄ 对上。' },
+        { label: '每支格波里永远只有一个声子', correct: false, explain: '声子是玻色子，同一个模式里可以有很多个。' },
+        { label: '声子数绝对守恒，温度再高也不会变多', correct: false, explain: '声子数不守恒，升温会产生更多声子。' }
+      ]
+    },
+    {
+      qid: 'phonon-p0', concept: '声子统计', type: 'numeric',
+      prompt: '当 ħω = k_BT（x = 1）时，这支格波里一个声子也没有的概率 P(0) = 1 − e⁻ˣ 是多少（保留两位小数）？',
+      answer: 0.63, tol: 0.01, unit: '',
+      go: { act: 'thermal-stat', label: '去把温度拖到 k_BT = ħω 附近' },
+      explain: '对。P(0) = 1 − e⁻¹ = 0.63：即使温度刚好等于一个声子的能量，也有六成多的概率一个声子都没有。',
+      retry: 'e⁻¹ ≈ 0.368。'
+    },
+    {
+      qid: 'phonon-zero', concept: '声子统计', type: 'numeric',
+      prompt: 'T → 0 时原子并没有停下。一维单原子链（ħω = 2|sin(q/2)|，以 ħ√(β/m) 计）每个原子还剩多少零点能？保留三位小数。',
+      answer: 0.637, tol: 0.003, unit: 'ħ√(β/m)',
+      go: { act: 'thermal-stat', label: '去把温度拖到最低，看右下角的能量读数' },
+      explain: '对。每个模式的零点能是 ½ħω，在整条链上平均：(1/π)∫₀^π sin(q/2)dq = 2/π = 0.637。',
+      retry: '每个模式的零点能是 ½ħω，把它在所有 q 上平均。'
+    },
+    // ---------- 模式密度（笔记 p31） ----------
+    {
+      qid: 'modes-def', concept: '模式密度', go: { act: 'thermal-modes', label: '去拖频率窗口，数窗口里的点' },
+      prompt: '模式密度（频率分布函数）g(ω) 中的 g(ω)dω 表示：',
+      options: [
+        { label: '频率在 ω 到 ω + dω 之间的振动模数', correct: true, explain: '正确。把 q 点的数目换成频率的数目：dn = g(ω)dω。' },
+        { label: '频率为 ω 的声子数', correct: false, explain: '声子数由玻色–爱因斯坦分布决定，和温度有关；g(ω) 只是数振动模。' },
+        { label: '频率在 ω 到 ω + dω 之间的能量', correct: false, explain: '那是 g(ω) 乘上每个模的平均能量之后的事。' }
+      ]
+    },
+    {
+      qid: 'modes-total', concept: '模式密度', type: 'numeric',
+      prompt: '一维单原子链有 N = 24 个原子。把所有频率上的模式数加起来，∫g(ω)dω 等于多少？',
+      answer: 24, tol: 0, unit: '个',
+      go: { act: 'thermal-modes', label: '去把窗口从 0 拖到头，累加窗口里的模式数' },
+      explain: '对。把 q 点投影到 ω 轴上只是换了一种数法，点还是那些点：总数等于振动模总数 = 原子的自由度数 N。',
+      retry: '数的是振动模。一个原子一个自由度。'
+    },
+    {
+      qid: 'modes-mono', concept: '模式密度', go: { act: 'thermal-modes-edge', label: '去把窗口拖到区边界，对比闭式结果' },
+      prompt: '一维单原子链（N 个原子，最高频率 ωm）的模式密度是：',
+      options: [
+        { label: 'g(ω) = 2N/(π√(ωm² − ω²))', correct: true, explain: '正确。由 ω = ωm sin(qa/2) 把 q 点投影到 ω 轴上得到（笔记 p31）。' },
+        { label: 'g(ω) ∝ ω²', correct: false, explain: 'ω² 是三维低频的情形。' },
+        { label: 'g(ω) 是常数 N/ωm', correct: false, explain: '色散曲线是弯的，投影过去点并不均匀。' }
+      ]
+    },
+    {
+      qid: 'modes-edge', concept: '模式密度', go: { act: 'thermal-modes-edge', label: '去把窗口拖到 ωm 旁边' },
+      prompt: '一维单原子链的 g(ω) 在区边界频率 ωm 处：',
+      options: [
+        { label: '发散：色散曲线在这里最平，很多 q 点挤在同一个频率附近', correct: true, explain: '正确。g(ω) = 2N/(π√(ωm² − ω²)) 在 ω → ωm 时趋于无穷。' },
+        { label: '等于零', correct: false, explain: '为零的是频率隙里（双原子链的情形）。' },
+        { label: '是有限的常数', correct: false, explain: '把窗口拖到 ωm 旁边：窗口里的模式数一下变得很多。' }
+      ]
+    },
+    {
+      qid: 'modes-3d', concept: '模式密度', go: { act: 'thermal-modes-3d', label: '去切到三维晶格，看低频的占比' },
+      prompt: '三维晶格的低频部分，g(ω) 随 ω 怎么变？',
+      options: [
+        { label: 'g(ω) ∝ ω²：ω ≈ ck，半径为 ω/c 的球里装的模式数 ∝ ω³，微分后是 ω²', correct: true, explain: '正确。这就是德拜模型里 g(ω) ∝ ω² 的来历。' },
+        { label: 'g(ω) ∝ ω', correct: false, explain: '∝ ω 是二维的情形。' },
+        { label: 'g(ω) 是常数', correct: false, explain: '低频下没有那么多模式，g 从零开始增长。' }
+      ]
+    },
+    {
+      qid: 'modes-gap', concept: '模式密度', go: { act: 'thermal-modes-di', label: '去切到双原子链，把窗口拖进频率隙' },
+      prompt: '一维双原子链，在频率隙里（声学支最高频率和光学支最低频率之间）g(ω) 等于：',
+      options: [
+        { label: '0：没有任何振动模落在这个频率区间', correct: true, explain: '正确。窗口里一个点也没有。' },
+        { label: '发散', correct: false, explain: '发散发生在区边界附近。' },
+        { label: '达到最大值', correct: false, explain: '频率隙里恰恰是一个模式也没有。' }
+      ]
+    },
+    {
+      qid: 'modes-share', concept: '模式密度', type: 'numeric',
+      prompt: '三维简立方晶格（ω = 2√(sin²(kₓ/2) + sin²(k_y/2) + sin²(k_z/2))）。频率低于 ω = 0.6 的振动模，占全部振动模的百分之几（保留一位小数）？',
+      answer: 0.4, tol: 0.03, unit: '%',
+      go: { act: 'thermal-modes-3d', label: '去读「频率低于 0.6 的模式占比」' },
+      explain: '对。48×48×48 个 k 点里只有 0.4% 落在 ω < 0.6：三维晶格的低频模式非常少——所以低温热容才会掉下去。',
+      retry: '在页面上切到「三维简立方晶格」，读右侧的占比那一行。'
+    },
+    // ---------- 热容：爱因斯坦与德拜（笔记 p30） ----------
+    {
+      qid: 'heat-einstein', concept: '热容', go: { act: 'thermal-heat-einstein', label: '去看爱因斯坦模型在低温下怎么掉' },
+      prompt: '爱因斯坦模型的核心假设是：',
+      options: [
+        { label: '每个原子独立地以同一个频率 ω₀ 振动，忽略了各格波之间的频率差别', correct: true, explain: '正确。' },
+        { label: '把晶体看成连续介质，弹性波 ω = cq', correct: false, explain: '这是德拜模型。' },
+        { label: '原子之间没有相互作用，也不振动', correct: false, explain: '原子在振动，只是被假设成互不相干的同频率振子。' }
+      ]
+    },
+    {
+      qid: 'heat-debye', concept: '热容', go: { act: 'thermal-heat', label: '去看德拜模型和真实链贴合得多近' },
+      prompt: '德拜模型的核心假设是：',
+      options: [
+        { label: '把晶体看作连续介质，弹性波 ω = cq；考虑了频率分布，并假定纵波、横波速度相同', correct: true, explain: '正确。温度越低，这个近似就越好。' },
+        { label: '所有原子以同一个频率振动', correct: false, explain: '这是爱因斯坦模型。' },
+        { label: '晶体中只有光学支格波', correct: false, explain: '德拜模型只保留低频的声学波（弹性波）。' }
+      ]
+    },
+    {
+      qid: 'heat-low', concept: '热容', go: { act: 'thermal-heat-low', label: '去把温度拖到最低，比一比谁掉得快' },
+      prompt: '低温下固体的热容主要来自：',
+      options: [
+        { label: '低频的声学支格波', correct: true, explain: '正确。高频的格波已经被冻结，只有低频声学支还在贡献热容。' },
+        { label: '高频的光学支格波', correct: false, explain: '低温下 ħω ≫ k_BT，高频格波的声子被冻结。' },
+        { label: '所有格波平均出力', correct: false, explain: '高温时才是所有格波平均出力（杜隆–珀蒂）。' }
+      ]
+    },
+    {
+      qid: 'heat-einstein-low', concept: '热容', go: { act: 'thermal-heat-low', label: '去低温下看琥珀线（爱因斯坦）' },
+      prompt: '低温下爱因斯坦模型的热容比实验值下降得快得多，原因是：',
+      options: [
+        { label: '它只有一种频率：温度一低，这些振子全都冻住了；真实晶体里还有低频声学支在贡献热容', correct: true, explain: '正确。爱因斯坦模型按指数下降，实验是 T³。' },
+        { label: '它考虑的频率太多', correct: false, explain: '正相反，它只有一种频率。' },
+        { label: '它忽略了零点能', correct: false, explain: '零点能和温度无关，对热容没有贡献。' }
+      ]
+    },
+    {
+      qid: 'heat-t3', concept: '热容', type: 'numeric',
+      prompt: '低温下德拜模型的热容 C_v = (12π⁴/5)Nk_B(T/Θ_D)³。当 T = Θ_D/10 时，热容是杜隆–珀蒂值 3Nk_B 的百分之几（保留一位小数）？',
+      answer: 7.8, tol: 0.2, unit: '%',
+      go: { act: 'thermal-heat-low', label: '去读 T³ 律那一行和德拜模型的差别' },
+      explain: '对。(12π⁴/5) × 0.001 ÷ 3 = 7.8%。德拜模型的精确值是 7.6%，T³ 律在 T = Θ_D/10 时已经很接近。',
+      retry: '先算 (1/10)³ = 0.001，再乘 12π⁴/5 ≈ 233.8，最后除以 3。'
+    },
+    {
+      qid: 'heat-diamond', concept: '热容', type: 'numeric',
+      prompt: '金刚石的德拜温度 Θ_D = 2230 K。室温 295 K 下，它的热容大约是杜隆–珀蒂值的百分之几（保留整数）？',
+      answer: 16, tol: 0.6, unit: '%',
+      go: { act: 'thermal-heat-room', label: '去点金刚石，看室温落在曲线的哪里' },
+      explain: '对。T/Θ_D = 0.13，热容只有杜隆–珀蒂值的 16% 左右：室温对金刚石来说还是「低温」。',
+      retry: '在页面上点「金刚石」，读右侧「室温 295 K 时占杜隆–珀蒂的比例」。'
+    },
+    {
+      qid: 'heat-dp', concept: '热容', type: 'numeric',
+      prompt: '杜隆–珀蒂定律：固体中每个原子的热容是 3k_B。1 摩尔原子的热容 3R 是多少 J/(mol·K)（保留一位小数）？',
+      answer: 24.9, tol: 0.1, unit: 'J/(mol·K)',
+      go: { act: 'thermal-heat', label: '去看高温端热容趋于 3（以 k_B 计）' },
+      explain: '对。3 × 8.314 = 24.9 J/(mol·K)。只在高温下成立：低温要用量子理论（德拜模型）。',
+      retry: 'R = 8.314 J/(mol·K)。'
+    },
+    // ---------- 倒逆过程（笔记 p33） ----------
+    {
+      qid: 'umk-def', concept: '倒逆过程', go: { act: 'thermal-umklapp', label: '去让 q₁ + q₂ 跑出布里渊区' },
+      prompt: '在声子碰撞的倒逆过程中：',
+      options: [
+        { label: '声子的动量发生很大的变化，从而改变热流的方向', correct: true, explain: '正确。' },
+        { label: '声子的总能量不守恒', correct: false, explain: '能量仍然守恒；变的是动量。' },
+        { label: '声子数一定减少', correct: false, explain: '碰撞过程里声子数可以变，但这不是倒逆过程的特征。' }
+      ]
+    },
+    {
+      qid: 'umk-when', concept: '倒逆过程', go: { act: 'thermal-umklapp', label: '去对比正常过程和倒逆过程' },
+      prompt: '两个声子相撞合成一个新声子。发生倒逆过程的条件是：',
+      options: [
+        { label: 'q₁ + q₂ 跑出了第一布里渊区，要减去一个倒格矢 G 才落回区内', correct: true, explain: '正确。合成声子的波矢 q₃ = q₁ + q₂ − G。' },
+        { label: '两个声子的频率相同', correct: false, explain: '频率是否相同和倒逆与否无关，看的是波矢之和有没有出界。' },
+        { label: '两个声子迎面相撞', correct: false, explain: '迎面相撞时 q₁ + q₂ 反而小，往往是正常过程。' }
+      ]
+    },
+    {
+      qid: 'umk-num', concept: '倒逆过程', type: 'numeric',
+      prompt: 'q₁ = q₂ = 0.8 π/a，q₁ + q₂ = 1.6 π/a 超出了区边界 π/a。合成声子的波矢 q₃ = q₁ + q₂ − G（G = 2π/a）是多少？以 π/a 为单位填入数字（保留一位小数）。',
+      answer: -0.4, tol: 0.01, unit: 'π/a',
+      go: { act: 'thermal-umklapp', label: '去读合成声子的波矢和群速度' },
+      explain: '对。q₃ = 1.6 π/a − 2 π/a = −0.4 π/a。两个都向右的声子，撞完却向左走了：热流的方向反过来。',
+      retry: '注意负号：1.6 − 2 = −0.4。'
+    },
+    {
+      qid: 'umk-normal', concept: '倒逆过程', go: { act: 'thermal-normal', label: '去看两个小波矢的声子相撞' },
+      prompt: '正常过程（N 过程）里两个声子相撞，结果是：',
+      options: [
+        { label: 'q₁ + q₂ 仍在第一布里渊区内，声子的总动量不变，热流方向不改变', correct: true, explain: '正确。' },
+        { label: '必须减去一个倒格矢', correct: false, explain: '那是倒逆过程。' },
+        { label: '两个声子全部消失', correct: false, explain: '这里讨论的是两个声子合成一个的三声子过程。' }
+      ]
+    },
+    // ---------- 热传导（笔记 p32） ----------
+    {
+      qid: 'cond-fourier', concept: '热传导', go: { act: 'thermal-conduct', label: '去看温度沿棒怎么下降' },
+      prompt: '热传导的傅里叶定律 j⃗ = −κ dT/dx。式子里的负号表示：',
+      options: [
+        { label: '热流沿着温度下降的方向流动', correct: true, explain: '正确。' },
+        { label: '热导率 κ 是负的', correct: false, explain: 'κ 是正的；负号说的是热流和温度梯度方向相反。' },
+        { label: '温度越高热流越小', correct: false, explain: '温度梯度越陡，热流越大。' }
+      ]
+    },
+    {
+      qid: 'cond-kinetic', concept: '热传导', type: 'numeric',
+      prompt: '声子气体的热导率 κ = (1/3)C_v v̄ l̄。C_v = 1×10⁶ J/(m³·K)，v̄ = 6000 m/s，l̄ = 50 nm。κ 是多少 W/(m·K)？',
+      answer: 100, tol: 2, unit: 'W/(m·K)',
+      go: { act: 'thermal-conduct', label: '去读硅的真实数据：同样的公式反推平均自由程' },
+      explain: '对。⅓ × 10⁶ × 6000 × 50×10⁻⁹ = 100 W/(m·K)。硅的室温实测 κ = 149 W/(m·K)，由这个公式反推 l̄ ≈ 46 nm，大约 85 个原子间距。',
+      retry: '先把 50 nm 换成 50×10⁻⁹ m，再乘 ⅓。'
+    },
+    {
+      qid: 'cond-mfp', concept: '热传导', go: { act: 'thermal-conduct', label: '去开关三种散射，看 κ 怎么变' },
+      prompt: '声子的平均自由程由什么决定？',
+      options: [
+        { label: '声子和声子之间的碰撞，以及缺陷对声子的散射', correct: true, explain: '正确。碰撞越频繁，自由程越短，热导率越低。' },
+        { label: '晶体的颜色', correct: false, explain: '和颜色无关。' },
+        { label: '声子越多，自由程越长', correct: false, explain: '恰恰相反：声子越多，互相碰撞的机会越多，自由程越短。' }
+      ]
+    },
+    {
+      qid: 'cond-ballistic', concept: '热传导', go: { act: 'thermal-ballistic', label: '去把自由程调到比棒还长' },
+      prompt: '声子的平均自由程 l 比棒长 L 还长时：',
+      options: [
+        { label: '热流取决于棒两端的温度差，而不是温度梯度', correct: true, explain: '正确。声子从一端直接飞到另一端，傅里叶定律不再成立。' },
+        { label: '温度沿棒线性下降', correct: false, explain: '线性下降是碰撞频繁（扩散）的情形。' },
+        { label: '没有热流', correct: false, explain: '热流照样有，只是不再正比于温度梯度。' }
+      ]
+    },
+    {
+      qid: 'cond-temp', concept: '热传导', go: { act: 'thermal-conduct', label: '去看右下角热导率随温度的曲线' },
+      prompt: '高温下晶体的热导率随温度升高而下降，主要原因是：',
+      options: [
+        { label: '倒逆过程增多：声子间的碰撞更频繁，平均自由程变短', correct: true, explain: '正确。' },
+        { label: '声速随温度升高变快', correct: false, explain: '声速变化不大。' },
+        { label: '高温下声子变少了', correct: false, explain: '声子反而更多——正是它们互相碰撞得更厉害。' }
+      ]
+    },
+    // ---------- 热膨胀（笔记 p33） ----------
+    {
+      qid: 'expand-cause', concept: '热膨胀', go: { act: 'thermal-expand', label: '去看势阱的不对称' },
+      prompt: '热膨胀是由于什么引起的？',
+      options: [
+        { label: '原子间的非简谐作用：势阱左右不对称', correct: true, explain: '正确。' },
+        { label: '原子受热后自己变大了', correct: false, explain: '原子的大小几乎不变，变的是平均间距。' },
+        { label: '声子把原子撞远了', correct: false, explain: '根源是势能曲线的不对称；换成对称的抛物线，声子再多也没有热膨胀。' }
+      ]
+    },
+    {
+      qid: 'expand-sym', concept: '热膨胀', go: { act: 'thermal-expand-sym', label: '去换成抛物线试试' },
+      prompt: '如果把原子间的势能换成对称的抛物线（严格的简谐近似），结果是：',
+      options: [
+        { label: '没有热膨胀：原子向左、向右偏移的机会一样多', correct: true, explain: '正确。每个能级上的平均位置都停在平衡位置，α = 0。' },
+        { label: '膨胀得更厉害', correct: false, explain: '对称的势阱不产生膨胀。' },
+        { label: '反而会收缩', correct: false, explain: '对称就意味着不偏不倚，平均位置不动。' }
+      ]
+    },
+    {
+      qid: 'expand-dir', concept: '热膨胀', go: { act: 'thermal-expand', label: '去把温度拖高，看原子往哪边挪' },
+      prompt: '原子间势阱右边缓、左边陡。温度升高时，原子的平均位置：',
+      options: [
+        { label: '向右移动：在缓坡上走得慢、待得久', correct: true, explain: '正确。' },
+        { label: '向左移动', correct: false, explain: '左边陡，原子在左边待的时间短。' },
+        { label: '不动', correct: false, explain: '只有对称的抛物线才不动。' }
+      ]
+    },
+    {
+      qid: 'expand-zero', concept: '热膨胀', type: 'numeric',
+      prompt: 'T → 0 时原子也停不下来（零点运动）。在模型里（长度以 1/α 计），基态原子的平均位置 ⟨x⟩ 是多少？保留三位小数。',
+      answer: 0.027, tol: 0.001, unit: '1/α',
+      go: { act: 'thermal-expand', label: '去把温度拖到 0，读平均位置' },
+      explain: '对。⟨x⟩ = 0.027：势阱不对称，基态波函数也是不对称的，平均位置已经偏向右边一点。',
+      retry: '把温度滑块拖到最左边，读「原子的平均位置 ⟨x⟩」。'
+    },
+    {
+      qid: 'expand-al', concept: '热膨胀', type: 'numeric',
+      prompt: '铝的线膨胀系数是 23.1×10⁻⁶ /K。一根铝棒升温 100 K，相对伸长 ΔL/L 是百分之几（保留三位小数）？',
+      answer: 0.231, tol: 0.002, unit: '%',
+      go: { act: 'thermal-expand', label: '去换材料、调升温，对比相对伸长' },
+      explain: '对。23.1×10⁻⁶ × 100 = 2.31×10⁻³ = 0.231%。同样升温 100 K，殷钢只有 0.012%，所以精密仪器爱用殷钢。',
+      retry: 'ΔL/L = α·ΔT，注意最后要乘 100 换成百分数。'
+    }
   ],
   cell: [
     {
@@ -986,6 +1422,7 @@ const MODULE_NAMES = {
   miller: '晶向与晶面',
   bond: '固体的结合',
   latt: '晶格振动',
+  thermal: '声子与热学性质',
   symmetry: '立方体对称操作'
 };
 export function pickDailyQuestion() {
@@ -1189,6 +1626,10 @@ export function initBondQuiz(onAction) {
 export function initLattQuiz(onAction) {
   const host = $('#lattQuizHost');
   if (host) renderQuiz(host, QUESTIONS.latt, $('#lattQuizState'), onAction);
+}
+export function initThermalQuiz(onAction) {
+  const host = $('#thermalQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.thermal, $('#thermalQuizState'), onAction);
 }
 export function initSymmetryQuiz(onAction) {
   const host = $('#symQuizHost');
