@@ -567,6 +567,175 @@ export const QUESTIONS = {
     // 占位：看图报数在晶向与晶面页内进行，答题记录挂在这两个 qid 上，掌握度照常统计
     { qid: 'miller-read-plane', concept: '密勒指数', type: 'inmodule', prompt: '看图报数：晶面' },
     { qid: 'miller-read-dir', concept: '晶向指数', type: 'inmodule', prompt: '看图报数：晶向' }
+  ],
+  bond: [
+    {
+      qid: 'bond-eb', concept: '结合能', go: { act: 'bond-well', label: '去势能井看阱有多深' },
+      prompt: '结合能 E_b = E_N − E_0。E_N 是 N 个原子互不相干时的总能量，E_0 是它们结合成晶体后的总能量。E_b 是正的，这说明？',
+      options: [
+        { label: 'E_0 < E_N：结合以后能量更低，E_b 就是把晶体拆散至少要给的能量', correct: true, explain: '正确。以自由原子的能量为基准，结合后能量越低晶体越稳定，E_b 越大。势能井越深，结合能越大。' },
+        { label: 'E_0 > E_N：结合以后能量更高', correct: false, explain: '结合后能量更低晶体才稳定（E_0 < E_N）。要是能量更高，原子会自己散开。' },
+        { label: 'E_b 是把晶体加热升高的温度', correct: false, explain: '结合能是两个能量之差，不是温度。' }
+      ]
+    },
+    {
+      qid: 'bond-units', concept: '结合能', type: 'numeric',
+      prompt: '结合能有时用 eV/atom，有时用 kJ/mol。1 eV/atom 等于多少 kJ/mol？（一个电子的电荷乘 1 伏特，再乘阿伏伽德罗常数；保留两位小数）',
+      answer: 96.485, tol: 0.02, unit: 'kJ/mol',
+      go: { act: 'bond-units', label: '去换算器里核对' },
+      explain: '对。1.602×10⁻¹⁹ C × 1 V × 6.022×10²³ /mol ≈ 96485 J/mol ≈ 96.49 kJ/mol。热化学卡取 1 卡 = 4.184 J，所以 1 eV/atom = 23.06 kcal/mol。',
+      retry: 'e（1.602×10⁻¹⁹ C）× N_A（6.022×10²³ /mol）等于多少 J/mol？'
+    },
+    {
+      qid: 'bond-eq', concept: '势能与作用力', go: { act: 'bond-well', label: '去势能井把原子放回 r₀' },
+      prompt: '原子间作用力 f(r) = −du(r)/dr。在平衡间距 r₀ 处：',
+      options: [
+        { label: '势能取极小值，f = 0', correct: true, explain: '正确。势能曲线在 r₀ 最低，切线是平的，斜率为零所以受力为零：引力与斥力正好抵消。' },
+        { label: '势能取极小值，引力最大', correct: false, explain: '引力最大是在 rₘ，比 r₀ 靠外一点；r₀ 处切线是平的，f = 0。' },
+        { label: '势能取极大值，f = 0', correct: false, explain: 'r₀ 是势能的最低点，不是最高点。' }
+      ]
+    },
+    {
+      qid: 'bond-rm', concept: '势能与作用力', go: { act: 'bond-well-pull', label: '去加大外力，把它拉断' },
+      prompt: 'rₘ 处引力最大。关于 rₘ，正确的是？',
+      options: [
+        { label: 'f 在 rₘ 取极小值：df/dr = 0，也就是 d²u/dr² = 0，势能曲线在这里是拐点', correct: true, explain: '正确。过了 rₘ 再往外拉，引力反而越来越小。外力一旦超过 |f(rₘ)|，原子就再也找不到平衡位置，被拉断——这个力就是抗张强度。' },
+        { label: 'rₘ 处势能最低', correct: false, explain: '势能最低的是 r₀。rₘ 在 r₀ 外侧，是势能曲线的拐点。' },
+        { label: 'rₘ 处引力为零', correct: false, explain: '引力为零的是 r₀（和无穷远）；rₘ 处引力最大。' }
+      ]
+    },
+    {
+      qid: 'bond-struct', concept: '离子晶体结构', go: { act: 'bond-lattice', label: '去把三种晶体拆开看' },
+      prompt: 'NaCl 型、CsCl 型、ZnS 型离子晶体的配位数依次是？',
+      options: [
+        { label: '6、8、4', correct: true, explain: '正确。NaCl 型：正离子在 6 个异号离子的中心（八面体）；CsCl 型：在立方体的体心，8 个；ZnS 型（闪锌矿）：在四面体的中心，4 个。' },
+        { label: '8、6、4', correct: false, explain: '配位数 8 的是 CsCl 型（体心），NaCl 型是 6。' },
+        { label: '6、6、6', correct: false, explain: 'CsCl 型是 8，ZnS 型是 4。' }
+      ]
+    },
+    {
+      qid: 'bond-sublattice', concept: '离子晶体结构', go: { act: 'bond-lattice-cscl', label: '去拆 CsCl 看两套简单立方' },
+      prompt: 'CsCl 结构可以看成：',
+      options: [
+        { label: '两套简单立方子格，Cs⁺ 位于 Cl⁻ 组成的立方体的体心', correct: true, explain: '正确。所以它的布拉维格子是简单立方——不是体心立方，体心和角点是不同的离子。' },
+        { label: '两套面心立方子格沿 [100] 错开 a/2', correct: false, explain: '那是 NaCl 型的结构。' },
+        { label: '体心立方格子，每个格点挂一个 CsCl', correct: false, explain: '体心立方格子的体心和角点必须是相同的原子。CsCl 里这两处是不同的离子，只能算简单立方格子加一个含两个离子的基元。' }
+      ]
+    },
+    {
+      qid: 'bond-madelung', concept: '马德隆常数', type: 'numeric',
+      prompt: '取 NaCl 中的一个 Na⁺ 做参考：最近的是 6 个 Cl⁻（距离 r₀），其次是 12 个 Na⁺（距离 √2 r₀），再是 8 个 Cl⁻（距离 √3 r₀）。异号离子的贡献记正、同号记负，把这三层的 ±1/r 加起来，累加值是多少？（以 e²/4πε₀r₀ 为单位，保留三位小数）',
+      answer: 2.1335, tol: 0.002, unit: '',
+      go: { act: 'bond-madelung', label: '去一层层加到第三层' },
+      explain: '对。6 − 12/√2 + 8/√3 = 6 − 8.485 + 4.619 = 2.134。真正的马德隆常数是 1.748，还要继续加很多层，部分和会围着它来回摆动。',
+      retry: '第一层 +6/1，第二层 −12/√2，第三层 +8/√3。'
+    },
+    {
+      qid: 'bond-madelung-why', concept: '马德隆常数', go: { act: 'bond-madelung', label: '去看三种加法的差别' },
+      prompt: '马德隆常数为什么不能把所有离子的 ±q/r 一项项直接加出来？',
+      options: [
+        { label: '正负离子交替出现，一项正一项负，部分和围着真值大幅摆动，收敛极慢', correct: true, explain: '正确。按距离逐层加并不收敛（Emersleben，1951）；按立方块加能收敛，但要加很多块。实用的是 Evjen 中性块和 Ewald 求和。' },
+        { label: '离子有无穷多个，所以根本没法算', correct: false, explain: '无穷多项不等于没法算：换一种加法（中性块、Ewald 求和），几步就能得到 1.747565。' },
+        { label: '因为离子的电荷不是整数', correct: false, explain: '模型里就把离子当成点电荷 ±e，难点不在电荷是不是整数。' }
+      ]
+    },
+    {
+      qid: 'bond-cohesion', concept: '离子晶体结合能', type: 'numeric',
+      prompt: 'NaCl：μ = 1.7476，z = 1，r₀ = 2.82 Å，n = 8。库仑项 μz²e²/(4πε₀r₀) = 861 kJ/mol。结合能 E_b = 库仑项 × (1 − 1/n)，等于多少 kJ/mol？（取整数）',
+      answer: 753, tol: 2, unit: 'kJ/mol',
+      go: { act: 'bond-energy', label: '去结合能模式拖一拖 n' },
+      explain: '对。861 × 7/8 ≈ 753 kJ/mol。排斥项在平衡时正好占库仑项的 1/n。',
+      retry: 'n = 8，所以 (1 − 1/n) = 7/8。'
+    },
+    {
+      qid: 'bond-covalent', concept: '共价结合', type: 'numeric',
+      prompt: '金刚石结构里每个碳原子有 4 个最近邻。任意两根键之间的夹角是多少度？（保留一位小数）',
+      answer: 109.47, tol: 0.06, unit: '°',
+      go: { act: 'bond-covalent', label: '去把键角标出来' },
+      explain: '对。四个邻居在一个正四面体的顶点上，键角是 arccos(−1/3) = 109.47°。共价键有饱和性和方向性，所以配位数只有 4。',
+      retry: '四个邻居两两等距，构成一个正四面体。'
+    },
+    {
+      qid: 'bond-metal', concept: '金属结合', go: { act: 'bond-covalent-metal', label: '去数一数最近邻' },
+      prompt: '金属晶体为什么多是密堆积（面心立方、六角密堆积，配位数 12）？',
+      options: [
+        { label: '价电子被所有原子共有，金属键没有方向性和饱和性，原子挤得越满能量越低', correct: true, explain: '正确。金属键不挑方向，能塞多近就塞多近；体心立方稍松一些，配位数 8。' },
+        { label: '因为金属离子都带正电，互相排斥', correct: false, explain: '离子间的排斥正是靠共有化电子的吸引来抵消的；密堆积是吸引没有方向性的结果。' },
+        { label: '因为金属键和共价键一样有固定的方向', correct: false, explain: '有固定方向的是共价键，金刚石因此配位数只有 4。' }
+      ]
+    },
+    {
+      qid: 'bond-vdw', concept: '范德瓦耳斯结合', go: { act: 'bond-well-vdw', label: '去看很浅的范德瓦耳斯势能井' },
+      prompt: '范德瓦耳斯力的本质是？',
+      options: [
+        { label: '原子或分子的瞬时电偶极矩之间的感应作用', correct: true, explain: '正确。这种力很弱，所以靠它结合的晶体（如惰性气体晶体）结合力弱、熔点低、硬度小。' },
+        { label: '电子在原子之间共有', correct: false, explain: '那是金属性结合。' },
+        { label: '正负离子之间的静电引力', correct: false, explain: '那是离子性结合。' }
+      ]
+    },
+    {
+      qid: 'bond-en', concept: '负电性', type: 'numeric',
+      prompt: 'Na 的第一电离能 I = 5.14 eV，电子亲和能 A = 0.55 eV。按 x = 0.18 (I + A) 计算 Na 的负电性（保留两位小数）。',
+      answer: 1.02, tol: 0.01, unit: '',
+      go: { act: 'bond-en', label: '去周期表上点 Na 核对' },
+      explain: '对。0.18 × (5.14 + 0.55) = 1.02。',
+      retry: '先把 I 和 A 相加，再乘 0.18。'
+    },
+    {
+      qid: 'bond-en-trend', concept: '负电性', go: { act: 'bond-en', label: '去周期表上看趋势和例外' },
+      prompt: '主族元素的电离能和负电性在周期表里怎样变化？',
+      options: [
+        { label: '同一周期从左到右总体增大，同一族从上到下总体减小（个别地方有例外）', correct: true, explain: '正确。表上有几处小例外，比如 Be → B、Mg → Al 略降。' },
+        { label: '同一周期从左到右减小，同一族从上到下增大', correct: false, explain: '方向反了：越靠右上（氟）越想抢电子，越靠左下（铯）越容易丢电子。' },
+        { label: '没有规律，每种元素都不一样', correct: false, explain: '趋势很明显：右上角的氟最大，左下角的铯最小。' }
+      ]
+    },
+    // 占位：负电性「比一比」在固体的结合页内进行，答题记录挂在这个 qid 上，掌握度照常统计
+    { qid: 'bond-en-pick', concept: '负电性', type: 'inmodule', prompt: '比一比：谁的负电性大' }
+  ],
+  symmetry: [
+    {
+      qid: 'sym-count', concept: '对称操作', type: 'numeric',
+      prompt: '立方体绕三根立方轴（x、y、z 轴）各转 90°、180°、270°，一共得到几个转动对称操作？',
+      answer: 9, tol: 0,
+      go: { act: 'systems-sym-100', label: '去绕 x 轴把三个角度各转一次' },
+      explain: '对。3 条轴 × 3 个角度 = 9 个。',
+      retry: '每条轴有 3 个非零的转角。'
+    },
+    {
+      qid: 'sym-fdiag', concept: '对称操作', go: { act: 'systems-sym-110', label: '去试面对角线 [110]' },
+      prompt: '绕立方体的面对角线转多少度，它能和原来重合？',
+      options: [
+        { label: '180°', correct: true, explain: '正确。6 条面对角线各给 1 个，共 6 个。' },
+        { label: '120°', correct: false, explain: '120° 是绕体对角线的转角。' },
+        { label: '90°', correct: false, explain: '90° 是绕立方轴（x、y、z 轴）的转角。' }
+      ]
+    },
+    {
+      qid: 'sym-axis', concept: '对称操作', go: { act: 'systems-sym-111', label: '去试体对角线 [111]' },
+      prompt: '立方体绕体对角线转动，能和自身重合的转角是？',
+      options: [
+        { label: '120° 和 240°', correct: true, explain: '正确。4 条体对角线各 2 个转角，共 8 个。' },
+        { label: '90° 和 270°', correct: false, explain: '那是绕立方轴的转角。' },
+        { label: '只有 180°', correct: false, explain: '180° 是绕面对角线的转角。' }
+      ]
+    },
+    {
+      qid: 'sym-total', concept: '对称操作', type: 'numeric',
+      prompt: '立方体一共有多少个转动对称操作？（立方轴 9 个 + 面对角线 6 个 + 体对角线 8 个 + 不动 1 个）',
+      answer: 24, tol: 0,
+      go: { act: 'systems-sym', label: '去把它们一个个收集齐' },
+      explain: '对。9 + 6 + 8 + 1 = 24，正是笔记第 10 页的数法。',
+      retry: '把四类相加。'
+    },
+    {
+      qid: 'sym-inversion', concept: '对称操作', type: 'numeric',
+      prompt: '在 24 个转动对称操作之上再加中心反演（每个点穿过中心落到对面），立方体的对称操作总数变成多少？',
+      answer: 48, tol: 0,
+      go: { act: 'systems-sym-inv', label: '去勾上中心反演再收集 24 个' },
+      explain: '对。转动之后再做中心反演，立方体仍然和自身重合，于是对称操作翻倍到 48 个。',
+      retry: '每个转动操作配一个「转动 + 反演」。'
+    }
   ]
 };
 
@@ -619,7 +788,9 @@ const MODULE_NAMES = {
   ft: '倒格子与傅里叶',
   diff: '衍射与布拉格',
   cell: '原胞手术台',
-  miller: '晶向与晶面'
+  miller: '晶向与晶面',
+  bond: '固体的结合',
+  symmetry: '立方体对称操作'
 };
 export function pickDailyQuestion() {
   const s = load();
@@ -815,6 +986,14 @@ export function initMillerQuiz(onAction) {
   if (host) renderQuiz(host, QUESTIONS.miller, $('#millerQuizState'), onAction);
 }
 // 按知识点取题：笔记对照页的「测一测」用
+export function initBondQuiz(onAction) {
+  const host = $('#bondQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.bond, $('#bondQuizState'), onAction);
+}
+export function initSymmetryQuiz(onAction) {
+  const host = $('#symQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.symmetry, $('#symQuizState'), onAction);
+}
 export function questionsById(ids) {
   const all = Object.values(QUESTIONS).flat();
   return ids.map((id) => all.find((q) => q.qid === id)).filter(Boolean);

@@ -374,3 +374,21 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px #0f1c2c inset; -webkit
 .mode-rail .mini-table tr.sel td:first-child { color:var(--amber); }
 .mode-rail .mini-table th, .mode-rail .mini-table td { padding-left:4px; padding-right:4px; white-space:nowrap; }
 @media (max-width: 820px) { #millerView .explore-tabs button { flex:1 0 auto; white-space:nowrap; } }
+
+/* ---- 0.12 固体的结合 / 立方体对称操作 ---- */
+.sym-block { margin-bottom:16px; }
+.axis-chip { border:1px solid var(--border); border-radius:5px; background:#111e2c; color:#aabaca; padding:5px 8px; font:11px ui-monospace,Consolas,monospace; cursor:pointer; }
+.axis-chip:hover { border-color:rgba(118,227,209,.4); color:var(--cyan); }
+.axis-chip.active { background:rgba(118,227,209,.14); color:#9af4e5; border-color:rgba(118,227,209,.5); }
+.axis-chip.decoy { border-style:dashed; color:#8d9caf; }
+.axis-chip.done { border-color:var(--cyan); color:var(--cyan); }
+.sym-axes { display:grid; gap:5px; margin:10px 0; }
+.sym-axis { display:flex; align-items:center; gap:8px; font:10.5px ui-monospace,Consolas,monospace; color:#93a6b8; }
+.sym-axis b { min-width:48px; font-weight:500; color:#c4d3df; }
+.sym-dot { width:10px; height:10px; border-radius:50%; border:1px solid var(--line-strong); background:transparent; }
+.sym-dot.on { background:var(--cyan); border-color:var(--cyan); box-shadow:0 0 6px rgba(118,227,209,.5); }
+#symVerdict.ok { border-color:rgba(118,227,209,.5); color:var(--cyan); }
+#symVerdict.bad { border-color:rgba(255,140,145,.5); color:#ffb3b6; }
+.mode-rail .fact-row strong { max-width:60%; text-align:right; }
+@media (min-width:1151px) and (max-width:1500px) { #bondView .mode-rail, #systemsView .mode-rail { max-width:620px; } }
+@media (max-width: 820px) { #bondView .explore-tabs button { flex:1 0 auto; white-space:nowrap; } .axis-chip { padding:4px 6px; } }

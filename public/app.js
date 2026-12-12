@@ -1,17 +1,19 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.11.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.11.0';
-import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.11.0';
-import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.11.0';
-import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.11.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.11.0';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.11.0';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.11.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.11.0';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.11.0';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.11.0';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.11.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.11.0';
-import { resizeCanvas } from './js/canvas-util.js?v=0.11.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.12.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.12.0';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.12.0';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.12.0';
+import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.12.0';
+import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.12.0';
+import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.12.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.12.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.12.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.12.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.12.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.12.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.12.0';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.12.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.12.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.12.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -25,6 +27,7 @@ const views = {
   ft: { section: 'ftView', label: '倒格子与傅里叶' },
   diff: { section: 'diffView', label: '衍射与布拉格' },
   systems: { section: 'systemsView', label: '晶系与布拉维' },
+  bond: { section: 'bondView', label: '固体的结合' },
   cifviewer: { section: 'cifView', label: 'CIF 查看器' },
   exponential: { section: 'exponentialView', label: '指数与复指数' },
   phonon: { section: 'phononView', label: '声子与色散' },
@@ -58,6 +61,8 @@ function goTo(viewName) {
   if (viewName === 'cifviewer') refreshCIFLayout();
   if (viewName === 'cell') refreshCellLayout(); // 三个新页面的画布同样要在切入时重排
   if (viewName === 'miller') refreshMillerLayout();
+  if (viewName === 'bond') refreshBondLayout();
+  if (viewName === 'systems') refreshSymmetryLayout(); // 固体的结合、立方体对称操作的画布同理
   if (viewName === 'notes') renderNotesMap();
   if (viewName === 'record') renderRecordPage();
   if (viewName === 'overview') { renderOverviewProgress(); renderTodayChallenge(); }
@@ -66,6 +71,7 @@ function goTo(viewName) {
   setFTActive(viewName === 'ft'); // 傅里叶第二幕动画门控（离开页面即停扫）
   setLatticeActive(viewName === 'lattice');
   setPhononVisible(viewName === 'phonon');
+  setBondActive(viewName === 'bond'); // 势能井的振动、结合能的滑动只在本页可见时跑
   if (viewName === 'exponential') { resizeCanvas(exp.canvas, 900, 520); drawExp(); } // 重排清位图，切入必重画
   if (('#' + viewName) !== location.hash) history.replaceState(null, '', '#' + viewName); // 刷新后可停在当前页
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -186,6 +192,10 @@ initCellLab({ showToast });
 initMillerLab({ showToast });
 initCellQuiz(goCell);
 initMillerQuiz(goMiller);
+initBondLab({ showToast });
+initBondQuiz(goBond);
+initSymmetryLab({ showToast });
+initSymmetryQuiz(goSym);
 // 原胞手术台 / 晶向与晶面页「→ 去验证」：先切页，再把实验调到题目对应的状态
 function goCell(act) {
   if (document.getElementById('cellView')?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="cell"]')?.click();
@@ -194,6 +204,17 @@ function goCell(act) {
 function goMiller(act) {
   if (document.getElementById('millerView')?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="miller"]')?.click();
   document.getElementById(goMillerLab(act))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// 固体的结合页「→ 去验证」：先切页，再把实验调到题目对应的状态
+function goBond(act) {
+  if (document.getElementById('bondView')?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="bond"]')?.click();
+  document.getElementById(goBondLab(act))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+// 晶系页「→ 去验证」：把立方体调到题目说的那一转
+function goSym(act) {
+  if (document.getElementById('systemsView')?.classList.contains('hidden')) document.querySelector('.nav-item[data-view="systems"]')?.click();
+  document.getElementById(goSymmetryLab(act))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 // 公式台/能带页「→ 去验证」：按动线调参数
@@ -281,7 +302,8 @@ function renderOverviewProgress() {
     { id: 'pathStatusBand', concepts: ['能带宽度', '填充与导电'] },
     { id: 'pathStatusFT', concepts: ['傅里叶变换'] },
     { id: 'pathStatusDiff', concepts: ['布拉格衍射', '结构因子与消光'] },
-    { id: 'pathStatusSystems', concepts: ['晶系与布拉维'] }
+    { id: 'pathStatusSystems', concepts: ['晶系与布拉维', '对称操作'] },
+    { id: 'pathStatusBond', concepts: ['结合能', '势能与作用力', '离子晶体结构', '马德隆常数', '离子晶体结合能', '共价结合', '金属结合', '范德瓦耳斯结合', '负电性'] }
   ].map((n) => {
     const st = n.concepts.reduce((a, c) => a + find(c).solved, 0);
     const tt = n.concepts.reduce((a, c) => a + find(c).total, 0);
@@ -380,6 +402,8 @@ function routeGo(act) {
   if (a.startsWith('exp-')) return goExp(a);
   if (a.startsWith('cell')) return goCell(a);
   if (a.startsWith('miller')) return goMiller(a);
+  if (a.startsWith('bond')) return goBond(a);
+  if (a.startsWith('systems-sym')) return goSym(act);
   return goVerify(a); // 晶格页四视图（compare/neighbors/reciprocal/stacking）
 }
 // 笔记对照页：登记表、动手状态与「测一测」面板（依赖上面的 views / goTo / routeGo）
@@ -434,7 +458,8 @@ function buildAIContext() {
   else if (visible('phononView')) ctx.push(`页面=声子与色散；ω_max=${pick('phWmax')}；当前ω=${pick('phOmega')}；群速度=${pick('phVg')}；k=${pick('phKValue')}`);
   else if (visible('bandView')) ctx.push(`页面=能带与费米面；带宽=${pick('bandWidthValue')}；E_F=${pick('bandEFValue')}；填充率=${pick('bandFillValue')}`);
   else if (visible('formulaView')) ctx.push(`页面=公式实验台（傅里叶合成）；最高谐波=${pick('fourierNValue')}`);
-  else if (visible('systemsView')) ctx.push('页面=晶系与布拉维（七大晶系/14 种布拉维格子速查表）');
+  else if (visible('bondView')) ctx.push(`页面=固体的结合；模式=${pick('bondStageTitle')}；读数=${pick('bondOverlay')}；势能井 r=${pick('wellR')}、rₘ=${pick('wellRm')}、抗张强度=${pick('wellTensile')}；马德隆精确值=${pick('madExact')}；结合能=${pick('enFacts')}；配位数=${pick('covFacts')}`);
+  else if (visible('systemsView')) ctx.push(`页面=晶系与布拉维（七大晶系/14 种布拉维格子速查表 + 立方体对称操作收集）；${pick('symOverlay')}；当前判定=${pick('symVerdict')}`);
   else if (visible('diffView')) ctx.push(`页面=衍射与布拉格；λ=${pick('dgLambdaValue')}；a=${pick('dgAValue')}；当前2θ=${pick('dgThetaValue')}；结构=${document.getElementById('dgStruct')?.value || 'nacl'}`);
   else if (visible('cellView')) ctx.push(`页面=原胞手术台；盒子判定=${pick('cellVerdict')}；WS 形状=${pick('ws3Shape')}；三维格子=${document.getElementById('ws3Bravais')?.value || 'bcc'}`);
   else if (visible('millerView')) ctx.push(`页面=晶向与晶面；当前指数=${pick('millerOverlay')}；晶向=${pick('dirIndex')}；晶面=${pick('planeResult')}`);

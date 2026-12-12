@@ -1,7 +1,7 @@
 // notes-map.js —— 笔记对照页：48 页课堂笔记拆成 60 个知识点，逐条登记页码、动手实验和对应题目。
 // 「已动手」只认真实操作（在对应实验的控件或画布上动过）；掌握度取题库里最近一次的答题结果。
-// 第一章的页码已逐页核对；第二至五章的页码是初读时的约数，做到对应那一期时再校对。
-import { questionsById, renderQuiz } from './quiz.js?v=0.11.0';
+// 第一、二章的页码已逐页核对；第三至五章的页码是初读时的约数，做到对应那一期时再校对。
+import { questionsById, renderQuiz } from './quiz.js?v=0.12.0';
 
 const TOUCH_KEY = 'physics-space-notes-v1';
 const QUIZ_KEY = 'physics-space-quiz-v1';
@@ -27,20 +27,20 @@ const CH1 = [
   P('c1-15', 'p8', '倒格子与倒格子基矢', 'b₁、b₂、b₃ 的定义，aᵢ·bⱼ = 2πδᵢⱼ，倒格矢 G = h₁b₁+h₂b₂+h₃b₃。', 'ok', D('lattice', 'reciprocal', '去倒格子视图', '#structureSelect,#latticeCanvas,[data-lattice-mode]'), ['lat-dual-def', 'lat-recip-b']),
   P('c1-16', 'p8–9', '正格子与倒格子的关系', 'R·G = 2πN；Ω* = (2π)³/Ω；G 垂直于 (hkl) 且 |G| = 2π/d。', 'ok', D('lattice', 'reciprocal', '去看带指数的倒格点', '#structureSelect,#latticeCanvas,[data-lattice-mode]'), ['lat-rg', 'lat-g-plane', 'ft-scaling']),
   P('c1-17', 'p9', '几种晶格的正格子与倒格子', 'SC↔SC、BCC↔FCC、FCC↔BCC（笔记图 1.2.8）。', 'ok', D('lattice', 'compare', '去双空间视图对照', '#structureSelect,#latticeCanvas,[data-lattice-mode]'), ['lat-recip-type', 'lat-dual-scale', 'lat-bz-shape']),
-  P('c1-18', 'p9–10', '对称操作与对称素', '立方体有 24 个对称操作，加入中心反演共 48 个；对称素用来概括一个物体的对称性。', 'todo', null)
+  P('c1-18', 'p10', '对称操作与对称素', '立方体有 24 个转动对称操作（9 + 6 + 8 + 1），加入中心反演共 48 个；对称素概括一个物体的对称性。', 'ok', D('systems', 'systems-sym', '去转动立方体收集对称操作', '#symAxes,#symAngle,#symPlay,#symTry,#symInvert'), ['sym-count', 'sym-fdiag', 'sym-axis', 'sym-total', 'sym-inversion'])
 ];
 
 export const NOTES = [
   { id: 'ch1', title: '第一章 · 晶体结构', range: 'p1–10', verified: true, phase: '第二期', points: CH1 },
-  { id: 'ch2', title: '第二章 · 固体的结合', range: 'p11–16', verified: false, phase: '第二期', points: [
-    P('b2-01', 'p11–12', '结合能 E_b = E_N − E_0', '自由原子的总能量与晶体能量之差；单位有 kcal/mol、kJ/mol、eV/atom。', 'todo', null),
-    P('b2-02', 'p12', '原子间的势能与作用力', 'u(r) = −A/rᵐ + B/rⁿ；平衡位置 r₀、引力最大处 rₘ、抗张强度。', 'todo', null),
-    P('b2-03', 'p13', '离子晶体：三种类型与特点', 'NaCl 型、CsCl 型、ZnS 型，配位数 6/8/4；结合力靠库仑引力，是复式格子等六条特点。', 'todo', null),
-    P('b2-04', 'p13–14', '马德隆常数与离子晶体的结合能', '库仑能 −αe²/(4πε₀r) 与排斥能；马德隆常数 α、玻恩指数 n。', 'todo', null),
-    P('b2-05', 'p14–15', '共价结合', '饱和性与方向性；金刚石结构配位数 4；绝缘体或半导体。', 'todo', null),
-    P('b2-06', 'p15', '金属结合', '价电子共有化形成电子气；FCC、HCP 配位数 12，BCC 配位数 8。', 'todo', null),
-    P('b2-07', 'p15–16', '范德瓦耳斯结合', '瞬时偶极之间的引力，结合力弱。', 'todo', null),
-    P('b2-08', 'p16', '负电性', '0.18 ×（电离能 + 亲和能），单位 eV；衡量元素吸引电子的能力。', 'todo', null)
+  { id: 'ch2', title: '第二章 · 固体的结合', range: 'p11–16', verified: true, phase: '第二期', points: [
+    P('b2-01', 'p11', '结合能 E_b = E_N − E_0', '自由原子的总能量与晶体总能量之差；单位有 kcal/mol、kJ/mol、eV/atom。', 'ok', D('bond', 'bond-units', '去换算结合能的单位', '#bondEvIn,[data-bond-ev]'), ['bond-eb', 'bond-units']),
+    P('b2-02', 'p12', '原子间的势能与作用力', 'u(r) = −A/rᵐ + B/rⁿ；f = −du/dr；平衡间距 r₀、引力最大处 rₘ、抗张强度。', 'ok', D('bond', 'bond-well', '去势能井里拖一拖原子', '#bondM,#bondN,#bondPull,[data-bond-preset],#bondShowF,#bondResetWell'), ['bond-eq', 'bond-rm']),
+    P('b2-03', 'p13', '离子晶体：三种类型', 'NaCl 型两套面心立方、CsCl 型两套简单立方、ZnS 型两套面心立方；配位数 6、8、4。', 'ok', D('bond', 'bond-lattice', '去把两套子格拆开', '#bondStructure,#bondExplode,#bondCells'), ['bond-struct', 'bond-sublattice']),
+    P('b2-04', 'p13–14', '马德隆常数与离子晶体的结合能', '库仑项 μz²e²/(4πε₀r₀) 与排斥项 B/rⁿ；E_b = Nμz²e²(1 − 1/n)/(8πε₀r₀)。', 'ok', D('bond', 'bond-madelung', '去把 ±q/r 一层层加出来', '#bondMethod,#bondStep,[data-bond-play],#bondMu,#bondZ,#bondR0,#bondBornN,#bondNoRepel'), ['bond-madelung', 'bond-madelung-why', 'bond-cohesion']),
+    P('b2-05', 'p14–15', '共价结合', '共用电子对；饱和性与方向性；金刚石结构配位数 4、键角 109.47°。', 'ok', D('bond', 'bond-covalent', '去看四根键的方向', '#bondTetra,#bondAngles'), ['bond-covalent']),
+    P('b2-06', 'p15', '金属结合', '价电子共有化；面心立方、六角密堆积配位数 12，体心立方配位数 8。', 'ok', D('bond', 'bond-covalent-metal', '去数金属原子的最近邻', '#bondNumbers'), ['bond-metal']),
+    P('b2-07', 'p15–16', '范德瓦耳斯结合', '瞬时电偶极矩的感应作用，结合力弱、熔点低、硬度小。', 'ok', D('bond', 'bond-well-vdw', '去看范德瓦耳斯的浅势能井', '#bondPresetVdw'), ['bond-vdw']),
+    P('b2-08', 'p16', '负电性', 'x = 0.18 ×（电离能 + 亲和能），单位 eV；周期表上的趋势与例外。', 'ok', D('bond', 'bond-en', '去周期表上点一个元素', '#bondPickPair'), ['bond-en', 'bond-en-trend', 'bond-en-pick'])
   ] },
   { id: 'ch3', title: '第三章 · 晶格振动', range: 'p17–33', verified: false, phase: '第三、四期', points: [
     P('c3-01', 'p17–18', '绝热近似、简谐近似与简正坐标', '原子核在电子云的势场中振动；恢复力只取线性项；能量为 (n+½)ħω。', 'todo', null),
