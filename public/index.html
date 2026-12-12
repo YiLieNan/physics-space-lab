@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.12.2" />
+  <link rel="stylesheet" href="/styles.css?v=0.13.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -30,6 +30,7 @@
         <button class="nav-item" data-view="cifviewer"><span class="nav-icon">⬡</span><span>CIF 查看器</span></button>
         <button class="nav-item" data-view="exponential"><span class="nav-icon">∿</span><span>指数与复指数</span></button>
         <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span></button>
+        <button class="nav-item" data-view="latt"><span class="nav-icon">〰</span><span>晶格振动</span></button>
         <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span></button>
       </nav>
 
@@ -123,6 +124,11 @@
             <div class="path-status planned" id="pathStatusBond">未开始</div>
             <h3>固体的结合</h3><p>势能井、套构与马德隆常数：晶体为什么抱成一团</p>
             <div class="path-footer"><span>9 个概念 · 预计 25 分钟</span><span class="arrow">→</span></div>
+          </button>
+          <button class="path-card" data-jump="latt">
+            <div class="path-status planned" id="pathStatusLatt">未开始</div>
+            <h3>晶格振动</h3><p>两种波长、周期边界、双原子链与滤波器：格波怎么振动、哪些频率传得过去</p>
+            <div class="path-footer"><span>9 个概念 · 预计 40 分钟</span><span class="arrow">→</span></div>
           </button>
         </div>
 
@@ -594,6 +600,108 @@
         </div>
       </section>
 
+      <section class="page-section hidden" id="lattView">
+        <div class="section-intro compact-intro slim"><div><h1>晶格振动</h1></div><p class="intro-line">把链弯成环收集分立的波数、给双原子链通上驱动看哪些频率传得过去、自己把两条色散关系一步一步推出来。</p><div class="model-chip">笔记第 17–29 页</div></div>
+        <div class="lab-grid">
+          <aside class="control-rail panel">
+            <div class="panel-head"><div><h3>怎么玩</h3></div><button class="reset-button" id="resetLatt">重置</button></div>
+            <div data-latt-ctrl="alias">
+              <div class="control-group"><div class="range-label"><label for="lattAliasQ">波数 q</label><output id="lattAliasQOut"></output></div><input type="range" id="lattAliasQ" min="0.15" max="0.95" step="0.005" value="0.5" /><p class="control-help">以 π/a 为单位。也可以直接在画布上左右拖动。</p></div>
+              <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="lattAliasOnly" /><span class="toggle-switch"></span><span>只看原子，把两条曲线藏起来</span></label></div></div>
+              <div class="control-group preset-row"><button class="stage-action" id="lattAliasNotes">笔记里的例子：λ₁ = 4a</button></div>
+            </div>
+            <div data-latt-ctrl="ring" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="lattRingN">环上的原子数 N</label><output id="lattRingNOut"></output></div><input type="range" id="lattRingN" min="6" max="24" step="1" value="8" /></div>
+              <div class="control-group"><div class="range-label"><label for="lattRingL">波的序号 l</label><output id="lattRingLOut"></output></div><input type="range" id="lattRingL" min="-4" max="4" step="0.05" value="2.4" /><p class="control-help">l 不是整数时接缝对不上。把 N 个整数 l 一个个找出来，右边就收集齐了。</p></div>
+              <div class="control-group preset-row"><button class="stage-action" id="lattRingSnap">吸附到最近的整数</button><button class="stage-action" id="lattRingNext">下一个整数 l</button></div>
+            </div>
+            <div data-latt-ctrl="filter" id="lattFilterCtrl" class="hidden">
+              <div class="control-group"><label for="lattFilterChain">哪一种链</label><select id="lattFilterChain"><option value="mono" selected>一维单原子链</option><option value="di">一维双原子链</option></select></div>
+              <div class="control-group hidden" id="lattFilterRatioGroup"><div class="range-label"><label for="lattFilterRatio">质量比 M/m</label><output id="lattFilterRatioOut"></output></div><input type="range" id="lattFilterRatio" min="1" max="6" step="0.5" value="2" /></div>
+              <div class="control-group"><div class="range-label"><label for="lattFilterW">驱动频率 ω</label><output id="lattFilterWOut"></output></div><input type="range" id="lattFilterW" min="0.05" max="2.3" step="0.005" value="1" /><p class="control-help">单位是 √(β/m)。链上每个原子的振幅是逐个解方程算出来的。</p></div>
+              <div class="control-group preset-row"><button class="stage-action" id="lattFilterSweep">▶ 从低到高扫频</button><button class="stage-action hidden" id="lattFilterGap">停进频率隙里</button></div>
+            </div>
+            <div data-latt-ctrl="diatomic" class="hidden">
+              <div class="control-group"><label>看哪一支</label><div class="preset-row"><button class="stage-action" data-latt-branch="acoustic">声学支</button><button class="stage-action" data-latt-branch="optical">光学支</button></div></div>
+              <div class="control-group"><div class="range-label"><label for="lattDiRatio">质量比 M/m</label><output id="lattDiRatioOut"></output></div><input type="range" id="lattDiRatio" min="1" max="6" step="0.5" value="2" /><p class="control-help">调到 1：频率隙闭合，退化成单原子链。</p></div>
+              <div class="control-group"><div class="range-label"><label for="lattDiQ">波数 q</label><output id="lattDiQOut"></output></div><input type="range" id="lattDiQ" min="0" max="1" step="0.005" value="0.5" /><p class="control-help">也可以在色散图里拖动。</p></div>
+              <div class="control-group preset-row"><button class="stage-action" id="lattDiLong">长波极限</button><button class="stage-action" id="lattDiEdge">区边界</button></div>
+            </div>
+            <div data-latt-ctrl="branches" class="hidden">
+              <div class="control-group"><label for="lattBrCrystal">哪种晶体</label><select id="lattBrCrystal"><option value="0" selected>铜 Cu</option><option value="1">金刚石 C</option><option value="2">氯化钠 NaCl</option><option value="3">镁 Mg</option><option value="4">石墨 C</option><option value="5">钙钛矿 CaTiO₃</option><option value="6">石英 SiO₂</option></select></div>
+              <div class="control-group"><label>位移方向</label><div class="preset-row"><button class="stage-action" data-latt-pol="long">纵波</button><button class="stage-action" data-latt-pol="trans">横波</button></div></div>
+              <div class="control-group"><div class="range-label"><label for="lattBrN">晶体里的原胞数 N</label><output id="lattBrNOut"></output></div><input type="range" id="lattBrN" min="1" max="40" step="1" value="8" /></div>
+              <div class="control-group preset-row"><button class="stage-action" id="lattBrReveal">直接告诉我答案</button><button class="stage-action" id="lattBrAgain">重新数</button></div>
+              <p class="control-help">先猜一下这个原胞里有几个原子，再到画布上逐个点。</p>
+            </div>
+            <div data-latt-ctrl="harmonic" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="lattHn">这个模式里的声子数 n</label><output id="lattHnOut"></output></div><input type="range" id="lattHn" min="0" max="8" step="1" value="1" /></div>
+              <div class="control-group preset-row"><button class="stage-action" data-latt-quantum="1">吸收一个声子 +ħω</button><button class="stage-action" data-latt-quantum="-1">放出一个声子 −ħω</button></div>
+              <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="lattHParabola" /><span class="toggle-switch"></span><span>把真实势换成抛物线</span></label></div></div>
+              <p class="control-help">能量以离解能 D 为单位，相邻能级的间隔 ħω = 0.1 D。</p>
+            </div>
+            <div data-latt-ctrl="derive" class="hidden">
+              <div class="control-group"><label>推哪一条链</label><div class="preset-row"><button class="stage-action" data-latt-track="mono">单原子链</button><button class="stage-action" data-latt-track="di">双原子链</button></div></div>
+              <div class="control-group preset-row"><button class="stage-action" id="lattDeriveRestart">从头再推一遍</button></div>
+            </div>
+          </aside>
+          <div class="stage-col panel">
+            <div class="stage-top"><div><h3 id="lattStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="lattPause">❚❚ 暂停</button></div></div>
+            <div class="explore-tabs" role="group" aria-label="训练方式"><button data-latt-mode="alias" class="active" aria-pressed="true">两种波长</button><button data-latt-mode="ring" aria-pressed="false">周期边界</button><button data-latt-mode="filter" aria-pressed="false">滤波器</button><button data-latt-mode="diatomic" aria-pressed="false">双原子链</button><button data-latt-mode="branches" aria-pressed="false">3n 支</button><button data-latt-mode="harmonic" aria-pressed="false">简谐近似</button><button data-latt-mode="derive" aria-pressed="false">推导闯关</button></div>
+            <div class="stage-body">
+              <div class="canvas-col">
+                <div class="canvas-wrap three-d-canvas-wrap"><canvas id="lattCanvas" width="880" height="520" tabindex="0" role="img" aria-label="晶格振动模型：两种波长、首尾相接的环、受驱动的链、双原子链的色散、3n 支格波、简谐近似的势阱与推导闯关"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="lattOverlay"></span></div></div>
+                <p class="model-status" id="lattNote"></p>
+              </div>
+              <aside class="mode-rail" aria-live="polite">
+                <div class="mode-panel" data-latt-panel="alias">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="lattAliasFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">原子之间那条连续的曲线只是「画出来」的：能观察到的只有原子自己位置上的位移。所以 q 和 q + 2π/a 没有任何区别，取 −π/a &lt; q ≤ π/a 这一段就够了。</p>
+                </div>
+                <div class="mode-panel hidden" data-latt-panel="ring">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="lattRingFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">环上第 j 个原子的位移是 cos(l·2πj/N − ωt)。首尾相接要求 l 是整数，于是 q = 2πl/(Na) 只能取分立的值。</p>
+                </div>
+                <div class="mode-panel hidden" data-latt-panel="filter">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="lattFilterFacts"></div>
+                </div>
+                <div class="mode-panel hidden" data-latt-panel="diatomic">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="lattDiFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">对照笔记 p25 时留意：「长声学支格波和长光学支格波的本质区别」下面两行都写成了「长声学支格波」，第一行（频率较高、可使晶体宏观极化）说的是光学支。</p>
+                </div>
+                <div class="mode-panel hidden" data-latt-panel="branches">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="lattBrFacts"></div>
+                </div>
+                <div class="mode-panel hidden" data-latt-panel="harmonic">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="lattHFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">N 个原子耦合在一起的振动，可以重新组合成 3N 个互不相干的简谐振子（简正坐标）；每一支格波就是一个简正模。</p>
+                </div>
+                <div class="mode-panel hidden" data-latt-panel="derive">
+                  <div class="mode-head"><h4>选下一步</h4></div>
+                  <p class="control-help" id="lattDeriveProgress"></p>
+                  <p class="derive-prompt" id="lattDerivePrompt"></p>
+                  <div class="derive-choices" id="lattDeriveChoices"></div>
+                  <div class="preset-row derive-next"><button class="stage-action hidden" id="lattDeriveNext">下一步</button></div>
+                  <p class="control-help derive-explain" id="lattDeriveExplain"></p>
+                  <div class="verdict ok hidden" id="lattDeriveDone"><b>推完了</b><p id="lattDeriveDoneText"></p></div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+        <section class="panel quiz-panel"><div class="challenge-top"><span class="challenge-state" id="lattQuizState">未开始</span></div><div id="lattQuizHost"></div></section>
+      </section>
+
       <section class="page-section hidden" id="exponentialView">
         <div class="section-intro compact-intro"><div><h1>指数与复指数</h1><p>让 e<sup>x</sup> 不再只是一个符号：它可以是衰减、增长，也可以是复平面上的旋转。</p></div><div class="model-chip"><span class="chip-dot"></span>可交互模型</div></div>
         <div class="experiment-layout exponential-layout">
@@ -721,7 +829,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.12.2"></script>
+  <script type="module" src="/app.js?v=0.13.0"></script>
 </body>
 </html>
 

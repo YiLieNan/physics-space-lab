@@ -1,7 +1,7 @@
 // notes-map.js —— 笔记对照页：48 页课堂笔记拆成 60 个知识点，逐条登记页码、动手实验和对应题目。
 // 「已动手」只认真实操作（在对应实验的控件或画布上动过）；掌握度取题库里最近一次的答题结果。
 // 第一、二章的页码已逐页核对；第三至五章的页码是初读时的约数，做到对应那一期时再校对。
-import { questionsById, renderQuiz } from './quiz.js?v=0.12.2';
+import { questionsById, renderQuiz } from './quiz.js?v=0.13.0';
 
 const TOUCH_KEY = 'physics-space-notes-v1';
 const QUIZ_KEY = 'physics-space-quiz-v1';
@@ -42,23 +42,23 @@ export const NOTES = [
     P('b2-07', 'p15–16', '范德瓦耳斯结合', '瞬时电偶极矩的感应作用，结合力弱、熔点低、硬度小。', 'ok', D('bond', 'bond-well-vdw', '去看范德瓦耳斯的浅势能井', '#bondPresetVdw'), ['bond-vdw']),
     P('b2-08', 'p16', '负电性', 'x = 0.18 ×（电离能 + 亲和能），单位 eV；周期表上的趋势与例外。', 'ok', D('bond', 'bond-en', '去周期表上点一个元素', '#bondPickPair'), ['bond-en', 'bond-en-trend', 'bond-en-pick'])
   ] },
-  { id: 'ch3', title: '第三章 · 晶格振动', range: 'p17–33', verified: false, phase: '第三、四期', points: [
-    P('c3-01', 'p17–18', '绝热近似、简谐近似与简正坐标', '原子核在电子云的势场中振动；恢复力只取线性项；能量为 (n+½)ħω。', 'todo', null),
-    P('c3-02', 'p18、22、47', '一维单原子链的色散关系', 'ω² = (4β/m)sin²(aq/2)——笔记里推导了三遍，考试重点。', 'ok', D('phonon', null, '去声子页看色散曲线'), ['phonon-mass']),
-    P('c3-03', 'p19', '格波的物理意义', 'λ = 2π/q，相速度 v = ω/q，相邻原子的位相差是 aq。', 'part', D('phonon', null, '去声子页拖 k'), []),
-    P('c3-04', 'p19', '两种波长描述同一振动', 'λ₁ = 4a 与 λ₂ = 4a/5 在格点上的位移完全相同，所以 q 只需取第一布里渊区。', 'todo', null),
-    P('c3-05', 'p20', '周期性边界条件', '把链首尾相接，q = 2πl/(Na)，只能取 N 个分立值。', 'todo', null),
-    P('c3-06', 'p21', '色散曲线的性质', '偶函数、周期 2π/a，ω_max = 2√(β/m)；只有 0 ≤ ω ≤ ω_max 的格波能传播，相当于低通滤波器。', 'part', D('phonon', null, '去声子页看 ω_max'), ['phonon-mass']),
+  { id: 'ch3', title: '第三章 · 晶格振动', range: 'p17–33', verified: true, phase: '第三、四期', points: [
+    P('c3-01', 'p17–18', '绝热近似、简谐近似与简正坐标', '原子核在电子云的势场中振动；恢复力只取线性项；能量为 (n+½)ħω。', 'ok', D('latt', 'latt-harm', '去势阱里加减声子', '#lattHn,#lattHParabola'), ['latt-adiabatic', 'latt-harmonic', 'latt-quantum']),
+    P('c3-02', 'p18、22、47', '一维单原子链的色散关系', 'ω² = (4β/m)sin²(aq/2)——笔记里推导了三遍，考试重点。', 'ok', D('latt', 'latt-derive', '去推导闯关自己推一遍', '[data-latt-track="mono"]'), ['phonon-mass', 'latt-derive-mono']),
+    P('c3-03', 'p19', '格波的物理意义', 'λ = 2π/q，相速度 v = ω/q，相邻原子的位相差是 aq。', 'ok', D('latt', 'latt-alias', '去看两种波长和相位差', '#lattAliasQ'), ['latt-phase', 'latt-lambda']),
+    P('c3-04', 'p19', '两种波长描述同一振动', 'λ₁ = 4a 与 λ₂ = 4a/5 在格点上的位移完全相同，所以 q 只需取第一布里渊区。', 'ok', D('latt', 'latt-alias-only', '把曲线藏起来，只看原子', '#lattAliasOnly,#lattAliasNotes'), ['latt-alias', 'latt-alias-lambda']),
+    P('c3-05', 'p20', '周期性边界条件', '把链首尾相接，q = 2πl/(Na)，只能取 N 个分立值；格波数等于自由度数。', 'ok', D('latt', 'latt-ring', '去环上把 N 个 q 收集齐', '#lattRingL,#lattRingN,#lattRingSnap,#lattRingNext'), ['latt-bk', 'latt-bk-count', 'latt-bk-why']),
+    P('c3-06', 'p21', '色散曲线的性质', '偶函数、周期 2π/a，ω_max = 2√(β/m)；只有 0 ≤ ω ≤ ω_max 的格波能传播，相当于低通滤波器。', 'ok', D('latt', 'latt-lowpass', '去滤波器里试高于 ω_max 的频率', '#lattFilterCtrl[data-kind="mono"] #lattFilterW,#lattFilterCtrl[data-kind="mono"] #lattFilterSweep'), ['latt-lowpass']),
     P('c3-07', 'p21–22', '长波极限与短波极限', '长波像声波，晶格可看作连续介质；λ = 2a 时相邻原子反相，是驻波。', 'ok', D('phonon', 'phonon-kmax', '去把 k 拉到边界'), ['phonon-longwave', 'phonon-sound', 'phonon-standing', 'phonon-boundary']),
-    P('c3-08', 'p22、28', '声子', '格波的能量量子 ħω；声子数 n_q；声子是一种准粒子、一种热激发。', 'todo', null),
-    P('c3-09', 'p23–27', '一维双原子链', '声学支与光学支、频率隙、带通滤波器，以及三个特征频率。', 'todo', null),
-    P('c3-10', 'p28–29', '三维晶格振动', '原胞含 n 个原子时有 3n 支格波：3 支声学支、3n−3 支光学支。', 'todo', null),
-    P('c3-11', 'p29–30', '布里渊区', '布里渊区的体积等于倒格子原胞的体积。', 'part', D('lattice', 'reciprocal', '去看第一布里渊区', '#showBZ,[data-lattice-mode]'), ['lat-bz']),
-    P('c3-12', 'p30–31', '黄昆方程', '描写长光学波：离子相对位移与宏观电场的关系，b₁₂ = b₂₁。', 'todo', null),
-    P('c3-13', 'p31–32', '振动谱的实验测定', '中子非弹性散射最有效；喇曼散射测光学声子，布里渊散射测声学声子。', 'todo', null),
-    P('c3-14', 'p32–33', '爱因斯坦与德拜的热容模型', '爱因斯坦：所有模式同频；德拜：连续介质，低温下 C_v ∝ T³。', 'todo', null),
-    P('c3-15', 'p33', '模式密度 g(ω)', '一维单原子链 g(ω) = 2N/(π√(ω_m²−ω²))；一般式 (V/2π³)∫dS/|∇ω|。', 'todo', null),
-    P('c3-16', 'p33', '热传导与 U 过程', 'j = −κdT/dx，κ = (1/3)C_v v̄l̄；声子气体、平均自由程、倒逆过程。', 'todo', null),
+    P('c3-08', 'p22–23、28', '声子', '格波的能量量子 ħω；声子数 n_q；声子是一种准粒子、能量和动量是 ħω、ħq。', 'ok', D('latt', 'latt-harm', '去按一次「吸收一个声子」', '[data-latt-quantum]'), ['latt-phonon']),
+    P('c3-09', 'p23–26', '一维双原子链', '声学支与光学支、频率隙、带通滤波器，以及三个特征频率。', 'ok', D('latt', 'latt-di', '去双原子链上拖动标记', '#lattFilterCtrl[data-kind="di"] #lattFilterW,#lattFilterCtrl[data-kind="di"] #lattFilterRatio,#lattFilterCtrl[data-kind="di"] #lattFilterGap,#lattDiQ,#lattDiRatio,[data-latt-branch],#lattDiLong,#lattDiEdge,[data-latt-track="di"]'), ['latt-di-bz', 'latt-di-long', 'latt-di-omega', 'latt-di-ratio', 'latt-bandpass', 'latt-derive-di']),
+    P('c3-10', 'p27', '三维晶格振动', '原胞含 n 个原子时有 3n 支格波：3 支声学支、3n−3 支光学支。', 'ok', D('latt', 'latt-br', '去数一数原胞里有几个原子', '#lattBrCrystal,#lattBrN,#lattBrReveal,#lattBrAgain,[data-latt-pol]'), ['latt-3n', 'latt-3n-total', 'latt-no-optical', 'latt-lt']),
+    P('c3-11', 'p28', '布里渊区', '每个布里渊区的体积等于倒格子原胞的体积 (2π)³/Ω。', 'part', D('lattice', 'reciprocal', '去看第一布里渊区', '#showBZ,[data-lattice-mode]'), ['lat-bz', 'latt-bz-vol']),
+    P('c3-12', 'p28', '黄昆方程', '描写长光学波：离子相对位移与宏观电场的关系，b₁₂ = b₂₁。', 'todo', null),
+    P('c3-13', 'p29', '振动谱的实验测定', '中子非弹性散射最有效；喇曼散射测光学声子，布里渊散射测声学声子。', 'todo', null),
+    P('c3-14', 'p30', '爱因斯坦与德拜的热容模型', '爱因斯坦：所有模式同频；德拜：连续介质，低温下 C_v ∝ T³。', 'todo', null),
+    P('c3-15', 'p31', '模式密度 g(ω)', '一维单原子链 g(ω) = 2N/(π√(ω_m²−ω²))；一般式 (V/2π³)∫dS/|∇ω|。', 'todo', null),
+    P('c3-16', 'p32–33', '热传导与 U 过程', 'j = −κdT/dx，κ = (1/3)C_v v̄l̄；声子气体、平均自由程、倒逆过程。', 'todo', null),
     P('c3-17', 'p33', '热膨胀', '来自原子间势能曲线的不对称（非简谐项）。', 'todo', null)
   ] },
   { id: 'ch4', title: '第四章 · 能带理论', range: 'p34–41', verified: false, phase: '第五期', points: [

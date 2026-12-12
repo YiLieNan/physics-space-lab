@@ -428,3 +428,16 @@ input[type=range]:focus-visible { outline-offset: 6px; }
   .sys-head { flex-wrap: wrap; }
   .sys-svg { max-width: 100%; }
 }
+
+/* ---- 0.13 晶格振动：推导闯关的选项 ---- */
+.derive-prompt { margin: 4px 0 10px; color: var(--text-2); font-size: 12px; line-height: 1.7; }
+.derive-choices { display: grid; gap: 8px; }
+.derive-choices button { text-align: left; border: 1px solid var(--line-strong); border-radius: var(--r-m); background: var(--surface-2); color: var(--text); padding: 10px 12px; font: inherit; font-size: 12px; line-height: 1.6; cursor: pointer; }
+.derive-choices button:hover:not(:disabled) { border-color: rgba(var(--accent-rgb),.55); }
+.derive-choices button.ok { border-color: rgba(var(--accent-rgb),.7); background: rgba(var(--accent-rgb),.1); }
+.derive-choices button.bad { border-color: rgba(var(--danger-rgb),.7); background: rgba(var(--danger-rgb),.08); color: var(--danger); }
+.derive-choices button:disabled { cursor: default; }
+.derive-next { margin-top: 10px; }
+.derive-explain { border-radius: var(--r-s); padding: 8px 10px; background: rgba(255,255,255,.03); }
+.derive-explain.is-ok { color: var(--cyan); background: rgba(var(--accent-rgb),.07); }
+.derive-explain.is-bad { color: var(--danger); background: rgba(var(--danger-rgb),.07); }

@@ -410,6 +410,201 @@ export const QUESTIONS = {
       ]
     }
   ],
+  latt: [
+    {
+      qid: 'latt-adiabatic', concept: '简谐近似', go: { act: 'latt-harm', label: '去看简谐近似的势阱' },
+      prompt: '讨论晶格振动时，为什么可以把原子核的运动和电子的运动分开处理？',
+      options: [
+        { label: '原子核比电子重得多，电子云总能跟得上核的运动（绝热近似）', correct: true, explain: '正确。核一动，电子几乎立刻调整到新的状态，所以核感受到的是一个平均过的势场，可以单独拿出来算。' },
+        { label: '因为原子核不带电', correct: false, explain: '原子核带正电，和电子之间有库仑作用。能分开处理靠的是质量悬殊带来的快慢之差。' },
+        { label: '因为电子被冻结不动', correct: false, explain: '电子一直在动，只是动得足够快，总能跟上核。' }
+      ]
+    },
+    {
+      qid: 'latt-harmonic', concept: '简谐近似', go: { act: 'latt-harm', label: '去看抛物线和真实势能的差别' },
+      prompt: '「简谐近似」指的是：',
+      options: [
+        { label: '原子在平衡位置附近做微小振动，势能只保留到位移的平方项 U ≈ U(x₀) + ½βx²', correct: true, explain: '正确。β = U″(x₀) 就是弹簧的劲度。振幅大了，三次以上的项就开始起作用（非简谐效应）。' },
+        { label: '原子之间没有相互作用', correct: false, explain: '没有相互作用就没有恢复力，谈不上振动。' },
+        { label: '所有原子以同一个振幅振动', correct: false, explain: '振幅由激发的能量决定；简谐近似说的是势能曲线的形状，不是振幅。' }
+      ]
+    },
+    {
+      qid: 'latt-quantum', concept: '简谐近似', type: 'numeric',
+      prompt: '一个频率为 ω 的振动模式处在 n = 2 的能级上。它的能量是多少个 ħω？',
+      answer: 2.5, tol: 0, unit: 'ħω',
+      go: { act: 'latt-harm', label: '去势阱里看能级' },
+      explain: '对。εₙ = (n + ½)ħω = 2.5 ħω。那半份是零点能，拿不走。',
+      retry: 'εₙ = (n + ½)ħω，别忘了那半份零点能。'
+    },
+    {
+      qid: 'latt-phonon', concept: '声子', go: { act: 'latt-harm', label: '去按一次「吸收一个声子」' },
+      prompt: '格波的能量是量子化的，每一份能量量子叫作声子。一个声子的能量是：',
+      options: [
+        { label: 'ħω（ω 是这支格波的频率）', correct: true, explain: '正确。模式每升一个能级，能量多 ħω，相当于多一个声子。' },
+        { label: 'ħq', correct: false, explain: 'ħq 是声子的准动量，不是能量。' },
+        { label: '½ħω', correct: false, explain: '½ħω 是 n = 0 时的零点能；每多一个声子，能量增加 ħω。' }
+      ]
+    },
+    {
+      qid: 'latt-phase', concept: '两种波长', go: { act: 'latt-alias', label: '去两种波长里看相位差' },
+      prompt: '一维单原子链中，波数为 q 的格波让相邻两个原子的相位差是多少？',
+      options: [
+        { label: 'aq', correct: true, explain: '正确。第 n 个原子的相位是 qna − ωt，相邻原子相差 qa。到 q = π/a 时相位差 180°，相邻原子完全反相。' },
+        { label: '2π', correct: false, explain: '相位差 2π 等于没有差别，那是 q = 2π/a 时的情形。' },
+        { label: 'q/2', correct: false, explain: '相邻原子相距 a，相位差是 qa，没有除以 2 这回事。' }
+      ]
+    },
+    {
+      qid: 'latt-lambda', concept: '两种波长', type: 'numeric',
+      prompt: '一维单原子链上有一列格波，q = π/2a。它的波长是多少个 a？',
+      answer: 4, tol: 0, unit: 'a',
+      go: { act: 'latt-alias', label: '去看 λ = 4a 的格波' },
+      explain: '对。λ = 2π/q = 2π/(π/2a) = 4a，也就是 4 个原子间距。',
+      retry: 'λ = 2π/q，把 q = π/(2a) 代进去。'
+    },
+    {
+      qid: 'latt-alias', concept: '两种波长', go: { act: 'latt-alias-only', label: '去把曲线藏起来，只看原子' },
+      prompt: '同一列格波，既可以说它 q = π/2a、波长 4a，也可以说它 q′ = 5π/2a、波长 4a/5。为什么两种说法都对？',
+      options: [
+        { label: '原子只处在 na 这些位置上，q 和 q + 2π/a 在这些位置给出的位移完全相同', correct: true, explain: '正确。原子之间的连续曲线只是画出来的，能观测的只有原子上的位移。所以 q 只需要取第一布里渊区 −π/a < q ≤ π/a。' },
+        { label: '因为原子的质量有两种', correct: false, explain: '这是单原子链，所有原子相同。两种说法等价，是因为原子的位置是离散的。' },
+        { label: '因为波在传播过程中波长变短了', correct: false, explain: '波没有变。只是在原子上「取样」时，波长 4a 和 4a/5 的两列波给出同一组位移。' }
+      ]
+    },
+    {
+      qid: 'latt-alias-lambda', concept: '两种波长', type: 'numeric',
+      prompt: 'q = π/2a 的格波还有另一个等价的波数 q′ = q + 2π/a = 5π/2a。对应的波长 λ′ = 2π/q′ 是多少个 a？',
+      answer: 0.8, tol: 0.01, unit: 'a',
+      go: { act: 'latt-alias', label: '去看琥珀色那条短波' },
+      explain: '对。2π ÷ (5π/2a) = 4a/5 = 0.8 a，比原子间距还短——但它照样穿过每一个原子。',
+      retry: '把 q′ = 5π/(2a) 代入 λ = 2π/q。'
+    },
+    {
+      qid: 'latt-bk', concept: '周期边界', go: { act: 'latt-ring', label: '去环上找这些分立的 q' },
+      prompt: '玻恩–卡门边界条件（周期性边界条件）要求 e^(iNqa) = 1，由此得到的 q 是：',
+      options: [
+        { label: '分立的：q = 2πl/(Na)，l 为整数，在第一布里渊区里恰好 N 个', correct: true, explain: '正确。首尾相接的条件只在 Nqa 是 2π 的整数倍时才成立，所以 q 只能取分立的值。' },
+        { label: '连续的：q 可以取任意值', correct: false, explain: 'e^(iNqa) = 1 不是对任意 q 都成立，q 只能取 2πl/(Na) 这些分立的值。' },
+        { label: '只有 q = 0 一个值', correct: false, explain: 'q = 0 只是其中一个（整条链一起动）。l 取不同的整数就得到不同的 q。' }
+      ]
+    },
+    {
+      qid: 'latt-bk-count', concept: '周期边界', type: 'numeric',
+      prompt: '一维单原子链有 N = 200 个原子。加周期性边界条件后，第一布里渊区里有多少个不同的 q（也就是多少支独立的格波）？',
+      answer: 200, tol: 0, unit: '个',
+      go: { act: 'latt-ring', label: '去环上把 q 收集齐再数一数' },
+      explain: '对。q = 2πl/(Na)，l 在 −π/a < q ≤ π/a 里恰好取 N 个整数，所以有 N 个不同的 q。N 个原子有 N 个自由度，正好对应 N 支格波。',
+      retry: '数一数 l 在 −π/a < q ≤ π/a 里能取几个整数：q = 2πl/(Na)。'
+    },
+    {
+      qid: 'latt-bk-why', concept: '周期边界', go: { act: 'latt-ring', label: '去看环上的行波' },
+      prompt: '处理晶格振动时用「首尾相接」的周期性边界条件，而不是把两端固定，原因是：',
+      options: [
+        { label: '首尾相接的链上既可以有行波也可以有驻波；对一大块晶体来说，边界怎么设几乎不影响体内的振动', correct: true, explain: '正确。固定两端只允许驻波（两端是波节）；周期边界下两种都允许，而且 q 的取值非常规整：q = 2πl/(Na)。' },
+        { label: '因为真实晶体的两端真的是接在一起的', correct: false, explain: '真实晶体并不会首尾相接。这样取边界是一种数学处理，对足够大的晶体，表面的影响可以忽略。' },
+        { label: '因为固定两端时原子无法振动', correct: false, explain: '固定两端也能振动，只是只允许驻波。' }
+      ]
+    },
+    {
+      qid: 'latt-lowpass', concept: '滤波器', go: { act: 'latt-lowpass', label: '去用高于 ωmax 的频率驱动链条' },
+      prompt: '一维单原子链，用高于 ωmax = 2√(β/m) 的频率驱动它的一端，链上各原子的响应是：',
+      options: [
+        { label: '只有靠近驱动端的几个原子在动，振幅按指数衰减，波传不过去', correct: true, explain: '正确。ω > ωmax 时波数是复数 q = π/a + iκ，振幅按指数衰减。单原子链相当于一个低通滤波器。' },
+        { label: '所有原子以相同的振幅跟着振动', correct: false, explain: '那是通带里的情形。高于 ωmax 的频率在链里找不到对应的实数波数。' },
+        { label: '原子完全不动', correct: false, explain: '被驱动的原子附近仍在振动，只是传不远。' }
+      ]
+    },
+    {
+      qid: 'latt-bandpass', concept: '滤波器', go: { act: 'latt-bandpass', label: '去把驱动线拖进频率隙' },
+      prompt: '一维双原子链，频率落在频率隙 √(2β/M) < ω < √(2β/m) 里的振动：',
+      options: [
+        { label: '传不过去（波数为复数）；只有两段频率能通过，所以是带通滤波器', correct: true, explain: '正确。声学支以下是一段通带，光学支所在的是另一段，中间的频率隙传不过去。' },
+        { label: '传得最快', correct: false, explain: '频率隙里的波数是复数，振幅按指数衰减。到「滤波器」里把驱动线拖进频率隙看看。' },
+        { label: '和别的频率一样能通过', correct: false, explain: '频率隙正是双原子链特有的「禁带」：这段频率传不过去。' }
+      ]
+    },
+    {
+      qid: 'latt-di-bz', concept: '双原子链', go: { act: 'latt-di', label: '去双原子链的色散图上看 q 的范围' },
+      prompt: '一维双原子链（最近邻间距 a）的第一布里渊区是：',
+      options: [
+        { label: '−π/2a < q ≤ π/2a', correct: true, explain: '正确。链的周期是 2a，布里渊区宽度 2π/(2a) = π/a。' },
+        { label: '−π/a < q ≤ π/a', correct: false, explain: '那是单原子链的布里渊区。双原子链的周期是 2a，要缩小一半。' },
+        { label: '−2π/a < q ≤ 2π/a', correct: false, explain: '反而变大了。周期 2a → 布里渊区宽度 2π/(2a) = π/a。' }
+      ]
+    },
+    {
+      qid: 'latt-di-long', concept: '双原子链', go: { act: 'latt-di-long', label: '去长波极限看两种原子怎么动' },
+      prompt: '双原子链的长波极限 q → 0：光学支上两种原子的运动是：',
+      options: [
+        { label: '两种原子反相振动，振幅比 B/A = −m/M，质心保持不动', correct: true, explain: '正确。mA + MB = 0，质心不动。这像分子内部的振动，可以和光耦合，所以叫光学支。' },
+        { label: '两种原子同相振动，像声波', correct: false, explain: '同相的是长波声学支：ω ≈ a√(2β/(m+M))·q，两种原子一起动。' },
+        { label: '只有重原子在动', correct: false, explain: '只有一种原子动，发生在区边界 q = π/2a，不是 q → 0。' }
+      ]
+    },
+    {
+      qid: 'latt-di-omega', concept: '双原子链', type: 'numeric',
+      prompt: '笔记 p26 的例题：一维复式格子中 m = 5×1.67×10⁻²⁷ kg，M/m = 4，β = 15 N/m。声学波频率的最大值 √(2β/M) 是多少？以 10¹³ rad/s 为单位填入数字（保留一位小数）。',
+      answer: 3.0, tol: 0.1, unit: '× 10¹³ rad/s',
+      go: { act: 'latt-di-edge', label: '去区边界看声学支的最高频率' },
+      explain: '对。M = 4m = 3.34×10⁻²⁶ kg，√(2×15 ÷ 3.34×10⁻²⁶) = 3.0×10¹³ rad/s。按同样的算法，光学波最大值 √(2β/μ) 是它的 √5 倍 ≈ 6.7，最小值 √(2β/m) 是它的 2 倍 ≈ 6.0（μ = mM/(m+M)，M/m = 4 时 μ = 0.2M = 0.8m）。笔记上这题的答案写成了 10¹⁴ rad/s：系数 3、6、6.7 都对，但按题给的 m 算，数量级是 10¹³。',
+      retry: '先算出 M = 4m = 3.34×10⁻²⁶ kg，再代入 √(2β/M)。'
+    },
+    {
+      qid: 'latt-di-ratio', concept: '双原子链', type: 'numeric',
+      prompt: '双原子链的区边界：声学支最高频率 √(2β/M) 与光学支最低频率 √(2β/m) 之间是频率隙。M = 4m 时，后者是前者的几倍？',
+      answer: 2, tol: 0.01, unit: '倍',
+      go: { act: 'latt-di-edge', label: '去区边界看这两个频率' },
+      explain: '对。√(M/m) = √4 = 2。频率隙的宽窄取决于两种原子的质量差，M = m 时隙闭合。',
+      retry: '两个频率相除：√(2β/m) ÷ √(2β/M) = √(M/m)。'
+    },
+    {
+      qid: 'latt-no-optical', concept: '3n 支', go: { act: 'latt-br', label: '去数铜的原胞里有几个原子' },
+      prompt: '什么情况下晶体没有光学支格波？',
+      options: [
+        { label: '原胞里只有一个原子（n = 1，简单晶格）：光学支数 3n − 3 = 0', correct: true, explain: '正确。任何晶体都有声学支，但简单晶格没有光学支。' },
+        { label: '原胞里有两个原子时', correct: false, explain: 'n = 2 时光学支有 3n − 3 = 3 支。' },
+        { label: '温度很低时', correct: false, explain: '支数由原胞里的原子数决定，和温度无关。' }
+      ]
+    },
+    {
+      qid: 'latt-3n', concept: '3n 支', type: 'numeric',
+      prompt: '某晶体一个原胞里有 4 个原子。它的格波共有多少支？',
+      answer: 12, tol: 0, unit: '支',
+      go: { act: 'latt-br', label: '去数一数石墨的支数' },
+      explain: '对。3n = 12 支：其中 3 支声学支，9 支光学支。',
+      retry: '每个原子有 3 个振动方向。'
+    },
+    {
+      qid: 'latt-3n-total', concept: '3n 支', go: { act: 'latt-br', label: '去调原胞数 N 看振动模总数' },
+      prompt: '三维晶体有 N 个原胞，每个原胞 n 个原子。格波的总支数、声学支数、振动模总数分别是：',
+      options: [
+        { label: '3n 支；3 支声学支；3nN 个振动模', correct: true, explain: '正确。声学支 3 支（1 纵 2 横），光学支 3n − 3 支；每支里有 N 个分立的 q，所以振动模一共 3nN 个，等于原子的总自由度。' },
+        { label: '3 支；3 支声学支；3N 个振动模', correct: false, explain: '每个原胞 n 个原子就有 3n 支，只是其中只有 3 支是声学支。' },
+        { label: '3n 支；3n 支声学支；3n 个振动模', correct: false, explain: '声学支永远只有 3 支（1 纵 2 横），其余 3n − 3 支是光学支；每支有 N 个振动模。' }
+      ]
+    },
+    {
+      qid: 'latt-lt', concept: '长声学波', go: { act: 'latt-br', label: '去看纵波和横波的差别' },
+      prompt: '三维晶体中，长声学波有 3 支，它们是：',
+      options: [
+        { label: '1 支纵波 + 2 支（相互垂直的）横波', correct: true, explain: '正确。位移沿着传播方向的只有 1 种；垂直于传播方向的方向有两个，各对应一支横波。' },
+        { label: '3 支都是纵波', correct: false, explain: '传播方向只有一个，沿它振动的纵波只有一支；垂直于它的平面里有两个独立方向，对应两支横波。' },
+        { label: '2 支纵波 + 1 支横波', correct: false, explain: '反了：纵向 1 支，横向 2 支。' }
+      ]
+    },
+    {
+      qid: 'latt-bz-vol', concept: '三维布里渊区', type: 'numeric',
+      prompt: '面心立方晶体的常规晶胞体积为 a³，原胞体积 Ω = a³/4。第一布里渊区的体积 (2π)³/Ω 是 (4π/a)³ 的多少倍？',
+      answer: 0.5, tol: 0.01, unit: '倍',
+      go: { act: 'reciprocal', label: '去晶格页看面心立方的第一布里渊区' },
+      explain: '对。(2π)³/Ω = 4·(2π)³/a³ = 32π³/a³，而 (4π/a)³ = 64π³/a³，所以是它的 ½。面心立方的倒格子是体心立方，边长 4π/a，但那个立方体里有两个倒格点，第一布里渊区只占它的一半。',
+      retry: '先算 (2π)³ ÷ (a³/4)，再和 (4π/a)³ = 64π³/a³ 比较。'
+    },
+    // 占位：两条色散关系的「推导闯关」在晶格振动页内进行，答题记录挂在这两个 qid 上
+    { qid: 'latt-derive-mono', concept: '单原子链推导', type: 'inmodule', prompt: '推导闯关：一维单原子链' },
+    { qid: 'latt-derive-di', concept: '双原子链推导', type: 'inmodule', prompt: '推导闯关：一维双原子链' }
+  ],
   cell: [
     {
       qid: 'cell-count', concept: '原胞与晶胞',
@@ -790,6 +985,7 @@ const MODULE_NAMES = {
   cell: '原胞手术台',
   miller: '晶向与晶面',
   bond: '固体的结合',
+  latt: '晶格振动',
   symmetry: '立方体对称操作'
 };
 export function pickDailyQuestion() {
@@ -989,6 +1185,10 @@ export function initMillerQuiz(onAction) {
 export function initBondQuiz(onAction) {
   const host = $('#bondQuizHost');
   if (host) renderQuiz(host, QUESTIONS.bond, $('#bondQuizState'), onAction);
+}
+export function initLattQuiz(onAction) {
+  const host = $('#lattQuizHost');
+  if (host) renderQuiz(host, QUESTIONS.latt, $('#lattQuizState'), onAction);
 }
 export function initSymmetryQuiz(onAction) {
   const host = $('#symQuizHost');
