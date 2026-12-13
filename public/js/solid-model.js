@@ -1,7 +1,7 @@
 // solid-model.js —— 新增知识点背后的纯数学（不碰 DOM、不读画布）。
 // 覆盖：晶向/密勒指数、等效晶面族与晶向族、面间距与面密度、WS 原胞（二维/三维）、原胞格点计数。
 // 页面上的每个数都在这里算出来，不写死；tests/solid-model.test.mjs 用独立算例校验。
-import { v, add, sub, mul, dot, cross, norm, unit, crystals, primitiveVectors, isLatticePoint } from './crystal-model.js?v=0.15.0';
+import { v, add, sub, mul, dot, cross, norm, unit, crystals, primitiveVectors, isLatticePoint } from './crystal-model.js?v=0.15.1';
 
 const EPS = 1e-9;
 const nearInt = (x, eps = EPS) => Math.abs(x - Math.round(x)) < eps;
