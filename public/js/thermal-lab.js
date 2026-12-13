@@ -5,17 +5,17 @@
 // 倒逆过程：两个声子相撞，合起来的波矢超出第一布里渊区，要减去一个倒格矢；
 // 热传导：声子气体在冷热不同的棒里对向流动；热膨胀：势阱不对称，温度越高平均位置偏得越多。
 // 所有数值由 thermal-model.js 计算。
-import { resizeCanvas } from './canvas-util.js?v=0.19.0';
-import { line, arrow, glowDot } from './draw3d.js?v=0.19.0';
-import { monoOmega, diatomicOmega } from './latt-model.js?v=0.19.0';
+import { resizeCanvas } from './canvas-util.js?v=0.20.0';
+import { line, arrow, glowDot } from './draw3d.js?v=0.20.0';
+import { monoOmega, diatomicOmega } from './latt-model.js?v=0.20.0';
 import {
   oscHeat, bose, chainFrequencies, phononGas, gMono, modeHistogram, gridFrequencies, fractionBelow,
   einsteinHeat, monoChainHeat, MATERIALS, ROOM_T, DEBYE_T3, debyeFraction,
   twoStream, conductivityT, siliconExample,
   EXP, EXP_GRID, morsePotential, parabolaPotential, meanXClassical, morseLevels, expansionLevels, thermalState, thermalDensity,
   EXPANSION_MATERIALS, strain
-} from './thermal-model.js?v=0.19.0';
-import { labTouch } from './notes-map.js?v=0.19.0';
+} from './thermal-model.js?v=0.20.0';
+import { labTouch } from './notes-map.js?v=0.20.0';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];

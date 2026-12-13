@@ -2350,6 +2350,17 @@ export function getMastery() {
   }
   return Object.keys(totals).map((concept) => ({ concept, solved: solved[concept] || 0, total: totals[concept] }));
 }
+// 错题本：最近一次答错的题（inmodule 占位题不在题库 UI 里，跳过）
+export function getWrongQuestions() {
+  const s = load();
+  const byId = new Map();
+  for (const [group, qs] of Object.entries(QUESTIONS)) for (const q of qs) if (q.type !== 'inmodule') byId.set(q.qid, { q, group });
+  return Object.entries(s.latest)
+    .filter(([qid, r]) => !r.correct && byId.has(qid))
+    .map(([qid, r]) => ({ ...byId.get(qid), record: r }))
+    .sort((a, b) => String(b.record.at || '').localeCompare(String(a.record.at || '')));
+}
+
 export function getHistory() {
   return load().log;
 }
@@ -2358,7 +2369,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 // ---------- 渲染：一组题挂进一个宿主元素，答对锁题，答错留错误标记并给"去操作"引导 ----------
 // onAction(act)：反馈里「→ 去验证」按钮的回调（由调用方提供：切换视图/滚动到画布）
-export function renderQuiz(host, questions, stateEl, onAction) {
+export function renderQuiz(host, questions, stateEl, onAction, onAnswered) {
   const solvedAt = new Set();
   const list = questions.filter((q) => q.type !== 'inmodule'); // 占位题由模块内的看图报数作答
   const updateState = () => {
@@ -2392,6 +2403,7 @@ export function renderQuiz(host, questions, stateEl, onAction) {
     const val = parseAnswer(input.value);
     const ok = Number.isFinite(val) && Math.abs(val - q.answer) <= (q.tol ?? 0);
     addQuizRecord(q.qid, q.concept, ok);
+    onAnswered?.(q.qid, ok);
     const feedback = block.querySelector('.task-feedback');
     if (ok) {
       input.disabled = true;
@@ -2420,6 +2432,7 @@ export function renderQuiz(host, questions, stateEl, onAction) {
     const feedback = block.querySelector('.task-feedback');
     const buttons = [...block.querySelectorAll('.task-options button')];
     addQuizRecord(q.qid, q.concept, opt.correct);
+    onAnswered?.(q.qid, opt.correct);
     if (opt.correct) {
       btn.classList.remove('incorrect');
       btn.classList.add('correct');
