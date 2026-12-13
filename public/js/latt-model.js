@@ -2,7 +2,7 @@
 // 约定：单原子链 a = 1 是原子间距；双原子链 a = 1 是最近邻间距（一个原胞 = 2a）；力常数 β；轻原子 m；重原子 M。
 // 单原子链  ω² = (2β/m)(1 − cos q) = (4β/m) sin²(q/2)，第一布里渊区 −π/a < q ≤ π/a
 // 双原子链  ω² = β(m+M)/(mM) · [1 ± √(1 − 4mM sin²q/(m+M)²)]，第一布里渊区 −π/2a < q ≤ π/2a
-import { crystals, primitiveVectors, cellVectors, cellVolume } from './crystal-model.js?v=0.23.0';
+import { crystals, primitiveVectors, cellVectors, cellVolume } from './crystal-model.js?v=0.24.0';
 
 const TAU = Math.PI * 2;
 

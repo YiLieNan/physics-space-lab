@@ -2452,6 +2452,29 @@ export function renderQuiz(host, questions, stateEl, onAction, onAnswered) {
     ev.preventDefault();
     checkNumeric(ev.target);
   });
+  // 刷新/切页回来时，把上次已经答对的题恢复成「已答对」并锁定
+  const prior = load().latest;
+  list.forEach((q, qi) => {
+    const rec = prior[q.qid];
+    if (!rec || !rec.correct) return;
+    const block = host.querySelector(`.quiz-block[data-qi="${qi}"]`);
+    if (!block) return;
+    let why = q.explain || '';
+    if (q.type === 'numeric') {
+      const input = block.querySelector('[data-numeric]');
+      if (input) { input.disabled = true; input.classList.add('correct'); }
+    } else {
+      const oi = q.options.findIndex((o) => o.correct);
+      const btn = block.querySelector(`[data-oi="${oi}"]`);
+      if (btn) btn.classList.add('correct');
+      block.querySelectorAll('.task-options button').forEach((b) => { b.disabled = true; });
+      if (oi >= 0) why = q.options[oi].explain || why;
+    }
+    const fb = block.querySelector('.task-feedback');
+    fb.classList.remove('error');
+    fb.innerHTML = esc(why) + goHtml(q);
+    solvedAt.add(q.qid);
+  });
   updateState();
 }
 

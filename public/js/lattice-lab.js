@@ -20,9 +20,9 @@ import {
   cross,
   unit,
   norm as length
-} from './crystal-model.js?v=0.23.0';
-import { resizeCanvas } from './canvas-util.js?v=0.23.0';
-import { labTouch } from './notes-map.js?v=0.23.0';
+} from './crystal-model.js?v=0.24.0';
+import { resizeCanvas } from './canvas-util.js?v=0.24.0';
+import { labTouch } from './notes-map.js?v=0.24.0';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -157,7 +157,7 @@ function realScene(ctx,box,mode) {
   const label=mode==='neighbors'?'真实空间 · 最近邻壳层':'真实空间 · ' + d.label + ' 常规晶胞'; sceneLabel(ctx,label,box.x+18);
   axes(ctx,center,scale*1.03);
   if(state.showCell) cellCube(ctx,center,scale,'rgba(118,227,209,.42)');
-  if(state.showVectors) primitiveCell(ctx,center,scale,d.primitive,'rgba(154,244,229,.72)');
+  if(state.showVectors) primitiveCell(ctx,center,scale,primitiveVectors(state.structure,1),'rgba(154,244,229,.72)');
   if(state.showPlane) drawPlane111(ctx,center,scale);
   if(mode==='neighbors') neighbors(ctx,center,scale,state.structure); else contact(ctx,center,scale,state.structure);
   // 接触球：半径 = atomRadius×a（理想硬球，最近邻恰好相切）；缩小球：22% 半径便于看内部
@@ -284,7 +284,7 @@ export function initLatticeLab({showToast}) {
   const update=()=>{updateModeUI();requestDraw();};
   modeChanger = (m) => { if (['real', 'stacking', 'neighbors', 'compare', 'reciprocal'].includes(m)) { state.mode = m; update(); } };
   // (111) 立方坐标截面只对立方结构有意义；HCP 非立方坐标下禁用
-  const syncPlane=()=>{ const off=state.structure==='hcp'; if(off){state.showPlane=false; $('#showPlane').checked=false;} $('#showPlane').disabled=off; };
+  const syncPlane=()=>{ const off=state.structure==='hcp'; if(off){state.showPlane=false; $('#showPlane').checked=false;} $('#showPlane').disabled=off; const lab=$('#showPlaneLabel'); if(lab) lab.textContent=off?'常规坐标 (111) 截面（HCP 不适用）':'常规坐标 (111) 截面'; };
   $('#latticeA').addEventListener('input',e=>{state.a=Number(e.target.value);update();});
   $('#latticeLayers').addEventListener('input',e=>{state.extent=Number(e.target.value);update();});
   $('#structureSelect').addEventListener('change',e=>{state.structure=e.target.value;syncPlane();if(['reciprocal','compare'].includes(state.mode))labTouch('c1-17');update();showToast('已切换为'+crystals[state.structure].label+'模型');});
@@ -296,7 +296,9 @@ export function initLatticeLab({showToast}) {
   $('#stackExpansion').addEventListener('input',e=>{state.stackExpansion=Number(e.target.value);update();});
   $$('#latticeView [data-lattice-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.latticeMode;update();}));
   $$('#latticeView [data-g-hkl]').forEach(b=>b.addEventListener('click',()=>{state.gsel=b.dataset.gHkl.split(',').map(Number);labTouch('c1-15','c1-16');updateModeUI();updateFacts();requestDraw();}));
-  ['showCell','showVectors','showPlane','showBZ'].forEach(id=>$('#'+id).addEventListener('change',e=>{state[id]=e.target.checked;requestDraw();}));
+  ['showCell','showVectors','showPlane'].forEach(id=>$('#'+id).addEventListener('change',e=>{state[id]=e.target.checked;requestDraw();}));
+  // 布里渊区在倒空间里：在真实空间勾选时自动切到倒格子视图，否则勾了也看不到
+  $('#showBZ').addEventListener('change',e=>{state.showBZ=e.target.checked;if(state.showBZ&&!['reciprocal','compare'].includes(state.mode)){state.mode='reciprocal';updateModeUI();}requestDraw();});
   $('#zoomOut').addEventListener('click',()=>{state.zoom=Math.max(.65,state.zoom*.9);requestDraw();});$('#zoomIn').addEventListener('click',()=>{state.zoom=Math.min(1.8,state.zoom*1.1);requestDraw();});
   $('#viewOblique').addEventListener('click',()=>setView('oblique'));$('#viewTop').addEventListener('click',()=>setView('top'));$('#viewFront').addEventListener('click',()=>setView('front'));
   $('#resetLattice').addEventListener('click',()=>{Object.assign(state,{a:1.2,extent:1,structure:'sc',mode:'real',gsel:[1,0,0],playing:false,yaw:-.72,pitch:.48,roll:0,zoom:1,showCell:true,showVectors:false,showPlane:false,showBZ:false,atomStyle:'small',stackLayers:4,stackExpansion:1,rotSpeed:1,atomAlpha:1,atomBrightness:1});$('#latticeA').value=1.2;$('#latticeLayers').value=1;$('#structureSelect').value='sc';$('#atomStyle').value='small';$('#stackLayers').value=4;$('#stackExpansion').value=1;['showCell','showVectors','showPlane','showBZ'].forEach(id=>$('#'+id).checked=state[id]);$('#rotSpeed').value=1;$('#rotSpeedValue').textContent='1.0 ×';$('#atomAlpha').value=100;$('#atomAlphaValue').textContent='100%';$('#atomBright').value=100;$('#atomBrightValue').textContent='100%';syncPlane();$('#playLattice').textContent='▶ 自动旋转';update();showToast('晶体模型已重置');});

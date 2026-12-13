@@ -1,7 +1,7 @@
 // bond-model.js —— 第二章「固体的结合」与立方体对称操作背后的纯数学（不碰 DOM）。
 // 页面上的每个数都由这里算出；tests/bond-model.test.mjs 用独立算例和文献值校验。
-import { v, add, sub, norm, crystals, nearestShell } from './crystal-model.js?v=0.23.0';
-import { ELEMENTS } from './bond-data.js?v=0.23.0';
+import { v, add, sub, norm, crystals, nearestShell } from './crystal-model.js?v=0.24.0';
+import { ELEMENTS } from './bond-data.js?v=0.24.0';
 
 // ---------- 常数（CODATA 2018） ----------
 export const CONST = { e: 1.602176634e-19, eps0: 8.8541878128e-12, NA: 6.02214076e23, CAL: 4184 };
