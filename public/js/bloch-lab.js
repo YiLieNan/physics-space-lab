@@ -7,21 +7,21 @@
 import {
   W, H, PI, TAU, CYAN, AMBER, BLUE, RED, PURPLE, INK, WHITE, DIM, AX, TICK, clamp, trim, signed, pct, factRow, sci, kPi,
   background, txt, curve, frame, inside, linBox, logBox, lg, plot, xTicks, yTicks, marker, niceMax, tri, tag, chip
-} from './plot-util.js?v=0.21.0';
-import { line, arrow, glowDot, createCamera } from './draw3d.js?v=0.21.0';
-import { createLab } from './lab-kit.js?v=0.21.0';
-import { addQuizRecord } from './quiz.js?v=0.21.0';
+} from './plot-util.js?v=0.22.0';
+import { line, arrow, glowDot, createCamera } from './draw3d.js?v=0.22.0';
+import { createLab } from './lab-kit.js?v=0.22.0';
+import { addQuizRecord } from './quiz.js?v=0.22.0';
 import {
   CANDIDATES, blochResidual, solveBlochK, planeWaves, zoneGap, lowestBand, chainLevels, maxSpacing, scBand, disorderChain, chainEnergies,
   histogramOf, chainDOS, chainHistogramTB, scEnergies, fractionBelow, meanVelocity, fillSlots, describeBands
-} from './band-model.js?v=0.21.0';
+} from './band-model.js?v=0.22.0';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const st = {
   ap: { adiabatic: false, mean: false, periodic: false, delta: 0 },
   bl: { k: 0.6, u: 'weak' },
   jd: { id: 'sin', k: 1, revealed: false, found: false },
-  nfe: { v1: 0.4, v2: 0, k: 2.6 },
+  nfe: { v1: 0.4, v2: 0, k: 2.6, M: 8 },
   tb: { n: 5, k: [0.6, 0.3, 0], J: 1 },
   br: { lg: -0.7 },
   dos: { dim: '3d', ef: 0, win: 0.2 },
@@ -221,9 +221,9 @@ function drawJudge(ctx) {
 // ---------- 近自由电子近似 ----------
 const NF_P = { x: 84, y: 62, w: 330, h: 330 }, NF_TOP = 25, NF_Z = { x: 500, y: 76, w: 350, h: 140 }, NF_W = { x: 500, y: 296, w: 350, h: 170 };
 const E0 = (PI * PI) / 2;                      // 区边界上自由电子的动能 ħ²(π/a)²/2m
-const bandE = (k, n) => planeWaves([st.nfe.v1, st.nfe.v2], k, 6)[n];
+const bandE = (k, n) => planeWaves([st.nfe.v1, st.nfe.v2], k, st.nfe.M)[n];
 function drawNfe(ctx) {
-  const F = st.nfe, V = [F.v1, F.v2], gap = zoneGap(V), g2 = planeWaves(V, TAU, 8);
+  const F = st.nfe, V = [F.v1, F.v2], gap = zoneGap(V, F.M), g2 = planeWaves(V, TAU, F.M);
   background(ctx, '近自由电子近似 · 周期势很弱，自由电子的抛物线只在布里渊区边界被拉开一个口子');
   // 左：扩展区图。第 n 条带画在 k ∈ [nπ/a, (n+1)π/a]
   const box = NF_P, B = linBox(box, -TAU, TAU, 0, NF_TOP);
@@ -252,11 +252,11 @@ function drawNfe(ctx) {
   txt(ctx, 'π/a', ZB.X(PI), Z.y + Z.h + 22, DIM, 12, 'center');
   marker(ctx, Z, ZB.X(F.k));
   // 两列波的混合比例：本征向量里两个平面波分量的平方
-  const { vectors } = planeWaves(V, F.k, 6, true), c0 = vectors[0][6], c1 = vectors[0][5], w0 = (c0 * c0) / (c0 * c0 + c1 * c1 || 1);
+  const { vectors } = planeWaves(V, F.k, F.M, true), c0 = vectors[0][F.M], c1 = vectors[0][F.M - 1], w0 = (c0 * c0) / (c0 * c0 + c1 * c1 || 1);
   glowDot(ctx, { x: ZB.X(F.k), y: ZB.Y(bandE(F.k, 0)) }, 6.5, WHITE, 'rgba(244,247,250,.35)');
   txt(ctx, `k = ${kPi(F.k)}：直行的波 ${pct(w0, 0)}　反射回来的波 ${pct(1 - w0, 0)}`, Z.x, Z.y + Z.h + 46, INK, 12);
   // 右下：区边界上的两个驻波和它们的电荷分布
-  const WP = NF_W, edge = planeWaves(V, PI, 8, true), XW = (x) => WP.x + 22 + x * 165, base = WP.y + 162, mid = WP.y + 118;
+  const WP = NF_W, edge = planeWaves(V, PI, F.M, true), XW = (x) => WP.x + 22 + x * 165, base = WP.y + 162, mid = WP.y + 118;
   const vx = (x) => 2 * F.v1 * Math.cos(TAU * x) + 2 * F.v2 * Math.cos(2 * TAU * x), vmax = 2 * (F.v1 + F.v2) + 0.01;
   txt(ctx, 'k = π/a 的两个驻波：灰线是周期势，圆点是离子', WP.x, WP.y - 12, INK, 12, 'left', 600);
   curve(ctx, XW(0), XW(2), (sx) => mid - (vx(((sx - WP.x - 22) / 165)) / vmax) * 34, 'rgba(196,211,223,.75)', 1.6);
@@ -658,7 +658,7 @@ const TITLES = {
   approx: ['三大近似 · 从 10²³ 个粒子到一个电子', '打开右边三道闸门，看左上的图怎么一步步变简单。再把右边原子排列的乱度调大：能带并没有消失。'],
   bloch: ['布洛赫定理 · ψ(x + a) = e^(ika)ψ(x)', '拖动圆上的相位点，或者换一个周期函数 u(x)。看相邻两个原胞的对应点：波函数只差一个相位，几率完全相同。'],
   judge: ['布洛赫判定器 · 笔记 p36 的习题', '原胞 2 的波函数要乘上 e^(ika) 才能和原胞 1 重合。拖动圆上的点找这个相位；找不到再点「揭晓答案」。'],
-  nfe: ['近自由电子近似 · 区边界张开一个禁带', '把周期势调强，抛物线在 k = ±π/a 处被拉开 2|V₁|。再调 V₂：第二个区边界也会张开。'],
+  nfe: ['近自由电子近似 · 区边界张开一个禁带', '把周期势调强，抛物线在 k = ±π/a 处被拉开 2|V₁|。再调 V₂：第二个区边界也会张开。M 控制平面波数量，可看禁带是否收敛。'],
   tb: ['紧束缚近似 · N 条能级摊成一个带', '把原子数从 1 拉到 200，能级越来越密。右边是简立方 s 带：拖动琥珀点，读出 Γ、X、R 三点的能量。'],
   bridge: ['两种近似 · 同一个周期势的强弱两端', '左右拖动 V₁：势很浅时电子几乎是自由的，势很深时电子被锁在原子周围。两种近似各管一段。'],
   dos: ['能态密度与费米面 · 费米能级填到哪里', '在左边的直方图上左右拖动费米能级 E_F：右边 k 空间里被点亮的范围跟着变。琥珀窗口读出 N(E) = ΔZ/ΔE。'],
@@ -668,14 +668,14 @@ const TITLES = {
 const NOTES_OF = { approx: ['c4-01'], bloch: ['c4-02'], judge: ['c4-03'], nfe: ['c4-04'], tb: ['c4-05'], bridge: ['c4-06'], dos: ['c4-07'], full: ['c4-08', 'c4-09'], derive: ['c4-04'] };
 const DEFAULTS = {
   ap: { adiabatic: false, mean: false, periodic: false, delta: 0 }, bl: { k: 0.6, u: 'weak' }, jd: { id: 'sin', k: 1, revealed: false, found: false },
-  nfe: { v1: 0.4, v2: 0, k: 2.6 }, tb: { n: 5, k: [0.6, 0.3, 0], J: 1 }, br: { lg: -0.7 }, dos: { dim: '3d', ef: 0, win: 0.2 }, fl: { fill: 1, field: false, delta: 0, bands: [1, 0.5, 0] },
+  nfe: { v1: 0.4, v2: 0, k: 2.6, M: 8 }, tb: { n: 5, k: [0.6, 0.3, 0], J: 1 }, br: { lg: -0.7 }, dos: { dim: '3d', ef: 0, win: 0.2 }, fl: { fill: 1, field: false, delta: 0, bands: [1, 0.5, 0] },
   dv: { step: 0, solved: false, dirty: false, bad: null, explain: '', finished: false }
 };
 function overlayText(m) {
   if (m === 'approx') return [st.ap.adiabatic, st.ap.mean, st.ap.periodic].filter(Boolean).length + ' / 3 道闸门';
   if (m === 'bloch') return `k = ${trim(st.bl.k, 2)} π/a`;
   if (m === 'judge') { const j = judgeState(); return j.err < 0.02 ? '重合了' : `还差 ${pct(j.err, 0)}`; }
-  if (m === 'nfe') return `E_g = ${trim(zoneGap([st.nfe.v1, st.nfe.v2]), 2)} ≈ 2|V₁|`;
+  if (m === 'nfe') return `E_g = ${trim(zoneGap([st.nfe.v1, st.nfe.v2], st.nfe.M), 2)} ≈ 2|V₁|`;
   if (m === 'tb') return `E = ${signed(scBand(st.tb.k[0] * PI, st.tb.k[1] * PI, st.tb.k[2] * PI, st.tb.J), 2)} J₁`;
   if (m === 'bridge') return `带宽 ÷ 禁带 = ${sci(lowestBand([10 ** st.br.lg], 8).width / zoneGap([10 ** st.br.lg], 8), 2)}`;
   if (m === 'dos') return `E_F = ${signed(st.dos.ef, 2).replace('+', '')}`;
@@ -689,7 +689,7 @@ function syncInputs() {
   c('#blApAdiabatic', st.ap.adiabatic); c('#blApMean', st.ap.mean); c('#blApPeriodic', st.ap.periodic); v('#blApDelta', st.ap.delta.toFixed(2));
   v('#blBlK', st.bl.k.toFixed(2)); v('#blBlU', st.bl.u);
   v('#blTbN', st.tb.n); v('#blTbK1', st.tb.k[0].toFixed(2)); v('#blTbK2', st.tb.k[1].toFixed(2)); v('#blTbK3', st.tb.k[2].toFixed(2)); v('#blTbJ', st.tb.J.toFixed(2));
-  v('#blNfV1', st.nfe.v1.toFixed(2)); v('#blNfV2', st.nfe.v2.toFixed(2)); v('#blBrV', st.br.lg.toFixed(3));
+  v('#blNfV1', st.nfe.v1.toFixed(2)); v('#blNfV2', st.nfe.v2.toFixed(2)); v('#blNfM', st.nfe.M); v('#blBrV', st.br.lg.toFixed(3));
   v('#blDsDim', st.dos.dim); v('#blDsEf', st.dos.ef.toFixed(2)); v('#blDsWin', st.dos.win.toFixed(2)); v('#blFlFill', st.fl.fill.toFixed(2)); c('#blFlField', st.fl.field);
 }
 function updatePanels(mode) {
@@ -712,10 +712,11 @@ function updatePanels(mode) {
     $('#blJdFacts').innerHTML = factRow('候选函数', c.tex) + factRow('你给的 e^(ika)', cplxText(Math.cos(J.k * PI), Math.sin(J.k * PI))) + factRow('重合程度', pct(1 - err, 0))
       + (ans ? factRow(ans.ok ? '答案' : '结论', ans.ok ? `e^(ika) = ${cplxText(...ans.phase)}，k = ${familyText(ans.k)}` : '不是周期为 a 的布洛赫函数') : '');
   } else if (mode === 'nfe') {
-    const F = st.nfe, g2 = planeWaves([F.v1, F.v2], TAU, 8);
-    $('#blNfFacts').innerHTML = factRow('区边界 k = π/a 的禁带', `${trim(zoneGap([F.v1, F.v2]), 3)}　公式 2|V₁| = ${trim(2 * F.v1, 2)}`)
-      + factRow('k = 2π/a 的禁带', `${trim(g2[2] - g2[1], 3)}　公式 2|V₂| = ${trim(2 * F.v2, 2)}`) + factRow('最低带的宽度', `${trim(lowestBand([F.v1, F.v2]).width, 3)}（由动能决定）`);
-    $('#blNfV1Out').textContent = trim(F.v1, 2); $('#blNfV2Out').textContent = trim(F.v2, 2);
+    const F = st.nfe, V = [F.v1, F.v2], g2 = planeWaves(V, TAU, F.M), gap = zoneGap(V, F.M), gapBig = zoneGap(V, Math.min(16, F.M + 4));
+    $('#blNfFacts').innerHTML = factRow('区边界 k = π/a 的禁带', `${trim(gap, 3)}　公式 2|V₁| = ${trim(2 * F.v1, 2)}`)
+      + factRow('k = 2π/a 的禁带', `${trim(g2[2] - g2[1], 3)}　公式 2|V₂| = ${trim(2 * F.v2, 2)}`) + factRow('最低带的宽度', `${trim(lowestBand(V, F.M).width, 3)}（由动能决定）`)
+      + factRow('平面波数量', `${2 * F.M + 1} 个（M = ${F.M}）`) + factRow('截断误差估计', Math.abs(gap - gapBig) < 1e-6 ? '已收敛（再加平面波也不变）' : `M 加到 ${Math.min(16, F.M + 4)} 时禁带变化 ${sci(Math.abs(gap - gapBig), 2)}`);
+    $('#blNfV1Out').textContent = trim(F.v1, 2); $('#blNfV2Out').textContent = trim(F.v2, 2); $('#blNfMOut').textContent = `M = ${F.M}`;
   } else if (mode === 'tb') {
     const T = st.tb, J = T.J, e = (k) => scBand(k[0] * PI, k[1] * PI, k[2] * PI, J);
     $('#blTbFacts').innerHTML = factRow('E(Γ)', `${signed(e([0, 0, 0]), 1)} J₁`) + factRow('E(X)', `${signed(e([1, 0, 0]), 1)} J₁`) + factRow('E(R)', `${signed(e([1, 1, 1]), 1)} J₁`)
@@ -788,6 +789,7 @@ export function initBlochLab() {
   // 近自由电子
   kit.bind('#blNfV1', (el) => { st.nfe.v1 = Number(el.value); });
   kit.bind('#blNfV2', (el) => { st.nfe.v2 = Number(el.value); });
+  kit.bind('#blNfM', (el) => { st.nfe.M = Number(el.value); });
   // 紧束缚近似
   kit.bind('#blTbN', (el) => { st.tb.n = Number(el.value); });
   kit.bind('#blTbK1', (el) => { st.tb.k[0] = Number(el.value); });

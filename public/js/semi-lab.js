@@ -6,21 +6,21 @@
 import {
   PI, TAU, CYAN, AMBER, BLUE, RED, PURPLE, INK, WHITE, DIM, clamp, trim, signed, pct, factRow, sci, pow10,
   background, txt, curve, frame, inside, linBox, lg, plot, xTicks, yTicks
-} from './plot-util.js?v=0.21.0';
-import { line, arrow, glowDot } from './draw3d.js?v=0.21.0';
-import { createLab } from './lab-kit.js?v=0.21.0';
-import { addQuizRecord } from './quiz.js?v=0.21.0';
-import { fillTwoBands, describeBands } from './band-model.js?v=0.21.0';
+} from './plot-util.js?v=0.22.0';
+import { line, arrow, glowDot } from './draw3d.js?v=0.22.0';
+import { createLab } from './lab-kit.js?v=0.22.0';
+import { addQuizRecord } from './quiz.js?v=0.22.0';
+import { fillTwoBands, describeBands } from './band-model.js?v=0.22.0';
 import {
   HC, KB, classifyResistivity, RESISTIVITY, thermalFactor, SEMI, GAPS, edgeWavelength, photonEnergy, absorbed, photonK, zoneK,
   wavelengthColor, rgbCss, tbMass, hydrogenEd, donorIonization
-} from './semi-model.js?v=0.21.0';
+} from './semi-model.js?v=0.22.0';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const st = {
   solid: { preset: 'si', eg: 1.12, T: 300 },
   abs: { mat: 'si', lg: 3 },
-  ind: { mat: 'gaas', e: 1.6, phonon: true },
+  ind: { mat: 'gaas', e: 1.6, phonon: true, full: false },
   em: { eg: 1.9, direct: true },
   ms: { mat: 'si', k: 0.3, race: 0 },
   dope: { mat: 'si', dop: 0, T: 300, n: 16 },
@@ -180,7 +180,7 @@ function drawIndirect(ctx) {
   const I = st.ind, { m, direct, ok } = indState(), eg = m.eg, kmin = m.kmin, om = m.phonon;
   const ev = (k) => -0.9 * k * k, ec = (k) => eg + (direct ? 0.9 : 3.2) * (Math.abs(k) - kmin) ** 2;
   // 间接带隙只画出导带底两侧的谷（高出谷底 0.5 eV 以内的部分）：谷和谷之间的态高得多，电子到不了
-  const ecDraw = direct ? ec : (k) => (ec(k) <= eg + 0.5 ? ec(k) : NaN);
+  const ecDraw = direct || st.ind.full ? ec : (k) => (ec(k) <= eg + 0.5 ? ec(k) : NaN);
   background(ctx, '直接与间接带隙 · 导带底和价带顶在不在同一个 k，决定跃迁要不要声子');
   const box = IN_BOX, B = linBox(box, -1.1, 1.1, -1.2, eg + 1.7);
   frame(ctx, box);
@@ -515,7 +515,7 @@ const TITLES = {
 };
 const NOTES_OF = { solid: ['c5-01', 'c5-02', 'c5-05'], absorb: ['c5-03'], indirect: ['c5-04'], emit: ['c5-06'], mass: ['c5-07'], dope: ['c5-08'], derive: ['c5-07'] };
 const DEFAULTS = {
-  solid: { preset: 'si', eg: 1.12, T: 300 }, abs: { mat: 'si', lg: 3 }, ind: { mat: 'gaas', e: 1.6, phonon: true }, em: { eg: 1.9, direct: true },
+  solid: { preset: 'si', eg: 1.12, T: 300 }, abs: { mat: 'si', lg: 3 }, ind: { mat: 'gaas', e: 1.6, phonon: true, full: false }, em: { eg: 1.9, direct: true },
   ms: { mat: 'si', k: 0.3, race: 0 }, dope: { mat: 'si', dop: 0, T: 300, n: 16 },
   dv: { step: 0, solved: false, dirty: false, bad: null, explain: '', finished: false }
 };
@@ -534,7 +534,7 @@ function syncInputs() {
   const c = (id, x) => { const el = $(id); if (el) el.checked = Boolean(x); };
   v('#smSolidEg', st.solid.eg.toFixed(2)); v('#smSolidT', st.solid.T);
   v('#smAbsMat', st.abs.mat); v('#smAbsLam', st.abs.lg.toFixed(3));
-  v('#smIndMat', st.ind.mat); v('#smIndE', st.ind.e.toFixed(2)); c('#smIndPhonon', st.ind.phonon);
+  v('#smIndMat', st.ind.mat); v('#smIndE', st.ind.e.toFixed(2)); c('#smIndPhonon', st.ind.phonon); c('#smIndFull', st.ind.full);
   v('#smEmEg', st.em.eg.toFixed(2)); c('#smEmDirect', st.em.direct);
   v('#smMsMat', st.ms.mat); v('#smMsK', st.ms.k.toFixed(2));
   const sel = SEMI.find((x) => x.id === st.dope.mat), host = $('#smDoDop');
@@ -615,6 +615,7 @@ export function initSemiLab() {
   kit.bind('#smIndMat', (el) => { st.ind.mat = el.value; }, 'change');
   kit.bind('#smIndE', (el) => { st.ind.e = Number(el.value); });
   kit.bind('#smIndPhonon', (el) => { st.ind.phonon = el.checked; }, 'change');
+  kit.bind('#smIndFull', (el) => { st.ind.full = el.checked; }, 'change');
   kit.bind('#smEmEg', (el) => { st.em.eg = Number(el.value); });
   kit.bind('#smEmDirect', (el) => { st.em.direct = el.checked; }, 'change');
   kit.bindBtn('#semiView [data-sm-led]', (b) => { const g0 = Number(b.dataset.smLed); Object.assign(st.em, { eg: g0, direct: (LEDS.find((l) => Math.abs(l[0] - g0) < 0.005) || [0, '', true])[2] }); });

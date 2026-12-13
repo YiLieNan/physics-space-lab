@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.21.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.22.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -875,6 +875,7 @@
             <div data-bl-ctrl="nfe" class="hidden">
               <div class="control-group"><div class="range-label"><label for="blNfV1">周期势的第一项 V₁</label><output id="blNfV1Out"></output></div><input type="range" id="blNfV1" min="0" max="1.5" step="0.01" value="0.4" /><p class="control-help">V(x) = 2V₁cos(2πx/a) + …：势越强，区边界的禁带越宽。</p></div>
               <div class="control-group"><div class="range-label"><label for="blNfV2">第二项 V₂</label><output id="blNfV2Out"></output></div><input type="range" id="blNfV2" min="0" max="0.8" step="0.01" value="0" /><p class="control-help">调大它，第二个区边界 k = 2π/a 也会张开禁带。</p></div>
+              <div class="control-group"><div class="range-label"><label for="blNfM">平面波数量（2M+1）</label><output id="blNfMOut"></output></div><input type="range" id="blNfM" min="2" max="16" step="1" value="8" /><p class="control-help">M 越大截断误差越小；看右栏「截断误差估计」是否趋近 0。</p></div>
             </div>
             <div data-bl-ctrl="tb" class="hidden">
               <div class="control-group"><div class="range-label"><label for="blTbN">链上的原子数 N</label><output id="blTbNOut"></output></div><input type="range" id="blTbN" min="0" max="16" step="1" value="5" /></div>
@@ -990,6 +991,7 @@
               <div class="control-group"><label for="smIndMat">哪种材料</label><select id="smIndMat"><option value="gaas" selected>GaAs：直接带隙</option><option value="si">Si 硅：间接带隙</option><option value="ge">Ge 锗：间接带隙</option></select></div>
               <div class="control-group"><div class="range-label"><label for="smIndE">光子的能量 ħω</label><output id="smIndEOut"></output></div><input type="range" id="smIndE" min="0.3" max="3.2" step="0.01" value="1.6" /><p class="control-help">eV。</p></div>
               <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="smIndPhonon" checked /><span class="toggle-switch"></span><span>让声子来帮忙</span></label></div><p class="control-help">关掉它：光子自己能不能把电子送到导带底？</p></div>
+              <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="smIndFull" /><span class="toggle-switch"></span><span>显示整条导带</span></label></div><p class="control-help">默认只画谷底附近 0.5 eV；打开后能看到谷与谷之间的高能态（电子一般到不了）。</p></div>
             </div>
             <div data-sm-ctrl="emit" class="hidden">
               <div class="control-group"><div class="range-label"><label for="smEmEg">带隙宽度 E_g</label><output id="smEmEgOut"></output></div><input type="range" id="smEmEg" min="0.5" max="3.5" step="0.01" value="1.9" /><p class="control-help">发光的光子能量约等于带隙：调一调，看 LED 换颜色。</p></div>
@@ -1216,7 +1218,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.21.0"></script>
+  <script type="module" src="/app.js?v=0.22.0"></script>
 </body>
 </html>
 

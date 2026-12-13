@@ -120,6 +120,12 @@ close(blochResidual(cand('icos').psi, 3 * PI), 0, 1e-12, 'k = 3π/a 与 k = π/a
   half.forEach((o, i) => assert.equal(o, i >= 6 && i < 18 ? 1 : 0, '半满带：|k| < π/2 的态被占'));
 }
 
+// 平面波截断：M 加大后禁带收敛（0.22.0 的「平面波数量」滑块靠这个保证）
+{
+  const g2 = zoneGap([0.3, 0.2], 2), g16 = zoneGap([0.3, 0.2], 16);
+  assert.ok(Math.abs(g2 - g16) < 1e-3, `禁带随 M 收敛：M=2 ${g2} vs M=16 ${g16}`);
+}
+
 // ================= 能带的叫法 / 导体的三种形式 =================
 {
   let d = describeBands([{ lo: 0, hi: 1, fill: 1 }, { lo: 1.5, hi: 2.5, fill: 0 }]);
