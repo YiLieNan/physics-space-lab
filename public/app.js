@@ -1,23 +1,23 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.17.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.17.0';
-import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.17.0';
-import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.17.0';
-import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.17.0';
-import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.17.0';
-import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.17.0';
-import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.17.0';
-import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.17.0';
-import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.17.0';
-import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.17.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.17.0';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.17.0';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.17.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.17.0';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.17.0';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.17.0';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.17.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.17.0';
-import { resizeCanvas } from './js/canvas-util.js?v=0.17.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.18.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.18.0';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.18.0';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.18.0';
+import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.18.0';
+import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.18.0';
+import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.18.0';
+import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.18.0';
+import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.18.0';
+import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.18.0';
+import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.18.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.18.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.18.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.18.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.18.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.18.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.18.0';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.18.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.18.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.18.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -553,6 +553,64 @@ window.addEventListener('ai-config-changed', refreshAIExtraBtn);
 renderTodayChallenge();
 
 window.addEventListener('resize', () => { resizeCanvas(exp.canvas, 900, 520); drawExp(); });
+
+// 手机端操作界面（≤900px）：抽屉式导航 + 参数面板默认折叠。桌面端这些按钮由 CSS 隐藏。
+function initMobileUI() {
+  const mq = matchMedia('(max-width: 900px)');
+  const sidebar = $('#appSidebar'), menu = $('#mobileMenu'), backdrop = $('#navBackdrop'), close = $('#navClose');
+  const setOpen = (open) => {
+    document.body.classList.toggle('nav-open', open);
+    menu?.setAttribute('aria-expanded', String(open));
+    if (backdrop) backdrop.hidden = !open;
+    if (sidebar) sidebar.inert = mq.matches && !open;
+    if (open) setTimeout(() => sidebar?.querySelector('.nav-item.active')?.focus(), 60);
+    else if (mq.matches) menu?.focus();
+  };
+  menu?.addEventListener('click', () => setOpen(!document.body.classList.contains('nav-open')));
+  backdrop?.addEventListener('click', () => setOpen(false));
+  close?.addEventListener('click', () => setOpen(false));
+  $$('.nav-item[data-view]').forEach((b) => b.addEventListener('click', () => { if (mq.matches) setOpen(false); }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('nav-open')) setOpen(false); });
+  mq.addEventListener('change', () => setOpen(false));
+  setOpen(false);
+  // 画布全屏：手机上横过来看，画布接近 1:1
+  $$('.canvas-wrap').forEach((w) => {
+    if (w.querySelector(':scope > .canvas-expand')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'canvas-expand';
+    btn.setAttribute('aria-label', '全屏看画布'); btn.textContent = '⤢';
+    btn.addEventListener('click', () => {
+      const open = w.classList.toggle('canvas-full');
+      document.body.classList.toggle('canvas-full-open', open);
+      btn.textContent = open ? '✕' : '⤢';
+      btn.setAttribute('aria-label', open ? '退出全屏' : '全屏看画布');
+    });
+    w.appendChild(btn);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    $$('.canvas-wrap.canvas-full').forEach((w) => {
+      w.classList.remove('canvas-full'); const b = w.querySelector('.canvas-expand'); if (b) { b.textContent = '⤢'; b.setAttribute('aria-label', '全屏看画布'); }
+    });
+    document.body.classList.remove('canvas-full-open');
+  });
+
+  // 控制面板：手机上默认折叠，只留标题和「参数与操作」
+  $$('.control-rail, .control-panel').forEach((p) => {
+    if (p.querySelector(':scope > .mobile-control-toggle')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'stage-action mobile-control-toggle';
+    btn.textContent = '参数与操作'; btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', () => {
+      const open = p.classList.toggle('controls-open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? '收起参数' : '参数与操作';
+    });
+    const head = p.querySelector(':scope > .panel-head');
+    if (head) head.after(btn); else p.prepend(btn);
+  });
+}
+initMobileUI();
 
 // 启动按 hash 恢复页面（B6）：#/diff 等直接落到对应页，刷新不再弹回首页
 const bootView = decodeURIComponent(location.hash.slice(1));

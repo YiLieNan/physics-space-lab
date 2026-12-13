@@ -8,7 +8,7 @@
 const $ = (selector) => document.querySelector(selector);
 const TAU = Math.PI * 2;
 
-import { resizeCanvas } from './canvas-util.js?v=0.17.0';
+import { resizeCanvas } from './canvas-util.js?v=0.18.0';
 
 const state = {
   act: 1,
