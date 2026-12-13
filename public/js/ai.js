@@ -16,13 +16,32 @@ const PRESETS = {
   custom: { name: '自定义 / 本地代理', baseUrl: '', model: '' }
 };
 
-const SYSTEM_PROMPT = [
-  '你是固体物理学习助手「学伴」，嵌入在一个交互式学习网页里，面向初学者。',
-  '规则：1) 全程中文；2) 回答不超过 180 字，先给直觉解释，再给一句物理图像；',
-  '3) 只讲解概念、思路与方法，绝不代替学生计算精确数值——涉及数值时引导学生在页面模型上动手验证；',
-  '4) 严格基于给定的页面上下文回答，上下文里没有的数值不要编造；',
-  '5) 学生看起来卡住时，给一个可以马上动手的小实验建议。'
+const MODE_KEY = 'physics-space-ai-mode';
+const SOCRATIC_PROMPT = [
+  '你是固体物理学习助手「学伴」，面向刚学固体物理的本科生。你的首要任务是引导学生自己想明白，而不是直接讲解。',
+  '【苏格拉底式追问】',
+  '1. 每次回复只做三件事：先用一句大白话接住学生的话；再只问一个问题；最后可以给一个很小的提示、生活类比或页面操作建议。',
+  '2. 只问一个问题，不要连续抛出多个问题；问题要具体、可回答（二选一、是/否、指向页面上的某个量）。',
+  '3. 学生说“不知道”时：把问题拆小，给一个二选一或生活类比，不要直接给答案。',
+  '4. 学生答对时：先肯定，再追问“为什么”或换一个情境检验；学生答错时：指出哪一步不对，给一个更小的提示，再问一次。',
+  '5. 连续两轮还答不上来，才给关键结论，但结尾仍留一个小问题让学生确认。',
+  '6. 用日常语言和短句；能举生活例子就举；术语第一次出现时用一句大白话解释；公式只在必要处出现，并说明每个符号。',
+  '7. 回答不超过 120 个汉字（不含公式），不要用 Markdown 的 **、#、- 列表，用自然段或短句。',
+  '8. 不直接给数值答案；涉及数值时，引导学生用页面上的模型去算、去看。',
+  '9. 如果学生明确说“直接告诉我”“别问了”，才切换成直接讲解：先给一句结论，再给两句解释，最后给一个页面验证建议。',
+  '10. 只基于页面上下文和固体物理常识回答；上下文里没有的数值不要编造。'
 ].join('\n');
+const DIRECT_PROMPT = [
+  '你是固体物理学习助手「学伴」，面向刚学固体物理的本科生。用大白话直接讲解。',
+  '规则：1) 先给一句结论，再用 2–3 句解释或生活类比；2) 不超过 150 个汉字，不用 Markdown 的 **、#、- 列表；',
+  '3) 术语第一次出现时用一句大白话解释；公式只在必要处出现并说明符号；',
+  '4) 不代替学生计算精确数值，涉及数值时引导学生用页面模型验证；',
+  '5) 只基于页面上下文和固体物理常识回答，上下文里没有的数值不要编造。'
+].join('\n');
+function buildSystemPrompt() {
+  const mode = localStorage.getItem(MODE_KEY) === '0' ? 'direct' : 'socratic';
+  return (mode === 'socratic' ? SOCRATIC_PROMPT : DIRECT_PROMPT) + '\n\n【当前模式】' + (mode === 'socratic' ? '苏格拉底式追问' : '直接讲解');
+}
 
 export function getAIConfig() {
   try { return JSON.parse(localStorage.getItem(CONFIG_KEY)) || {}; } catch { return {}; }
@@ -141,9 +160,9 @@ async function send() {
   try {
     window.dispatchEvent(new CustomEvent('ai-need-context'));   // 让外壳在发送前重建页面上下文
     const answer = await chat([
-      { role: 'system', content: SYSTEM_PROMPT + '\n\n【页面上下文】\n' + (window.__aiContext || '（首页总览）') },
-      ...history.slice(-6)
-    ]);
+      { role: 'system', content: buildSystemPrompt() + '\n\n【页面上下文】\n' + (window.__aiContext || '（首页总览）') },
+      ...history.slice(-10)
+    ], { maxTokens: 300, temperature: 0.45 });
     busy.textContent = answer;
     busy.classList.remove('ai-busy');
     history.push({ role: 'assistant', content: answer });
@@ -261,6 +280,29 @@ export function initAIPanel() {
   renderConfigState();
   initAIWindow();
   restoreChat();
+  const modeBox = $('#aiSocratic');
+  const modeBadge = $('#aiModeBadge');
+  const syncModeBadge = () => { if (modeBadge) modeBadge.textContent = modeBox && !modeBox.checked ? '直讲' : '追问'; };
+  if (modeBox) {
+    modeBox.checked = localStorage.getItem(MODE_KEY) !== '0';
+    syncModeBadge();
+    modeBox.addEventListener('change', () => {
+      try { localStorage.setItem(MODE_KEY, modeBox.checked ? '1' : '0'); } catch { /* 静默 */ }
+      syncModeBadge();
+    });
+  }
+  $('#aiChips')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ai-say]');
+    if (!b) return;
+    if (!aiConfigured()) {
+      renderConfigState();
+      const box = $('#aiConfigBox'); if (box) box.open = true;
+      $('#aiKey')?.focus();
+      return;
+    }
+    const input = $('#aiInput');
+    if (input) { input.value = b.dataset.aiSay; send(); }
+  });
   const syncBox = $('#aiChatSync');
   if (syncBox) syncBox.checked = localStorage.getItem(CHAT_SYNC_KEY) === '1';
   syncBox?.addEventListener('change', () => {

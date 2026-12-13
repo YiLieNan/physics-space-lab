@@ -1,8 +1,8 @@
 // lab-kit.js —— 训练场页面的骨架：模式切换、面板显隐、按需重绘、只在页面可见时跑动画。
 // 能带理论、半导体两页共用；各页只写每个模式的画法和控件。
-import { resizeCanvas } from './canvas-util.js?v=0.31.0';
-import { W, H } from './plot-util.js?v=0.31.0';
-import { labTouch } from './notes-map.js?v=0.31.0';
+import { resizeCanvas } from './canvas-util.js?v=0.32.0';
+import { W, H } from './plot-util.js?v=0.32.0';
+import { labTouch } from './notes-map.js?v=0.32.0';
 
 // section：页面的 <section>；attr：data-xxx-mode / -panel / -ctrl 的 xxx；canvasId：画布 id
 // modes：{ 模式名: 画图函数 }；titles：{ 模式名: [标题, 说明] }；notesOf(模式) → 这个模式对应的知识点
