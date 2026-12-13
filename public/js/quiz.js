@@ -2264,6 +2264,8 @@ export function mergeRemoteProgress(remoteTasks) {
   localStorage.setItem('physics-space-tasks', JSON.stringify(mergedTasks));
   // 笔记对照的「已动手」状态：交给 notes-map 按或合并
   if (remote.notes) window.dispatchEvent(new CustomEvent('notes-remote', { detail: remote.notes }));
+  // 学伴对话：只有本机开启了「对话云同步」才会被 ai.js 接收
+  if (remote.chat) window.dispatchEvent(new CustomEvent('ai-chat-remote', { detail: remote.chat }));
   return { latest: s.latest, log: s.log };
 }
 // 每日挑战选题：真正随学习进度自适应——

@@ -1,7 +1,7 @@
 // fourier.js —— 公式实验台：傅里叶合成。用奇次谐波叠加逼近对称方波。
 // S_N(x) = (4/π) Σ_{n=1,3,5..N} sin(nx)/n；周期函数 = 波的叠加——与倒格子"周期可分解"同源。
 // 静态绘图（仅参数变化时重绘，无动画循环），吉布斯过冲实时计算。
-import { resizeCanvas } from './canvas-util.js?v=0.27.0';
+import { resizeCanvas } from './canvas-util.js?v=0.28.0';
 
 const $ = (selector) => document.querySelector(selector);
 

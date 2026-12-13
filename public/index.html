@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.27.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.28.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -1180,6 +1180,8 @@
             <div class="control-group"><label for="aiKey">API Key（只存本机浏览器）</label><input id="aiKey" type="password" placeholder="粘贴你的密钥" /></div>
             <button class="button primary" id="aiConfigSave" style="width:100%;margin-top:6px">保存配置</button>
             <p class="control-help">兼容任意 OpenAI 格式接口。问答优先试 DeepSeek Flash / GLM / Qwen Flash；若控制台出现 CORS 报错，说明该服务商不允许浏览器直连——换用 OpenRouter 或自建代理即可。红线：AI 只负责讲解与出题，数值计算永远在本地模型完成。</p>
+            <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="aiChatSync" /><span class="toggle-switch"></span><span>对话随学习进度云同步</span></label></div><p class="control-help">默认关闭。开启后对话会存到云服务器（学习码/账号可读），换设备可继续；API Key 永远不同步。</p></div>
+            <button class="reset-button" id="aiClearChat" style="margin-top:6px">清空学伴对话</button>
             </div>
           </details>
           <div id="aiStatus" class="control-help" style="padding:0 16px 8px; margin:0"></div>
@@ -1254,7 +1256,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.27.0"></script>
+  <script type="module" src="/app.js?v=0.28.0"></script>
 </body>
 </html>
 

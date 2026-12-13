@@ -76,13 +76,19 @@ async function doSync(showToastMsg) {
     const remoteTasks = await res.text();
     // 2) 合并（deps.mergeRemote 由 app.js 注入 = quiz.mergeRemoteProgress）
     deps.mergeRemote(remoteTasks);
-    // 3) 推送合并后的完整进度
+    // 3) 推送合并后的完整进度；学伴对话只有用户明确勾选「对话云同步」才上传
+    const chatOn = localStorage.getItem('physics-space-ai-chat-sync') === '1';
+    const chat = chatOn ? localStorage.getItem('physics-space-ai-chat') : '';
+    const state = JSON.stringify({
+      quiz: localStorage.getItem('physics-space-quiz-v1') || '{}',
+      tasks: localStorage.getItem('physics-space-tasks') || '{}',
+      notes: localStorage.getItem('physics-space-notes-v1') || '{}',
+      ...(chat ? { chat } : {})
+    });
     const put = await fetch('/api/sync', {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...headers },
-      body: JSON.stringify(auth
-        ? { state: JSON.stringify({ quiz: localStorage.getItem('physics-space-quiz-v1') || '{}', tasks: localStorage.getItem('physics-space-tasks') || '{}', notes: localStorage.getItem('physics-space-notes-v1') || '{}' }) }
-        : { code: cfg.code, state: JSON.stringify({ quiz: localStorage.getItem('physics-space-quiz-v1') || '{}', tasks: localStorage.getItem('physics-space-tasks') || '{}', notes: localStorage.getItem('physics-space-notes-v1') || '{}' }) })
+      body: JSON.stringify(auth ? { state } : { code: cfg.code, state })
     });
     if (!put.ok) throw new Error('上传失败 ' + put.status);
     setLast(new Date().toLocaleString('zh-CN', { hour12: false }));

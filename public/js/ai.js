@@ -4,6 +4,8 @@
 
 const $ = (selector) => document.querySelector(selector);
 const CONFIG_KEY = 'physics-space-ai';
+const CHAT_KEY = 'physics-space-ai-chat';
+const CHAT_SYNC_KEY = 'physics-space-ai-chat-sync';
 
 const PRESETS = {
   zhipu: { name: '智谱 GLM', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-5.4' },
@@ -58,7 +60,24 @@ async function chat(messages, { maxTokens = 500, temperature = 0.6 } = {}) {
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
-let history = []; // 面板生命周期内的对话（发请求时带最近几轮）
+let history = []; // 最近 40 条对话；发请求时只带最近 6 条
+function loadChat() {
+  try { const c = JSON.parse(localStorage.getItem(CHAT_KEY) || 'null'); return c && Array.isArray(c.messages) ? c : { updatedAt: 0, messages: [] }; }
+  catch { return { updatedAt: 0, messages: [] }; }
+}
+function saveChat(messages) {
+  const data = { updatedAt: Date.now(), messages: messages.slice(-40) };
+  try { localStorage.setItem(CHAT_KEY, JSON.stringify(data)); } catch { /* 隐私模式静默 */ }
+}
+function restoreChat() {
+  const saved = loadChat();
+  history = saved.messages.slice(-40);
+  const box = $('#aiMsgs');
+  if (!box || !history.length) return;
+  box.innerHTML = '';
+  history.forEach((m) => renderMsg(m.role, m.content));
+  box.scrollTop = box.scrollHeight;
+}
 
 // ---------- 面板 ----------
 export function openAIPanel() {
@@ -102,7 +121,7 @@ function renderMsg(role, text) {
   const box = $('#aiMsgs');
   const div = document.createElement('div');
   div.className = 'ai-msg ' + (role === 'user' ? 'ai-msg-user' : 'ai-msg-bot');
-  div.innerHTML = role === 'user' ? esc(text) : text.replace(/\n/g, '<br/>');
+  div.innerHTML = role === 'user' ? esc(text) : esc(text).replace(/\n/g, '<br/>');
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
   return div;
@@ -116,6 +135,7 @@ async function send() {
   input.value = '';
   renderMsg('user', text);
   history.push({ role: 'user', content: text });
+  saveChat(history);
   const busy = renderMsg('assistant', '思考中…');
   busy.classList.add('ai-busy');
   try {
@@ -127,6 +147,7 @@ async function send() {
     busy.textContent = answer;
     busy.classList.remove('ai-busy');
     history.push({ role: 'assistant', content: answer });
+    saveChat(history);
   } catch (e) {
     busy.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`;
     busy.classList.remove('ai-busy');
@@ -239,4 +260,32 @@ export function initAIPanel() {
   $('#aiSettingsBtn')?.addEventListener('click', () => { const box = $('#aiConfigBox'); if (!box) return; box.open = !box.open; if (box.open) { box.scrollIntoView({ block: 'nearest' }); $('#aiPreset')?.focus(); } });
   renderConfigState();
   initAIWindow();
+  restoreChat();
+  const syncBox = $('#aiChatSync');
+  if (syncBox) syncBox.checked = localStorage.getItem(CHAT_SYNC_KEY) === '1';
+  syncBox?.addEventListener('change', () => {
+    try { localStorage.setItem(CHAT_SYNC_KEY, syncBox.checked ? '1' : '0'); } catch { /* 静默 */ }
+  });
+  $('#aiClearChat')?.addEventListener('click', () => {
+    history = [];
+    saveChat([]);
+    const box = $('#aiMsgs');
+    if (box) box.innerHTML = '<div class="ai-msg ai-msg-bot">对话已清空。可以重新问，学伴会从当前页面读数重新开始。</div>';
+  });
+  window.addEventListener('ai-chat-remote', (e) => {
+    if (localStorage.getItem(CHAT_SYNC_KEY) !== '1' || !e.detail) return;
+    let remote = null;
+    try { remote = JSON.parse(e.detail); } catch { return; }
+    if (!remote || !Array.isArray(remote.messages)) return;
+    const local = loadChat();
+    if ((remote.updatedAt || 0) <= (local.updatedAt || 0)) return;
+    history = remote.messages.slice(-40);
+    try { localStorage.setItem(CHAT_KEY, JSON.stringify({ updatedAt: remote.updatedAt, messages: history })); } catch { /* 静默 */ }
+    const box = $('#aiMsgs');
+    if (box) {
+      box.innerHTML = '';
+      history.forEach((m) => renderMsg(m.role, m.content));
+      box.scrollTop = box.scrollHeight;
+    }
+  });
 }
