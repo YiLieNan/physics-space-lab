@@ -1,23 +1,23 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.15.1';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.15.1';
-import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.15.1';
-import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.15.1';
-import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.15.1';
-import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.15.1';
-import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.15.1';
-import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.15.1';
-import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.15.1';
-import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.15.1';
-import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.15.1';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.15.1';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.15.1';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.15.1';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.15.1';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.15.1';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.15.1';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.15.1';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.15.1';
-import { resizeCanvas } from './js/canvas-util.js?v=0.15.1';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.16.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, clearQuizRecords, addQuizRecord, mergeRemoteProgress } from './js/quiz.js?v=0.16.0';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.16.0';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.16.0';
+import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.16.0';
+import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.16.0';
+import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.16.0';
+import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.16.0';
+import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.16.0';
+import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.16.0';
+import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.16.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.16.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.16.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.16.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.16.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.16.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.16.0';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.16.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.16.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.16.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -39,7 +39,7 @@ const views = {
   thermal: { section: 'thermalView', label: '声子与热学性质' },
   bloch: { section: 'blochView', label: '能带理论' },
   semi: { section: 'semiView', label: '半导体' },
-  band: { section: 'bandView', label: '能带与费米面' },
+  band: { section: 'bandView', label: '能带入门' },
   formula: { section: 'formulaView', label: '公式实验台' },
   record: { section: 'recordView', label: '学习记录' }
 };
@@ -189,6 +189,7 @@ initBandLab({ showToast });
 initFourierFTLab({ showToast });
 initDiffractionLab({ showToast });
 initCIFViewer({ showToast });
+window.addEventListener('ai-need-context', () => { window.__aiContext = buildAIContext(); });
 initAIPanel();
 $('#aiButton')?.addEventListener('click', () => openAIPanel());
 initCloudSync({ showToast, onSynced: () => { renderOverviewProgress(); if (!document.getElementById('recordView')?.classList.contains('hidden')) renderRecordPage(); }, mergeRemote: (r) => mergeRemoteProgress(r) });
@@ -513,7 +514,7 @@ function buildAIContext() {
   if (visible('latticeView')) ctx.push(`页面=晶格与倒格子；结构=${pick('factStructure')}；配位数=${pick('factCoordination')}；堆积因子=${pick('factPacking')}；接触=${pick('factContact')}；当前视图=${pick('latticeStageTitle')}；a=${pick('overlayA')}nm`);
   else if (visible('ftView')) ctx.push(`页面=倒格子与傅里叶（正空间 δ 串 ↔ 倒空间 |FT|）；N=${pick('ftNValue')}；a=${pick('ftAValue')}；峰间距=${pick('ftPeak')}；峰宽=${pick('ftWidth')}`);
   else if (visible('phononView')) ctx.push(`页面=声子与色散；ω_max=${pick('phWmax')}；当前ω=${pick('phOmega')}；群速度=${pick('phVg')}；k=${pick('phKValue')}`);
-  else if (visible('bandView')) ctx.push(`页面=能带与费米面；带宽=${pick('bandWidthValue')}；E_F=${pick('bandEFValue')}；填充率=${pick('bandFillValue')}`);
+  else if (visible('bandView')) ctx.push(`页面=能带入门；带宽=${pick('bandWidthValue')}；E_F=${pick('bandEFValue')}；填充率=${pick('bandFillValue')}`);
   else if (visible('formulaView')) ctx.push(`页面=公式实验台（傅里叶合成）；最高谐波=${pick('fourierNValue')}`);
   else if (visible('bondView')) ctx.push(`页面=固体的结合；模式=${pick('bondStageTitle')}；读数=${pick('bondOverlay')}；势能井 r=${pick('wellR')}、rₘ=${pick('wellRm')}、抗张强度=${pick('wellTensile')}；马德隆精确值=${pick('madExact')}；结合能=${pick('enFacts')}；配位数=${pick('covFacts')}`);
   else if (visible('lattView')) ctx.push(`页面=晶格振动（笔记第三章 p17–33）；模式=${pick('lattStageTitle')}；读数=${pick('lattOverlay')}；${[...document.querySelectorAll('#lattView [data-latt-panel]')].find((p) => !p.classList.contains('hidden'))?.textContent || ''}`);

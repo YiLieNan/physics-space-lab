@@ -114,6 +114,7 @@ async function send() {
   const busy = renderMsg('assistant', '思考中…');
   busy.classList.add('ai-busy');
   try {
+    window.dispatchEvent(new CustomEvent('ai-need-context'));   // 让外壳在发送前重建页面上下文
     const answer = await chat([
       { role: 'system', content: SYSTEM_PROMPT + '\n\n【页面上下文】\n' + (window.__aiContext || '（首页总览）') },
       ...history.slice(-6)

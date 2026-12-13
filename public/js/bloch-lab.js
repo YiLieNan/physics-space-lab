@@ -7,13 +7,13 @@
 import {
   W, H, PI, TAU, CYAN, AMBER, BLUE, RED, PURPLE, INK, WHITE, DIM, AX, TICK, clamp, trim, signed, pct, factRow, sci, kPi,
   background, txt, curve, frame, inside, linBox, logBox, lg, plot, xTicks, yTicks, marker, niceMax, tri, tag, chip
-} from './plot-util.js?v=0.15.1';
-import { line, arrow, glowDot, createCamera } from './draw3d.js?v=0.15.1';
-import { createLab } from './lab-kit.js?v=0.15.1';
+} from './plot-util.js?v=0.16.0';
+import { line, arrow, glowDot, createCamera } from './draw3d.js?v=0.16.0';
+import { createLab } from './lab-kit.js?v=0.16.0';
 import {
   CANDIDATES, blochResidual, solveBlochK, planeWaves, zoneGap, lowestBand, chainLevels, maxSpacing, scBand, disorderChain, chainEnergies,
   histogramOf, chainDOS, chainHistogramTB, scEnergies, fractionBelow, meanVelocity, fillSlots, describeBands
-} from './band-model.js?v=0.15.1';
+} from './band-model.js?v=0.16.0';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const st = {

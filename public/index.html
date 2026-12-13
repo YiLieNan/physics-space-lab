@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.15.1" />
+  <link rel="stylesheet" href="/styles.css?v=0.16.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -32,9 +32,9 @@
         <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span></button>
         <button class="nav-item" data-view="latt"><span class="nav-icon">〰</span><span>晶格振动</span></button>
         <button class="nav-item" data-view="thermal"><span class="nav-icon">♨</span><span>声子与热学性质</span></button>
+        <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带入门</span></button>
         <button class="nav-item" data-view="bloch"><span class="nav-icon">∿</span><span>能带理论</span></button>
         <button class="nav-item" data-view="semi"><span class="nav-icon">◐</span><span>半导体</span></button>
-        <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span></button>
       </nav>
 
       <div class="sidebar-label">学习工具</div>
@@ -102,11 +102,6 @@
             <h3>公式实验台</h3><p>用傅里叶合成把谐波叠成方波</p>
             <div class="path-footer"><span>1 个概念 · 预计 10 分钟</span><span class="arrow">→</span></div>
           </button>
-          <button class="path-card" data-jump="band">
-            <div class="path-status planned" id="pathStatusBand">未开始</div>
-            <h3>能带与费米面</h3><p>电子填充决定金属还是绝缘体</p>
-            <div class="path-footer"><span>2 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
-          </button>
           <button class="path-card" data-jump="ft">
             <div class="path-status planned" id="pathStatusFT">未开始</div>
             <h3>倒格子与傅里叶</h3><p>亲手做一次正空间的傅里叶变换</p>
@@ -137,6 +132,11 @@
             <div class="path-status planned" id="pathStatusThermal">未开始</div>
             <h3>声子与热学性质</h3><p>声子统计、模式密度、爱因斯坦与德拜的热容、热传导与热膨胀</p>
             <div class="path-footer"><span>6 个概念 · 预计 35 分钟</span><span class="arrow">→</span></div>
+          </button>
+          <button class="path-card" data-jump="band">
+            <div class="path-status planned" id="pathStatusBand">未开始</div>
+            <h3>能带入门</h3><p>先看分立能级怎样展宽成能带、电子怎样填充</p>
+            <div class="path-footer"><span>2 个概念 · 预计 15 分钟</span><span class="arrow">→</span></div>
           </button>
           <button class="path-card" data-jump="bloch">
             <div class="path-status planned" id="pathStatusBloch">未开始</div>
@@ -245,6 +245,11 @@
                 <div class="mode-panel hidden" data-mode-panel="reciprocal">
                   <div class="mode-head"><h4>倒格子不是另一堆原子</h4></div>
                   <div class="formula">aᵢ · bⱼ = 2πδᵢⱼ</div>
+                  <div class="control-group"><label>选一个倒格点 G</label><div class="preset-row"><button class="stage-action active" data-g-hkl="1,0,0" aria-pressed="true">(100)</button><button class="stage-action" data-g-hkl="1,1,0" aria-pressed="false">(110)</button><button class="stage-action" data-g-hkl="1,1,1" aria-pressed="false">(111)</button><button class="stage-action" data-g-hkl="2,0,0" aria-pressed="false">(200)</button></div><p class="control-help">也可以直接在画布上点倒格点。h、k、l 是 b₁、b₂、b₃ 的系数：G = h b₁ + k b₂ + l b₃。G 与任意正格矢 R 的点积都是 2π 的整数倍；G 越长，与它垂直的那族晶面挨得越近。</p></div>
+                  <div class="fact-row"><span>选中的 G</span><strong id="gVector"></strong></div>
+                  <div class="fact-row"><span>|G|</span><strong id="gLength"></strong></div>
+                  <div class="fact-row"><span>面间距 d = 2π/|G|</span><strong id="gSpacing"></strong></div>
+                  <div class="fact-row"><span>R·G / 2π</span><strong id="gDots"></strong></div>
                   <div class="fact-row"><span>常规倒晶胞边长</span><strong id="reciprocalSideValue"></strong></div>
                   <div class="fact-row"><span>原胞体积 V</span><strong id="primitiveVolumeValue"></strong></div>
                   <div class="fact-row"><span>对偶残差（非全模型认证）</span><strong id="factModelCheck"></strong></div>
@@ -887,7 +892,7 @@
             </div>
           </aside>
           <div class="stage-col panel">
-            <div class="stage-top"><div><h3 id="blStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="blPause">❚❚ 暂停</button></div></div>
+            <div class="stage-top"><div><h3 id="blStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" data-jump="band">← 回看能带入门</button><button class="stage-action" id="blPause">❚❚ 暂停</button></div></div>
             <div class="explore-tabs" role="group" aria-label="训练方式"><button data-bl-mode="approx" class="active" aria-pressed="true">三大近似</button><button data-bl-mode="bloch" aria-pressed="false">布洛赫定理</button><button data-bl-mode="judge" aria-pressed="false">布洛赫判定器</button><button data-bl-mode="nfe" aria-pressed="false">近自由电子</button><button data-bl-mode="tb" aria-pressed="false">紧束缚近似</button><button data-bl-mode="bridge" aria-pressed="false">两种近似</button><button data-bl-mode="dos" aria-pressed="false">态密度与费米面</button><button data-bl-mode="full" aria-pressed="false">满带不导电</button></div>
             <div class="stage-body">
               <div class="canvas-col">
@@ -1056,11 +1061,11 @@
       </section>
 
       <section class="page-section hidden" id="bandView">
-        <div class="section-intro compact-intro slim"><div><h1>能带与费米面</h1></div><p class="intro-line">原子靠拢时，分立能级如何展宽成能带；电子怎么填充，决定了金属还是绝缘体。</p><div class="model-chip">一维紧束缚模型</div></div>
+        <div class="section-intro compact-intro slim"><div><h1>能带入门</h1></div><p class="intro-line">原子靠拢时，分立能级如何展宽成能带；电子怎么填充，决定了金属还是绝缘体。这里用一维紧束缚模型建立直觉，推导和三维能带在「能带理论」页。</p><div class="model-chip">一维紧束缚模型 · 入门</div></div>
         <div class="experiment-layout exponential-layout">
           <aside class="control-panel panel"><div class="panel-head"><div><h3>模型参数</h3></div><button class="reset-button" id="resetBand">重置</button></div><div class="control-group"><div class="range-label"><label for="bandT">跳跃积分 t（原子轨道交叠）</label><output id="bandTValue">1.00</output></div><input id="bandT" type="range" min="0.2" max="2" step="0.05" value="1" /></div><div class="control-group"><div class="range-label"><label for="bandNe">每原子电子数 ne（计自旋）</label><output id="bandNeValue">1.0</output></div><input id="bandNe" type="range" min="0" max="2" step="0.1" value="1" /></div><p class="control-help">t 由原子间距决定：靠得越近交叠越强、能带越宽；拉远则能带塌缩回孤立原子能级。</p><div class="control-divider"></div><div class="mini-note"><span class="note-icon">↻</span><p>带宽 W = 4t；每个 k 态容纳自旋↑↓ 两个电子——每原子 2 电子恰好填满整条带。</p></div></aside>
           <div class="lab-stage panel"><div class="stage-top"><div><h3>紧束缚能带 ↔ 电子填充</h3></div></div><div class="canvas-wrap"><canvas id="bandCanvas" width="900" height="460"></canvas></div><div class="stage-legend"><span><i class="legend-dot real-dot"></i>已填充态</span><span><i class="legend-dot reciprocal-dot"></i>能带（空态部分）</span><span><i class="legend-dot exp-dot"></i>自由电子抛物线</span></div></div>
-          <aside class="insight-panel panel"><div class="panel-head"><div><h3>物理透镜</h3></div></div><div class="challenge-top" style="margin:2px 0 10px"><span class="challenge-state" id="bandQuizState">未开始</span></div><div id="bandQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">紧束缚色散</div><div class="formula">E(k) = −2t·cos(ka)</div></div><div class="fact-row" style="margin-top:14px"><span>带宽 W = 4t</span><strong id="bandWidthValue"></strong></div><div class="fact-row"><span>费米能级 E_F</span><strong id="bandEFValue"></strong></div><div class="fact-row"><span>填充率</span><strong id="bandFillValue"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看带宽</strong><p>t 大 = 交叠强 = 能带宽；t→0 时能带塌缩回孤立原子能级。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看填充</strong><p>满带 = 绝缘体（没有空态可去）；半满 = 金属（E_F 附近全是空态）。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>k 空间语言与声子页一脉相承——固体物理的两大主角在此会师。</p></div></div></aside>
+          <aside class="insight-panel panel"><div class="panel-head"><div><h3>物理透镜</h3></div><button class="stage-action" data-jump="bloch">继续 → 能带理论</button></div><div class="challenge-top" style="margin:2px 0 10px"><span class="challenge-state" id="bandQuizState">未开始</span></div><div id="bandQuizHost"></div><div class="insight-divider"></div><div class="formula-block"><div class="formula-label">紧束缚色散</div><div class="formula">E(k) = −2t·cos(ka)</div></div><div class="fact-row" style="margin-top:14px"><span>带宽 W = 4t</span><strong id="bandWidthValue"></strong></div><div class="fact-row"><span>费米能级 E_F</span><strong id="bandEFValue"></strong></div><div class="fact-row"><span>填充率</span><strong id="bandFillValue"></strong></div><div class="insight-divider"></div><div class="insight-step"><span class="step-index">01</span><div><strong>看带宽</strong><p>t 大 = 交叠强 = 能带宽；t→0 时能带塌缩回孤立原子能级。</p></div></div><div class="insight-step"><span class="step-index">02</span><div><strong>看填充</strong><p>满带 = 绝缘体（没有空态可去）；半满 = 金属（E_F 附近全是空态）。</p></div></div><div class="insight-step"><span class="step-index">03</span><div><strong>连到物理</strong><p>k 空间语言与声子页一脉相承——固体物理的两大主角在此会师。</p></div></div></aside>
         </div>
       </section>
 
@@ -1149,7 +1154,7 @@
               <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">倒格子与傅里叶</b> —— 一维 δ 串的傅里叶变换演示：调链长 N 与间距 a，看倒格峰的位置与宽窄。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">声子与色散</b> —— 调质量/劲度/波数/链长，看色散曲线和原子链动画（拉到边界会变成驻波）。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">衍射与布拉格</b> —— 左栏选波长/晶面/结构，画布同时显示布拉格几何与粉末谱；切结构看消光规律怎么变。</p>
-              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">能带与费米面</b> —— 调跳跃积分 t 与电子数 ne，看能带、费米面与填充；金属/绝缘体一拖便知。</p>
+              <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">能带入门</b> —— 调跳跃积分 t 与电子数 ne，看能带、费米面与填充；金属/绝缘体一拖便知。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">公式实验台</b> —— 傅里叶合成：选谐波次数叠加逼近方波，观察吉布斯过冲。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">CIF 查看器</b> —— 上传/粘贴 CIF 文件或点内置示例（NaCl/石英/方解石），3D 渲染晶体结构，可开周期镜像。</p>
               <p class="control-help" style="margin:0 0 4px"><b style="color:var(--text-2)">笔记对照</b> —— 60 个知识点按章节登记：点「去动手」进对应实验，点「测一测」在右侧答题。在实验里真的动过手、题目答对，状态才会亮。</p>
@@ -1164,7 +1169,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.15.1"></script>
+  <script type="module" src="/app.js?v=0.16.0"></script>
 </body>
 </html>
 

@@ -2269,7 +2269,7 @@ const MODULE_NAMES = {
   exponential: '指数与复指数',
   phonon: '声子与色散',
   formula: '公式实验台',
-  band: '能带与费米面',
+  band: '能带入门',
   ft: '倒格子与傅里叶',
   diff: '衍射与布拉格',
   cell: '原胞手术台',

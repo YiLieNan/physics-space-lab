@@ -1,7 +1,7 @@
 // notes-map.js —— 笔记对照页：48 页课堂笔记拆成 60 个知识点，逐条登记页码、动手实验和对应题目。
 // 「已动手」只认真实操作（在对应实验的控件或画布上动过）；掌握度取题库里最近一次的答题结果。
 // 五章的页码都已逐页核对。
-import { questionsById, renderQuiz } from './quiz.js?v=0.15.1';
+import { questionsById, renderQuiz } from './quiz.js?v=0.16.0';
 
 const TOUCH_KEY = 'physics-space-notes-v1';
 const QUIZ_KEY = 'physics-space-quiz-v1';
@@ -24,8 +24,8 @@ const CH1 = [
   P('c1-12', 'p6–7', '密勒指数', '截距 → 取倒数 → 通分成整数，只通分不约分。笔记里的三道例题都能在这里调出来。', 'ok', D('miller', 'miller-plane', '去调三个截距', '#planeInt0,#planeInt1,#planeInt2,[data-plane-preset]'), ['miller-recipe', 'miller-sum', 'miller-no-reduce', 'miller-read-plane']),
   P('c1-13', 'p7', '等效晶面族 {hkl}', '{100} 3 个取向、{110} 6 个、{111} 4 个；立方晶体里，面指数就是法线的方向指数。', 'ok', D('miller', 'miller-family', '去看等效族', '#familySelect,#familyDirs'), ['miller-family-plane', 'miller-normal']),
   P('c1-14', 'p7', '密勒指数的意义', '指数简单 → 面间距大 → 面密度大 → 衍射强，所以衍射常选低指数面。', 'ok', D('miller', 'miller-density', '去逐个数原子', '#familyStructure,[data-miller-mode="density"]'), ['miller-pd-count', 'miller-densest', 'miller-dspacing', 'diff-bragg']),
-  P('c1-15', 'p8', '倒格子与倒格子基矢', 'b₁、b₂、b₃ 的定义，aᵢ·bⱼ = 2πδᵢⱼ，倒格矢 G = h₁b₁+h₂b₂+h₃b₃。', 'ok', D('lattice', 'reciprocal', '去倒格子视图', '#structureSelect,#latticeCanvas,[data-lattice-mode]'), ['lat-dual-def', 'lat-recip-b']),
-  P('c1-16', 'p8–9', '正格子与倒格子的关系', 'R·G = 2πN；Ω* = (2π)³/Ω；G 垂直于 (hkl) 且 |G| = 2π/d。', 'ok', D('lattice', 'reciprocal', '去看带指数的倒格点', '#structureSelect,#latticeCanvas,[data-lattice-mode]'), ['lat-rg', 'lat-g-plane', 'ft-scaling']),
+  P('c1-15', 'p8', '倒格子与倒格子基矢', 'b₁、b₂、b₃ 的定义，aᵢ·bⱼ = 2πδᵢⱼ，倒格矢 G = h₁b₁+h₂b₂+h₃b₃。', 'ok', D('lattice', 'reciprocal', '去倒格子视图选一个 G', '#structureSelect,#latticeCanvas,[data-lattice-mode],[data-g-hkl]'), ['lat-dual-def', 'lat-recip-b']),
+  P('c1-16', 'p8–9', '正格子与倒格子的关系', 'R·G = 2πN；Ω* = (2π)³/Ω；G 垂直于 (hkl) 且 |G| = 2π/d。', 'ok', D('lattice', 'reciprocal', '去选一个倒格点，验证 R·G = 2πN', '#structureSelect,#latticeCanvas,[data-lattice-mode],[data-g-hkl]'), ['lat-rg', 'lat-g-plane', 'ft-scaling']),
   P('c1-17', 'p9', '几种晶格的正格子与倒格子', 'SC↔SC、BCC↔FCC、FCC↔BCC（笔记图 1.2.8）。', 'ok', D('lattice', 'compare', '去双空间视图对照', '#structureSelect,#latticeCanvas,[data-lattice-mode]'), ['lat-recip-type', 'lat-dual-scale', 'lat-bz-shape']),
   P('c1-18', 'p10', '对称操作与对称素', '立方体有 24 个转动对称操作（9 + 6 + 8 + 1），加入中心反演共 48 个；对称素概括一个物体的对称性。', 'ok', D('systems', 'systems-sym', '去转动立方体收集对称操作', '#symAxes,#symAngle,#symPlay,#symTry,#symInvert'), ['sym-count', 'sym-fdiag', 'sym-axis', 'sym-total', 'sym-inversion'])
 ];
