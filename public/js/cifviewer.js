@@ -1,5 +1,5 @@
 // cifviewer.js —— CIF 晶体结构查看器：解析 CIF 文件 → Canvas 3D 渲染。
-import { resizeCanvas, attachResize } from './canvas-util.js?v=0.20.0';
+import { resizeCanvas, attachResize } from './canvas-util.js?v=0.21.0';
 // 红线：所有原子坐标/晶胞参数来自 CIF 解析结果，零硬编码。
 // 支持标准 CIF v1.1：晶胞参数 + 原子分数坐标 + 对称操作（可选）。
 // 参考原理：huaxue.cafe/cif3dviewer（3Dmol.js 方案）——我们用 Canvas 2D 等效实现，保持零依赖。

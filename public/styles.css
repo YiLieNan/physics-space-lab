@@ -573,6 +573,14 @@ input[type=range]:focus-visible { outline-offset: 6px; }
   .mobile-lab.sheet-params .control-rail > *:not(.hidden):not(.mobile-control-toggle),
   .mobile-lab.sheet-params .control-panel > *:not(.hidden):not(.mobile-control-toggle) { display: block !important; }
   .mobile-lab.sheet-params .mobile-control-toggle { display: none; }
+  .mobile-lab .sheet-grab {
+    display: block; position: relative; height: 20px; margin: -6px 0 6px;
+    touch-action: none; cursor: grab;
+  }
+  .mobile-lab .sheet-grab::after {
+    content: ""; position: absolute; left: 50%; top: 8px; width: 44px; height: 4px;
+    border-radius: 2px; background: var(--line-strong); transform: translateX(-50%);
+  }
   .mobile-lab.sheet-readout .mode-rail { border: 0; }
   .mobile-lab.sheet-quiz .quiz-panel { border: 0; }
   .canvas-full-open .mobile-labbar { display: none; }
@@ -582,6 +590,10 @@ input[type=range]:focus-visible { outline-offset: 6px; }
 /* ---------- 错题本与重练（0.20.0） ---------- */
 .wrong-panel { margin-top: 14px; }
 .wrong-tools { display: flex; align-items: center; gap: 12px; }
+.wrong-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 2px; scrollbar-width: none; }
+.wrong-chips::-webkit-scrollbar { display: none; }
+.wrong-chip { border: 1px solid var(--line); background: transparent; color: var(--text-3); border-radius: 999px; padding: 4px 10px; font-size: 11px; white-space: nowrap; }
+.wrong-chip.active { color: var(--accent); border-color: rgba(var(--accent-rgb), .5); background: rgba(var(--accent-rgb), .08); }
 .wrong-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
 .wrong-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .wrong-body b { font-size: 12px; color: var(--text); font-weight: 500; }
@@ -595,6 +607,8 @@ input[type=range]:focus-visible { outline-offset: 6px; }
 .wrong-modal-card { width: min(560px, 100%); max-height: 86dvh; overflow: auto; padding: 16px; }
 .wrong-modal-card .panel-head { margin-bottom: 6px; }
 @media (max-width: 900px) {
+  .concept-panel .panel-head { flex-wrap: wrap; gap: 8px; }
+  .wrong-tools { flex-wrap: wrap; justify-content: flex-end; }
   .wrong-row { flex-direction: column; align-items: stretch; gap: 8px; }
   .wrong-actions { justify-content: flex-end; }
   .wrong-modal { padding: 10px; }

@@ -1,23 +1,23 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.20.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.20.0';
-import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.20.0';
-import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.20.0';
-import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.20.0';
-import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.20.0';
-import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.20.0';
-import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.20.0';
-import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.20.0';
-import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.20.0';
-import { initNotesMap, renderNotesMap, notesProgressText } from './js/notes-map.js?v=0.20.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.20.0';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.20.0';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.20.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.20.0';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.20.0';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.20.0';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.20.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.20.0';
-import { resizeCanvas } from './js/canvas-util.js?v=0.20.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.21.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.21.0';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.21.0';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.21.0';
+import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.21.0';
+import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.21.0';
+import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.21.0';
+import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.21.0';
+import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.21.0';
+import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.21.0';
+import { initNotesMap, renderNotesMap, notesProgressText, mergeRemoteTouched } from './js/notes-map.js?v=0.21.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.21.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.21.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.21.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.21.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.21.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.21.0';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.21.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.21.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.21.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -400,18 +400,25 @@ function renderRecordPage() {
     : '<p style="color:var(--text-3);font-size:11px;margin:0">还没有答题记录。晶格、指数、傅里叶、衍射、声子、能带、公式实验台各页都有「预测挑战」——去任何一页做第一道预测。</p>';
 }
 // 错题本：最近一次答错的题，答对一次就移出
-const wrongState = { list: [], idx: 0 };
+const wrongState = { list: [], idx: 0, filter: '' };
 function renderWrongBook() {
   const host = $('#wrongHost'); if (!host) return;
   const wrong = getWrongQuestions();
-  $('#wrongCount').textContent = wrong.length ? `${wrong.length} 道待复习` : '没有错题';
+  const counts = new Map();
+  wrong.forEach(({ q }) => counts.set(q.concept, (counts.get(q.concept) || 0) + 1));
+  if (wrongState.filter && !counts.has(wrongState.filter)) wrongState.filter = '';
+  const shown = wrongState.filter ? wrong.filter(({ q }) => q.concept === wrongState.filter) : wrong;
+  $('#wrongCount').textContent = wrong.length ? `${wrong.length} 道待复习 · ${counts.size} 个概念` : '没有错题';
   $('#wrongStart').disabled = !wrong.length;
-  host.innerHTML = wrong.length
-    ? wrong.slice(0, 8).map(({ q }) => `<div class="wrong-row">
+  const chips = wrong.length && counts.size > 1
+    ? `<div class="wrong-chips"><button class="wrong-chip${wrongState.filter ? '' : ' active'}" data-wrong-filter="">全部 ${wrong.length}</button>${[...counts].map(([c, n]) => `<button class="wrong-chip${wrongState.filter === c ? ' active' : ''}" data-wrong-filter="${esc(c)}">${esc(c)} ${n}</button>`).join('')}</div>`
+    : '';
+  host.innerHTML = chips + (shown.length
+    ? shown.slice(0, 8).map(({ q }) => `<div class="wrong-row">
         <div class="wrong-body"><b>${esc(q.concept)}</b><span>${esc(q.prompt)}</span></div>
         <div class="wrong-actions"><button class="stage-action" data-wrong-review="${esc(q.qid)}">重做</button>${q.go ? `<button class="stage-action" data-wrong-go="${esc(q.go.act)}">去验证</button>` : ''}</div>
-      </div>`).join('') + (wrong.length > 8 ? `<p class="control-help" style="margin:10px 0 0">还有 ${wrong.length - 8} 道，开始重练会依次出现。</p>` : '')
-    : '<p class="control-help" style="margin:0">答错的题会自动收进这里；答对一次就移出。</p>';
+      </div>`).join('') + (shown.length > 8 ? `<p class="control-help" style="margin:10px 0 0">还有 ${shown.length - 8} 道，开始重练会依次出现。</p>` : '')
+    : `<p class="control-help" style="margin:0">${wrong.length ? '这个分类下没有错题了。' : '答错的题会自动收进这里；答对一次就移出。'}</p>`);
 }
 function closeWrongReview() {
   const modal = $('#wrongModal'); if (modal) modal.hidden = true;
@@ -433,7 +440,7 @@ function renderWrongQuestion() {
   });
 }
 function openWrongReview(qid) {
-  const all = getWrongQuestions();
+  const all = getWrongQuestions().filter((x) => !wrongState.filter || x.q.concept === wrongState.filter);
   if (!all.length) return;
   const start = Math.max(0, all.findIndex((x) => x.q.qid === qid));
   wrongState.list = all; wrongState.idx = start;
@@ -442,6 +449,8 @@ function openWrongReview(qid) {
 }
 $('#wrongStart')?.addEventListener('click', () => openWrongReview(null));
 $('#wrongHost')?.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-wrong-filter]');
+  if (f) { wrongState.filter = f.dataset.wrongFilter; renderWrongBook(); return; }
   const r = e.target.closest('[data-wrong-review]');
   if (r) { openWrongReview(r.dataset.wrongReview); return; }
   const g = e.target.closest('[data-wrong-go]');
@@ -478,6 +487,27 @@ $('#exportRecords')?.addEventListener('click', () => {
   a.download = `physics-lab-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click(); URL.revokeObjectURL(a.href);
   showToast('已导出学习记录备份');
+});
+$('#importRecords')?.addEventListener('click', () => $('#importFile')?.click());
+$('#importFile')?.addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const quiz = typeof data?.quiz === 'string' ? JSON.parse(data.quiz) : data?.quiz;
+    if (!quiz || typeof quiz !== 'object' || !quiz.latest) throw new Error('文件里没有答题记录');
+    mergeRemoteProgress(JSON.stringify({ quiz: JSON.stringify(quiz) }));
+    const notes = typeof data?.notesTouched === 'string' ? JSON.parse(data.notesTouched) : data?.notesTouched;
+    if (notes && typeof notes === 'object') mergeRemoteTouched(JSON.stringify(notes));
+    renderRecordPage();
+    renderOverviewProgress();
+    renderNotesMap();
+    showToast('备份已导入：答题记录与笔记动手记录已合并');
+  } catch (err) {
+    showToast('导入失败：' + (err && err.message ? err.message : '文件格式不对'), true);
+  } finally {
+    e.target.value = '';
+  }
 });
 
 const exp = {
@@ -730,6 +760,20 @@ function initMobileLab() {
       });
       bar.appendChild(b);
     });
+    // 抽屉顶部的小横条：向下滑或点一下都能收起
+    const bindGrab = (panel) => {
+      if (!panel || panel.querySelector(':scope > .sheet-grab')) return;
+      const g = document.createElement('div');
+      g.className = 'sheet-grab'; g.setAttribute('aria-hidden', 'true');
+      panel.prepend(g);
+      let startY = null;
+      g.addEventListener('pointerdown', (e) => { startY = e.clientY; try { g.setPointerCapture(e.pointerId); } catch { /* 合成事件没有活动指针 */ } });
+      g.addEventListener('pointermove', (e) => { if (startY == null) return; if (e.clientY - startY > 54) { startY = null; closeAll(); } });
+      const end = () => { startY = null; };
+      g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+      g.addEventListener('click', closeAll);
+    };
+    [params, readout, quiz].forEach(bindGrab);
     const full = s.querySelector('.canvas-expand');
     if (full) {
       const b = document.createElement('button');
