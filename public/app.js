@@ -1,24 +1,24 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.30.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.30.0';
-import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.30.0';
-import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.30.0';
-import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.30.0';
-import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.30.0';
-import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.30.0';
-import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.30.0';
-import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.30.0';
-import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.30.0';
-import { initNotesMap, renderNotesMap, notesProgressText, mergeRemoteTouched, allNotes, noteStatus } from './js/notes-map.js?v=0.30.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.30.0';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.30.0';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.30.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.30.0';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.30.0';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.30.0';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.30.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.30.0';
-import { initExam, renderExamPagePublic } from './js/exam.js?v=0.30.0';
-import { resizeCanvas } from './js/canvas-util.js?v=0.30.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.31.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.31.0';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.31.0';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.31.0';
+import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.31.0';
+import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.31.0';
+import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.31.0';
+import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.31.0';
+import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.31.0';
+import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.31.0';
+import { initNotesMap, renderNotesMap, notesProgressText, mergeRemoteTouched, allNotes, noteStatus } from './js/notes-map.js?v=0.31.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.31.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.31.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.31.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.31.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.31.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.31.0';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.31.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.31.0';
+import { initExam, renderExamPagePublic } from './js/exam.js?v=0.31.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.31.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -306,11 +306,83 @@ function goFT(act) {
 // 预测挑战抽屉：舞台右上按钮开合；「→ 去验证」先关抽屉再切模式，保证画布可见
 const quizDrawer = $('#quizDrawer');
 const quizToggle = $('#quizToggle');
+let applyPredictWindow = () => {};
 function setQuizDrawer(open) {
   quizDrawer?.classList.toggle('open', open);
   quizDrawer?.setAttribute('aria-hidden', String(!open));
   quizToggle?.setAttribute('aria-expanded', String(open));
+  if (open) applyPredictWindow();
 }
+// 预测挑战浮窗：可拖动/缩放，几何记在本机
+function initPredictWindow() {
+  const d = $('#quizDrawer');
+  if (!d) return;
+  const head = d.querySelector('.quiz-drawer-head');
+  if (!head) return;
+  const KEY = 'physics-space-predict-window';
+  const mobile = () => matchMedia('(max-width: 900px)').matches;
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+  const save = (g) => { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch { /* 静默 */ } };
+  const clamp = (g) => {
+    const minW = 320, minH = 360, pad = 8, bottom = mobile() ? 60 : 8;
+    g.w = Math.min(Math.max(minW, g.w), Math.max(minW, innerWidth - pad * 2));
+    g.h = Math.min(Math.max(minH, g.h), Math.max(minH, innerHeight - bottom - 8));
+    g.x = Math.min(Math.max(pad, g.x), Math.max(pad, innerWidth - g.w - pad));
+    g.y = Math.min(Math.max(8, g.y), Math.max(8, innerHeight - g.h - bottom));
+    return g;
+  };
+  const apply = (g) => {
+    d.style.left = g.x + 'px'; d.style.top = g.y + 'px';
+    d.style.width = g.w + 'px'; d.style.height = g.h + 'px';
+    d.style.right = 'auto'; d.style.bottom = 'auto';
+  };
+  let geo = read();
+  if (!geo) {
+    const m = mobile();
+    const w = m ? Math.min(innerWidth - 16, 420) : 400;
+    const h = m ? Math.min(Math.round(innerHeight * 0.6), 560) : 600;
+    geo = { x: innerWidth - w - 8, y: innerHeight - h - (m ? 60 : 12), w, h };
+  }
+  geo = clamp(geo);
+  applyPredictWindow = () => { geo = clamp(geo); apply(geo); };
+  apply(geo);
+  if (!d.querySelector('.quiz-resize')) {
+    const grip = document.createElement('div');
+    grip.className = 'quiz-resize'; grip.setAttribute('aria-hidden', 'true');
+    d.appendChild(grip);
+    let start = null;
+    grip.addEventListener('pointerdown', (e) => {
+      start = { x: e.clientX, y: e.clientY, g: { ...geo } };
+      try { grip.setPointerCapture(e.pointerId); } catch { /* 合成事件 */ }
+      e.preventDefault();
+    });
+    grip.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      geo.w = start.g.w + e.clientX - start.x;
+      geo.h = start.g.h + e.clientY - start.y;
+      geo = clamp(geo); apply(geo);
+    });
+    const end = () => { if (!start) return; start = null; save(geo); };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  }
+  let start = null;
+  head.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    start = { x: e.clientX, y: e.clientY, g: { ...geo } };
+    try { head.setPointerCapture(e.pointerId); } catch { /* 合成事件 */ }
+    e.preventDefault();
+  });
+  head.addEventListener('pointermove', (e) => {
+    if (!start) return;
+    geo.x = start.g.x + e.clientX - start.x;
+    geo.y = start.g.y + e.clientY - start.y;
+    geo = clamp(geo); apply(geo);
+  });
+  const end = () => { if (!start) return; start = null; save(geo); };
+  head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
+  window.addEventListener('resize', () => { geo = clamp(geo); apply(geo); });
+}
+initPredictWindow();
 quizToggle?.addEventListener('click', () => setQuizDrawer(!quizDrawer?.classList.contains('open')));
 $('#quizDrawerClose')?.addEventListener('click', () => setQuizDrawer(false));
 

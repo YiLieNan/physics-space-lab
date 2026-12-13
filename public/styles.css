@@ -140,6 +140,31 @@ button { color: inherit; cursor: pointer; }
 /* 关着时 visibility:hidden：抽屉里的控件不再留在 Tab 顺序里 */
 .quiz-drawer { position:absolute; top:0; right:0; bottom:0; width:min(380px, 46%); background:var(--surface-1); border-left:1px solid var(--line-strong); padding:18px; transform:translateX(105%); visibility:hidden; transition:transform .28s ease, visibility .28s; overflow-y:auto; z-index:5; box-shadow:-18px 0 40px rgba(0,0,0,.45); }
 .quiz-drawer.open { transform:translateX(0); visibility:visible; }
+/* 预测挑战改成浮窗（0.31.0）：可拖动、可缩放，不再贴着舞台右侧 */
+#quizDrawer {
+  position: fixed; top: auto; right: auto; bottom: auto; left: auto;
+  width: 400px; height: 600px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px);
+  z-index: 46; padding: 0; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface-1); border: 1px solid var(--line-strong);
+  border-radius: var(--r-l); box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+  transform: none; visibility: hidden; opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, visibility .18s;
+}
+#quizDrawer.open { transform: none; visibility: visible; opacity: 1; pointer-events: auto; }
+#quizDrawer .quiz-drawer-head {
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+  cursor: move; touch-action: none; user-select: none;
+}
+#quizDrawer .quiz-drawer-head::before {
+  content: "预测挑战"; font-size: 12px; font-weight: 500; color: var(--text); margin-right: auto;
+}
+#quizDrawer .quiz-drawer-head button { cursor: pointer; }
+#quizDrawer > p { padding: 0 16px; margin: 10px 0 0; }
+#quizDrawer > #latticeQuizHost { flex: 1; overflow: auto; padding: 0 16px 16px; }
+#quizDrawer > .quiz-resize { display: block; }
+@media (max-width: 900px) {
+  #quizDrawer { max-width: calc(100vw - 12px); max-height: calc(100dvh - 70px); }
+}
 .quiz-drawer-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
 .structure-facts.compact { margin-top:10px; padding:9px 11px; }
 .fact-grid { display:grid; grid-template-columns:1fr 1fr; gap:1px 12px; margin-top:5px; }
