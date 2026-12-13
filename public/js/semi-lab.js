@@ -6,14 +6,15 @@
 import {
   PI, TAU, CYAN, AMBER, BLUE, RED, PURPLE, INK, WHITE, DIM, clamp, trim, signed, pct, factRow, sci, pow10,
   background, txt, curve, frame, inside, linBox, lg, plot, xTicks, yTicks
-} from './plot-util.js?v=0.16.0';
-import { line, arrow, glowDot } from './draw3d.js?v=0.16.0';
-import { createLab } from './lab-kit.js?v=0.16.0';
-import { fillTwoBands, describeBands } from './band-model.js?v=0.16.0';
+} from './plot-util.js?v=0.17.0';
+import { line, arrow, glowDot } from './draw3d.js?v=0.17.0';
+import { createLab } from './lab-kit.js?v=0.17.0';
+import { addQuizRecord } from './quiz.js?v=0.17.0';
+import { fillTwoBands, describeBands } from './band-model.js?v=0.17.0';
 import {
   HC, KB, classifyResistivity, RESISTIVITY, thermalFactor, SEMI, GAPS, edgeWavelength, photonEnergy, absorbed, photonK, zoneK,
   wavelengthColor, rgbCss, tbMass, hydrogenEd, donorIonization
-} from './semi-model.js?v=0.16.0';
+} from './semi-model.js?v=0.17.0';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const st = {
@@ -22,7 +23,8 @@ const st = {
   ind: { mat: 'gaas', e: 1.6, phonon: true },
   em: { eg: 1.9, direct: true },
   ms: { mat: 'si', k: 0.3, race: 0 },
-  dope: { mat: 'si', dop: 0, T: 300, n: 16 }
+  dope: { mat: 'si', dop: 0, T: 300, n: 16 },
+  dv: { step: 0, solved: false, dirty: false, bad: null, explain: '', finished: false }
 };
 const colorName = (nm) => (nm < 410 ? '紫' : nm < 485 ? '蓝' : nm < 500 ? '青' : nm < 565 ? '绿' : nm < 590 ? '黄' : nm < 625 ? '橙' : '红');
 // 一小段波浪线，代表光子或声子
@@ -387,28 +389,144 @@ function drawDope(ctx) {
   txt(ctx, donor ? 'N 型：主要靠施主热激发到导带的电子导电' : 'P 型：主要靠受主在价带中留下的空穴导电', 50, 510, donor ? CYAN : AMBER, 13, 'left', 600);
 }
 
+// ---------- 推导闯关（有效质量） ----------
+// 群速度 v=(1/ħ)dE/dk；外力做功 dE/dt=F·v；对 v 求导并用准动量定理 ħ·dk/dt=F，
+// 得到 dv/dt=[(1/ħ²)d²E/dk²]F，于是 1/m*=(1/ħ²)d²E/dk²。
+const DERIVE = {
+  title: '有效质量：m* = ħ²/(d²E/dk²)',
+  qid: 'semi-derive-mass', concept: '有效质量推导',
+  lines: [
+    '波包的速度：v = (1/ħ)·dE/dk',
+    '外力做功：dE = F·v·dt → dE/dt = F·v',
+    '对 v 求时间导数：dv/dt = (1/ħ)·(d²E/dk²)·(dk/dt)',
+    '准动量定理：ħ·dk/dt = F',
+    '合并：dv/dt = [(1/ħ²)·d²E/dk²]·F → 1/m* = (1/ħ²)·d²E/dk²',
+    '带底曲率 > 0 → m* > 0；带顶曲率 < 0 → 空穴；拐点 m* → ∞'
+  ],
+  steps: [
+    { prompt: '把电子看成一个波包，它的群速度是：', options: [
+      { t: 'v = (1/ħ)·dE/dk', ok: true, why: '对。波包的群速度是色散关系对 k 的导数除以 ħ；能带越陡，电子跑得越快。' },
+      { t: 'v = dE/dk', why: '少了 1/ħ。ħk 才是准动量，群速度是 (1/ħ)∂E/∂k。' },
+      { t: 'v = ħk/m₀，和自由电子一样', why: '那是自由电子的速度。晶体里的 E(k) 不是抛物线，速度要由能带的斜率给。' }
+    ] },
+    { prompt: '外力 F 对电子做功，能量随时间的变化率是：', options: [
+      { t: 'dE/dt = F·v', ok: true, why: '对。dt 时间里位移 v·dt，做功 F·v·dt，所以 dE/dt = F·v。' },
+      { t: 'dE/dt = F', why: '这是量纲不对的写法：功率是力乘速度，不是力本身。' },
+      { t: 'dE/dt = F/k', why: '做功看的是位移，和 k 没有这种关系。' }
+    ] },
+    { prompt: '对 v = (1/ħ)dE/dk 求时间导数，链式法则给出：', options: [
+      { t: 'dv/dt = (1/ħ)·(d²E/dk²)·(dk/dt)', ok: true, why: '对。v 通过 k 随时间变化，先对 k 求导（二阶导），再乘 dk/dt。' },
+      { t: 'dv/dt = (1/ħ)·(dE/dk)', why: '这是 v 本身，不是它的时间导数；还要再对 k 求一次导并乘 dk/dt。' },
+      { t: 'dv/dt = (d²E/dk²)·(dk/dt)', why: '少了 1/ħ。' }
+    ] },
+    { prompt: '外力作用下，电子的准动量怎样随时间变？', options: [
+      { t: 'ħ·dk/dt = F', ok: true, why: '对。这就是准动量定理，形式和牛顿第二定律一样，只是动量换成 ħk。' },
+      { t: 'dk/dt = F/ħ²', why: '多除了一个 ħ：ħ·dk/dt = F，所以 dk/dt = F/ħ。' },
+      { t: 'k 不变，只有速度变', why: '外力正是通过改变 k 来改变状态的；k 不变就没有加速度。' }
+    ] },
+    { prompt: '把 dk/dt = F/ħ 代入 dv/dt 的表达式，得到：', options: [
+      { t: 'dv/dt = F·(1/ħ²)·d²E/dk²，所以 1/m* = (1/ħ²)·d²E/dk²', ok: true, why: '对。和牛顿第二定律 dv/dt = F/m 对比，曲率项就扮演了 1/m 的角色。' },
+      { t: 'm* = ħ²·d²E/dk²', why: '倒过来了：m* 是曲率的倒数（乘 ħ²），不是曲率本身。' },
+      { t: 'm* = F/(dv/dt)，不能再化简', why: '能化简：把 dv/dt 用 d²E/dk² 写出来，F 约掉，m* 只由能带的曲率决定。' }
+    ] },
+    { prompt: '带顶附近 d²E/dk² < 0，m* < 0。物理上怎么理解？', options: [
+      { t: '把少一个电子的满带当成带正电、正质量的空穴', ok: true, why: '对。负质量电子在电场里的行为和正质量正电荷的粒子一样；空穴图像让半导体里的输运计算变得直观。' },
+      { t: '电子真的变成了负质量，无法运动', why: 'm* < 0 只是能带曲率的写法；用空穴图像描述，运动完全正常。' },
+      { t: '电子的速度方向反了', why: '速度由 dE/dk 给，不因 m* 的符号而反；变的是加速度对外力的响应。' }
+    ] }
+  ]
+};
+function drawDerive(ctx) {
+  const d = st.dv, spec = DERIVE, last = spec.lines.length - 1;
+  const doneLine = d.finished ? last : d.solved ? Math.min(d.step, last) : d.step - 1;
+  background(ctx, `推导闯关 · ${spec.title}`);
+  for (let i = 0; i <= doneLine && i <= last; i += 1) {
+    const newest = i === doneLine;
+    txt(ctx, `${i + 1}.  ${spec.lines[i]}`, 44, 62 + i * 27, newest ? CYAN : INK, 14, 'left', newest ? 600 : 400);
+  }
+  if (doneLine < 0) txt(ctx, '第一步：在右边的三个选项里选一个，推对了就记在这里', 44, 62, DIM, 12);
+  // 下方：紧束缚带的曲率与有效质量的符号
+  const box = { x: 70, y: 250, w: 740, h: 160 }, B = linBox(box, -PI, PI, -2.5, 2.5);
+  txt(ctx, 'E(k) = −2t·cos ka：带底曲率为正，带顶曲率为负', box.x, box.y - 10, INK, 12, 'left', 600);
+  frame(ctx, box);
+  xTicks(ctx, box, B, [-PI, 0, PI], (v) => (v === 0 ? '0' : `${signed(v / PI, 0).replace('+', '')} π/a`));
+  plot(ctx, box, B, (q) => -2 * Math.cos(q), CYAN, 2.4);
+  // 带底与带顶各画一条贴合的抛物线
+  const par = (q, q0) => -2 * Math.cos(q0) + Math.cos(q0) * (q - q0) ** 2;
+  plot(ctx, box, B, (q) => par(q, 0), AMBER, 1.6, [6, 4]);
+  plot(ctx, box, B, (q) => par(q, PI), RED, 1.6, [6, 4]);
+  glowDot(ctx, { x: B.X(0), y: B.Y(-2) }, 6, WHITE, 'rgba(244,247,250,.3)');
+  glowDot(ctx, { x: B.X(PI), y: B.Y(2) }, 6, WHITE, 'rgba(244,247,250,.3)');
+  txt(ctx, '带底：m* > 0', B.X(0.35), B.Y(-2.1) + 18, AMBER, 12, 'left', 600);
+  txt(ctx, '带顶：m* < 0（空穴）', B.X(0.62), B.Y(2.3), RED, 12, 'left', 600);
+  txt(ctx, '琥珀/红色虚线：带底和带顶最贴合的抛物线', box.x, box.y + box.h + 44, DIM, 12);
+  if (d.finished) txt(ctx, `推完了${d.dirty ? '（中间选错过，记为待复习）' : '，一次都没选错'}。`, 44, 486, d.dirty ? AMBER : CYAN, 13, 'left', 600);
+}
+function updateDerivePanel() {
+  const d = st.dv, spec = DERIVE, step = spec.steps[d.step];
+  $('#smDeriveProgress').textContent = d.finished ? `${spec.lines.length} 步全部推完` : `第 ${d.step + 1} / ${spec.steps.length} 步`;
+  $('#smDerivePrompt').textContent = step.prompt;
+  // 正确选项的位置随步数轮换，避免「总选第一个」也能过
+  const rot = d.step % 3, order = [rot, (rot + 1) % 3, (rot + 2) % 3];
+  $('#smDeriveChoices').innerHTML = order.map((i) => {
+    const o = step.options[i], cls = d.bad === i ? 'bad' : d.solved && o.ok ? 'ok' : '', off = d.finished || d.solved || d.bad === i ? ' disabled' : '';
+    return `<button type="button" class="${cls}" data-sm-choice="${i}"${off}>${o.t}</button>`;
+  }).join('');
+  const next = $('#smDeriveNext');
+  next.classList.toggle('hidden', !d.solved || d.finished);
+  next.textContent = d.step >= spec.steps.length - 1 ? '收尾' : '下一步';
+  const ex = $('#smDeriveExplain');
+  ex.textContent = d.explain || (d.finished ? '' : '选一个答案。选错了会告诉你为什么，可以接着试。');
+  ex.classList.toggle('is-ok', d.solved); ex.classList.toggle('is-bad', !d.solved && !!d.explain);
+  const fin = $('#smDeriveDone');
+  fin.classList.toggle('hidden', !d.finished);
+  fin.classList.toggle('ok', d.finished && !d.dirty); fin.classList.toggle('bad', d.finished && d.dirty);
+  $('#smDeriveDoneText').textContent = d.finished ? `你把这条推导走了一遍${d.dirty ? '，中途有选错的地方，记为待复习' : '，一次都没有选错'}。` : '';
+}
+function deriveChoose(i) {
+  const d = st.dv, opt = DERIVE.steps[d.step]?.options[i];
+  if (!opt || d.solved || d.finished || d.bad === i) return;
+  if (opt.ok) { d.solved = true; d.explain = opt.why; } else { d.dirty = true; d.bad = i; d.explain = opt.why; }
+  kit.apply(true);
+}
+function deriveNext() {
+  const d = st.dv;
+  if (!d.solved || d.finished) return;
+  if (d.step >= DERIVE.steps.length - 1) { d.finished = true; addQuizRecord(DERIVE.qid, DERIVE.concept, !d.dirty); }
+  else d.step += 1;
+  d.solved = false; d.bad = null; d.explain = '';
+  kit.apply(true);
+}
+function deriveRestart() {
+  Object.assign(st.dv, { step: 0, solved: false, dirty: false, bad: null, explain: '', finished: false });
+  kit.apply(true);
+}
+
 // ---------- 总调度 ----------
-const MODES = { solid: drawSolid, absorb: drawAbsorb, indirect: drawIndirect, emit: drawEmit, mass: drawMass, dope: drawDope };
+const MODES = { solid: drawSolid, absorb: drawAbsorb, indirect: drawIndirect, emit: drawEmit, mass: drawMass, dope: drawDope, derive: drawDerive };
 const TITLES = {
   solid: ['能带结构与导电性 · 导体、绝缘体、半导体', '点一种材料，看两条带里各有多少电子；再拖动上面那条带改禁带、拖动温度看热激发。'],
   absorb: ['本征光吸收 · ħω ≥ E_g 才被吸收', '在光谱条上左右拖动光子的波长：比吸收限短的光被吸收，在导带里留下一个电子、价带里留下一个空穴。'],
   indirect: ['直接与间接带隙 · 光子出能量，声子出动量', '换材料、调光子能量。把「声子来帮忙」关掉，看间接带隙的电子卡在哪里。'],
   emit: ['复合发光 · 带隙决定 LED 的颜色', '拖动带隙，LED 换颜色；再关掉「直接带隙」，看发光为什么变弱。'],
   mass: ['有效质量 · 曲率决定质量', '在带底和带顶之间拖动 k，读出 m*；再选一种材料，点「同样的力推一下」。'],
-  dope: ['施主与受主 · N 型和 P 型', '换施主、受主杂质，再把温度从室温拉到很低：看杂质上的电子什么时候被冻住。']
+  dope: ['施主与受主 · N 型和 P 型', '换施主、受主杂质，再把温度从室温拉到很低：看杂质上的电子什么时候被冻住。'],
+  derive: ['推导闯关 · 有效质量自己推', '六步从群速度和准动量定理推出 1/m* = (1/ħ²)d²E/dk²，再看带底、带顶和拐点分别意味着什么。每一步三个选项。']
 };
-const NOTES_OF = { solid: ['c5-01', 'c5-02', 'c5-05'], absorb: ['c5-03'], indirect: ['c5-04'], emit: ['c5-06'], mass: ['c5-07'], dope: ['c5-08'] };
+const NOTES_OF = { solid: ['c5-01', 'c5-02', 'c5-05'], absorb: ['c5-03'], indirect: ['c5-04'], emit: ['c5-06'], mass: ['c5-07'], dope: ['c5-08'], derive: ['c5-07'] };
 const DEFAULTS = {
   solid: { preset: 'si', eg: 1.12, T: 300 }, abs: { mat: 'si', lg: 3 }, ind: { mat: 'gaas', e: 1.6, phonon: true }, em: { eg: 1.9, direct: true },
-  ms: { mat: 'si', k: 0.3, race: 0 }, dope: { mat: 'si', dop: 0, T: 300, n: 16 }
+  ms: { mat: 'si', k: 0.3, race: 0 }, dope: { mat: 'si', dop: 0, T: 300, n: 16 },
+  dv: { step: 0, solved: false, dirty: false, bad: null, explain: '', finished: false }
 };
-const ACT_MODE = { solid: 'solid', absorb: 'absorb', indirect: 'indirect', emit: 'emit', mass: 'mass', dope: 'dope' };
+const ACT_MODE = { solid: 'solid', absorb: 'absorb', indirect: 'indirect', emit: 'emit', mass: 'mass', dope: 'dope', derive: 'derive' };
 function overlayText(m) {
   if (m === 'solid') { const d = solidState(); return `${d.kind}　E_g = ${trim(d.eg, 2)} eV`; }
   if (m === 'absorb') { const a = absState(); return a.ok ? `吸收　ħω = ${trim(a.e, 2)} eV` : `不吸收　ħω = ${trim(a.e, 2)} eV`; }
   if (m === 'indirect') { const d = indState(); return d.ok ? '可以跃迁' : d.direct ? '能量不够' : '需要声子'; }
   if (m === 'emit') return `λ = ${trim(edgeWavelength(st.em.eg), 0)} nm`;
   if (m === 'mass') return `m* = ${massStr(st.ms.k)}`;
+  if (m === 'derive') return st.dv.finished ? '推完了' : `${Math.min(st.dv.step + 1, DERIVE.steps.length)} / ${DERIVE.steps.length} 步`;
   return `电离 ${pct(dopeState().frac, 1)}`;
 }
 function syncInputs() {
@@ -452,6 +570,8 @@ function updatePanels(mode) {
     $('#smMsFacts').innerHTML = factRow('k', `${trim(st.ms.k, 2)} π/a`) + factRow('m*（以 ħ²/(ta²) 计）', massStr(st.ms.k)) + factRow('曲率 d²E/dk²', Math.abs(Math.cos(st.ms.k * PI)) < 1e-6 ? '0（拐点）' : sci(1 / m))
       + (sel ? factRow(`${sel.name} 里的电子`, `m* = ${trim(sel.mc, 3)} m₀，迁移率 ${sel.un} cm²/(V·s)`) : factRow('真空里的自由电子', 'm* = m₀'));
     $('#smMsKOut').textContent = `${trim(st.ms.k, 2)} π/a　m* = ${massStr(st.ms.k)}`;
+  } else if (mode === 'derive') {
+    updateDerivePanel();
   } else if (mode === 'dope') {
     const d = dopeState();
     $('#smDopeFacts').innerHTML = factRow('晶体', d.m.name) + factRow('杂质', d.name) + factRow('型', d.donor ? '施主 → N 型（电子导电）' : '受主 → P 型（空穴导电）')
@@ -505,6 +625,10 @@ export function initSemiLab() {
   kit.bind('#smDoDop', (el) => { st.dope.dop = Number(el.value); }, 'change');
   kit.bind('#smDoT', (el) => { st.dope.T = Number(el.value); });
   kit.bind('#smDoN', (el) => { st.dope.n = Number(el.value); });
+  // 推导闯关
+  kit.q('#smDeriveChoices').addEventListener('click', (e) => { const b = e.target.closest('[data-sm-choice]'); if (b) deriveChoose(Number(b.dataset.smChoice)); });
+  kit.q('#smDeriveNext').addEventListener('click', deriveNext);
+  kit.q('#smDeriveRestart').addEventListener('click', deriveRestart);
 }
 
 // 「→ 去验证」动线：把页面调到题目对应的状态，返回要滚到的画布 id
@@ -529,6 +653,7 @@ export function goSemi(act) {
   else if (act === 'semi-emit') emit(1.9);
   else if (act === 'semi-emit-ir') emit(1.42); else if (act === 'semi-emit-indirect') emit(2.26, false);
   else if (act === 'semi-emit-blue') emit(2.76); else if (act === 'semi-emit-uv') emit(3.4);
+  else if (act === 'semi-derive') deriveRestart();
   else if (act === 'semi-mass') mass('si', 0.3);
   else if (act === 'semi-mass-inflection') mass('si', 0.5); else if (act === 'semi-mass-top') mass('si', 0.9);
   else if (act === 'semi-mass-gaas') mass('gaas', 0.2); else if (act === 'semi-mass-free') mass('free', 0.3);

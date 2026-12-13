@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.16.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.17.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -890,10 +890,14 @@
               <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="blFlField" /><span class="toggle-switch"></span><span>加上电场</span></label></div><p class="control-help">电场让所有电子的 k 一起挪。先在 100% 看看，再调到半满。</p></div>
               <div class="control-group"><label>三条带里各放多少电子（空 / 半满 / 全满）</label><div class="preset-row"><button class="stage-action" data-bl-band="0,0">带 1：空</button><button class="stage-action" data-bl-band="0,0.5">半满</button><button class="stage-action" data-bl-band="0,1">全满</button></div><div class="preset-row"><button class="stage-action" data-bl-band="1,0">带 2：空</button><button class="stage-action" data-bl-band="1,0.5">半满</button><button class="stage-action" data-bl-band="1,1">全满</button></div><div class="preset-row"><button class="stage-action" data-bl-band="2,0">带 3：空</button><button class="stage-action" data-bl-band="2,0.5">半满</button><button class="stage-action" data-bl-band="2,1">全满</button></div></div>
             </div>
+            <div data-bl-ctrl="derive" class="hidden">
+              <div class="control-group"><p class="control-help">每一步三个选项，选对了才出现「下一步」。中途选错会记成「待复习」，可以点下面重新开始。</p></div>
+              <div class="control-group preset-row"><button class="stage-action" id="blDeriveRestart">重新开始</button></div>
+            </div>
           </aside>
           <div class="stage-col panel">
             <div class="stage-top"><div><h3 id="blStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" data-jump="band">← 回看能带入门</button><button class="stage-action" id="blPause">❚❚ 暂停</button></div></div>
-            <div class="explore-tabs" role="group" aria-label="训练方式"><button data-bl-mode="approx" class="active" aria-pressed="true">三大近似</button><button data-bl-mode="bloch" aria-pressed="false">布洛赫定理</button><button data-bl-mode="judge" aria-pressed="false">布洛赫判定器</button><button data-bl-mode="nfe" aria-pressed="false">近自由电子</button><button data-bl-mode="tb" aria-pressed="false">紧束缚近似</button><button data-bl-mode="bridge" aria-pressed="false">两种近似</button><button data-bl-mode="dos" aria-pressed="false">态密度与费米面</button><button data-bl-mode="full" aria-pressed="false">满带不导电</button></div>
+            <div class="explore-tabs" role="group" aria-label="训练方式"><button data-bl-mode="approx" class="active" aria-pressed="true">三大近似</button><button data-bl-mode="bloch" aria-pressed="false">布洛赫定理</button><button data-bl-mode="judge" aria-pressed="false">布洛赫判定器</button><button data-bl-mode="nfe" aria-pressed="false">近自由电子</button><button data-bl-mode="tb" aria-pressed="false">紧束缚近似</button><button data-bl-mode="bridge" aria-pressed="false">两种近似</button><button data-bl-mode="dos" aria-pressed="false">态密度与费米面</button><button data-bl-mode="full" aria-pressed="false">满带不导电</button><button data-bl-mode="derive" aria-pressed="false">推导闯关</button></div>
             <div class="stage-body">
               <div class="canvas-col">
                 <div class="canvas-wrap three-d-canvas-wrap"><canvas id="blochCanvas" width="880" height="520" tabindex="0" role="img" aria-label="能带理论模型：三大近似、布洛赫定理、布洛赫判定器、近自由电子、紧束缚近似、两种近似、态密度与费米面、满带不导电"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="blOverlay"></span></div></div>
@@ -948,6 +952,15 @@
                   <div class="insight-divider"></div>
                   <p class="control-help">外电场不能改变电子在满带中的分布，所以满带中的电子不起导电作用；导带里没填满，电子能进到同一能带中更高的能级，才有导电作用。</p>
                 </div>
+                <div class="mode-panel hidden" data-bl-panel="derive">
+                  <div class="mode-head"><h4>自己推一遍</h4></div>
+                  <p class="control-help" id="blDeriveProgress"></p>
+                  <p class="derive-prompt" id="blDerivePrompt"></p>
+                  <div class="derive-choices" id="blDeriveChoices"></div>
+                  <div class="preset-row derive-next"><button class="stage-action hidden" id="blDeriveNext">下一步</button></div>
+                  <p class="control-help derive-explain" id="blDeriveExplain"></p>
+                  <div class="verdict ok hidden" id="blDeriveDone"><b>推完了</b><p id="blDeriveDoneText"></p></div>
+                </div>
               </aside>
             </div>
           </div>
@@ -989,10 +1002,14 @@
               <div class="control-group"><div class="range-label"><label for="smDoT">温度 T</label><output id="smDoTOut"></output></div><input type="range" id="smDoT" min="30" max="600" step="1" value="300" /><p class="control-help">拉到很低：杂质上的电子会被「冻住」。</p></div>
               <div class="control-group"><div class="range-label"><label for="smDoN">杂质浓度 N_d</label><output id="smDoNOut"></output></div><input type="range" id="smDoN" min="14" max="19" step="0.05" value="16" /></div>
             </div>
+            <div data-sm-ctrl="derive" class="hidden">
+              <div class="control-group"><p class="control-help">每一步三个选项，选对了才出现「下一步」。中途选错会记成「待复习」，可以点下面重新开始。</p></div>
+              <div class="control-group preset-row"><button class="stage-action" id="smDeriveRestart">重新开始</button></div>
+            </div>
           </aside>
           <div class="stage-col panel">
             <div class="stage-top"><div><h3 id="smStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="smPause">❚❚ 暂停</button></div></div>
-            <div class="explore-tabs" role="group" aria-label="训练方式"><button data-sm-mode="solid" class="active" aria-pressed="true">导体·绝缘体·半导体</button><button data-sm-mode="absorb" aria-pressed="false">本征光吸收</button><button data-sm-mode="indirect" aria-pressed="false">直接与间接带隙</button><button data-sm-mode="emit" aria-pressed="false">复合发光</button><button data-sm-mode="mass" aria-pressed="false">有效质量</button><button data-sm-mode="dope" aria-pressed="false">施主与受主</button></div>
+            <div class="explore-tabs" role="group" aria-label="训练方式"><button data-sm-mode="solid" class="active" aria-pressed="true">导体·绝缘体·半导体</button><button data-sm-mode="absorb" aria-pressed="false">本征光吸收</button><button data-sm-mode="indirect" aria-pressed="false">直接与间接带隙</button><button data-sm-mode="emit" aria-pressed="false">复合发光</button><button data-sm-mode="mass" aria-pressed="false">有效质量</button><button data-sm-mode="dope" aria-pressed="false">施主与受主</button><button data-sm-mode="derive" aria-pressed="false">推导闯关</button></div>
             <div class="stage-body">
               <div class="canvas-col">
                 <div class="canvas-wrap three-d-canvas-wrap"><canvas id="semiCanvas" width="880" height="520" tabindex="0" role="img" aria-label="半导体模型：导体绝缘体与半导体、本征光吸收、直接与间接带隙、复合发光、有效质量、施主与受主"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="smOverlay"></span></div></div>
@@ -1034,6 +1051,15 @@
                   <div id="smDopeFacts"></div>
                   <div class="insight-divider"></div>
                   <p class="control-help">施主杂质在带隙中提供带电子的能级，略低于导带底，靠它热激发到导带的电子导电，形成 N 型半导体；受主提供空的能级，价带电子被激发上去、留下空穴，形成 P 型半导体。</p>
+                </div>
+                <div class="mode-panel hidden" data-sm-panel="derive">
+                  <div class="mode-head"><h4>自己推一遍</h4></div>
+                  <p class="control-help" id="smDeriveProgress"></p>
+                  <p class="derive-prompt" id="smDerivePrompt"></p>
+                  <div class="derive-choices" id="smDeriveChoices"></div>
+                  <div class="preset-row derive-next"><button class="stage-action hidden" id="smDeriveNext">下一步</button></div>
+                  <p class="control-help derive-explain" id="smDeriveExplain"></p>
+                  <div class="verdict ok hidden" id="smDeriveDone"><b>推完了</b><p id="smDeriveDoneText"></p></div>
                 </div>
               </aside>
             </div>
@@ -1169,7 +1195,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.16.0"></script>
+  <script type="module" src="/app.js?v=0.17.0"></script>
 </body>
 </html>
 

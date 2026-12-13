@@ -1515,7 +1515,9 @@ export const QUESTIONS = {
         { label: '两个能带之间的间隔', correct: false, explain: '那是禁带。' },
         { label: '只有金属才有的能带', correct: false, explain: '半导体受激发后空带里进了电子，也成了导带。' }
       ]
-    }
+    },
+    // 占位：近自由电子禁带的推导在能带理论页内进行，答题记录挂在这个 qid 上
+    { qid: 'bloch-derive-nfe', concept: '近自由电子推导', type: 'inmodule', prompt: '推导闯关：近自由电子的禁带' }
   ],
 
   semi: [
@@ -1893,7 +1895,9 @@ export const QUESTIONS = {
         { label: '杂质会从晶体里跑出去', correct: false, explain: '杂质原子还在，只是电子没被激发。' },
         { label: '没有任何变化', correct: false, explain: '电离比例强烈依赖温度。' }
       ]
-    }
+    },
+    // 占位：有效质量的推导在半导体页内进行，答题记录挂在这个 qid 上
+    { qid: 'semi-derive-mass', concept: '有效质量推导', type: 'inmodule', prompt: '推导闯关：有效质量' }
   ],
   cell: [
     {

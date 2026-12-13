@@ -7,13 +7,14 @@
 import {
   W, H, PI, TAU, CYAN, AMBER, BLUE, RED, PURPLE, INK, WHITE, DIM, AX, TICK, clamp, trim, signed, pct, factRow, sci, kPi,
   background, txt, curve, frame, inside, linBox, logBox, lg, plot, xTicks, yTicks, marker, niceMax, tri, tag, chip
-} from './plot-util.js?v=0.16.0';
-import { line, arrow, glowDot, createCamera } from './draw3d.js?v=0.16.0';
-import { createLab } from './lab-kit.js?v=0.16.0';
+} from './plot-util.js?v=0.17.0';
+import { line, arrow, glowDot, createCamera } from './draw3d.js?v=0.17.0';
+import { createLab } from './lab-kit.js?v=0.17.0';
+import { addQuizRecord } from './quiz.js?v=0.17.0';
 import {
   CANDIDATES, blochResidual, solveBlochK, planeWaves, zoneGap, lowestBand, chainLevels, maxSpacing, scBand, disorderChain, chainEnergies,
   histogramOf, chainDOS, chainHistogramTB, scEnergies, fractionBelow, meanVelocity, fillSlots, describeBands
-} from './band-model.js?v=0.16.0';
+} from './band-model.js?v=0.17.0';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const st = {
@@ -24,7 +25,8 @@ const st = {
   tb: { n: 5, k: [0.6, 0.3, 0], J: 1 },
   br: { lg: -0.7 },
   dos: { dim: '3d', ef: 0, win: 0.2 },
-  fl: { fill: 1, field: false, delta: 0, bands: [1, 0.5, 0] }
+  fl: { fill: 1, field: false, delta: 0, bands: [1, 0.5, 0] },
+  dv: { step: 0, solved: false, dirty: false, bad: null, explain: '', finished: false }
 };
 const N_LIST = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 30, 40, 60, 80, 120, 200];
 const cplxText = (c, s) => `${trim(c, 2)} ${s < -1e-9 ? '−' : '+'} ${trim(Math.abs(s), 2)}i`;
@@ -538,10 +540,120 @@ function drawFull(ctx) {
   txt(ctx, desc.conducts ? '结论：有没填满的带 → 能导电' : '结论：没有未满的带 → 不导电', 600, 318, desc.conducts ? AMBER : INK, 13, 'left', 600);
 }
 
+// ---------- 推导闯关（近自由电子的禁带） ----------
+// 周期势只留最低一项 V(x)=2V₁cos(2πx/a)；区边界 k=π/a 处 e^(iπx/a) 与 e^(−iπx/a) 简并，
+// 两个态被 V₁ 耦合，本征值 E⁰±|V₁|，禁带 2|V₁|；两个驻波的电荷密度一个堆在离子上、一个堆在离子之间。
+const DERIVE = {
+  title: '近自由电子近似：区边界的禁带',
+  qid: 'bloch-derive-nfe', concept: '近自由电子推导',
+  lines: [
+    '弱周期势只留最低一项：V(x) = 2V₁·cos(2πx/a)',
+    '自由电子：E⁰(k) = ħ²k²/2m，ψ = e^(ikx)',
+    '区边界 k = π/a：e^(iπx/a) 与 e^(−iπx/a) 能量相同（简并）',
+    '两个态被 V₁ 耦合：2×2 矩阵，对角 E⁰、非对角 V₁',
+    '本征值 E± = E⁰ ± |V₁| → 禁带 E_g = 2|V₁|',
+    '每个 k = nπ/a 处都张开 2|Vₙ|：V₂ 在 2π/a 处张开 2|V₂|'
+  ],
+  steps: [
+    { prompt: '把弱周期势写成傅里叶级数，先只留最低的一项。它长什么样？', options: [
+      { t: 'V(x) = 2V₁·cos(2πx/a)', ok: true, why: '对。2V₁cos(2πx/a) = V₁e^(i2πx/a) + V₁e^(−i2πx/a)：两个平面波分量，正好在区边界把 k 与 k − 2π/a 连起来。' },
+      { t: 'V(x) = V₀，一个常数', why: '常数项只是把能量整体挪一挪，不会在区边界张开禁带。禁带来自有波矢的周期分量。' },
+      { t: 'V(x) = 2V₁·cos(4πx/a)', why: '这是第二个分量 V₂，它在 k = 2π/a 处起作用。区边界的第一个禁带由 2π/a 的分量（V₁）负责。' }
+    ] },
+    { prompt: '自由电子 E⁰(k) = ħ²k²/2m。在 k = π/a 处，哪个态与它能量相同（简并）？', options: [
+      { t: 'k = −π/a', ok: true, why: '对。两个态的 |k| 相同，能量一样；它们相差一个倒格矢 2π/a，正是周期势能把它们连起来的原因。' },
+      { t: 'k = 0', why: 'k = 0 的能量是 0，除非 k = π/a 时能量也是 0，否则不简并。' },
+      { t: 'k = π/2a', why: '能量只由 |k| 决定，π/2a 与 π/a 的 |k| 不同，能量不同。' }
+    ] },
+    { prompt: '把这两个态当基，2×2 矩阵的非对角元（耦合强度）是：', options: [
+      { t: 'V₁', ok: true, why: '对。V₁e^(i2πx/a) 把 k 变成 k − 2π/a，V₁e^(−i2πx/a) 把 k 变成 k + 2π/a；矩阵元就是 V₁。' },
+      { t: '0，两个平面波正交', why: '没有周期势时确实为 0；正是周期势的这一项让它们不再正交，简并才被解除。' },
+      { t: '2V₁', why: '2V₁ 是 V(x) 的振幅；写成指数形式后每个分量是 V₁，矩阵元是 V₁。禁带宽度才是 2|V₁|。' }
+    ] },
+    { prompt: '解这个 2×2 矩阵，两个本征值是：', options: [
+      { t: 'E± = E⁰ ± |V₁|', ok: true, why: '对。简并微扰：对角元相同、非对角元 V₁，本征值就往两边各挪 |V₁|。' },
+      { t: 'E± = E⁰ ± 2|V₁|', why: '2|V₁| 是两个本征值之差（禁带宽度），单个能级只挪 |V₁|。' },
+      { t: 'E± = E⁰，简并没有解除', why: '有非对角耦合时简并一定解除；只有 V₁ = 0 才不劈裂。' }
+    ] },
+    { prompt: '两个本征态是驻波 cos(πx/a) 和 sin(πx/a)。哪一个能量更低？', options: [
+      { t: 'cos(πx/a)：电荷密度 cos² 堆在离子上，⟨V⟩ < 0', ok: true, why: '对。离子处在势的谷底，电荷堆在离子上能量低；sin² 的电荷堆在离子之间，能量高。这就是禁带里两条边差开的原因。' },
+      { t: 'sin(πx/a)：电荷堆在离子之间', why: '反了。离子在 x = 0, a, 2a…，cos² 在这些位置最大；sin² 在离子之间最大，能量更高。' },
+      { t: '两个驻波能量一样', why: '如果能量一样就不会有禁带。周期势对两种电荷分布的平均值不同，能量才劈开。' }
+    ] },
+    { prompt: '周期势还有第二项 V₂cos(4πx/a)。它会在哪里张开多大的禁带？', options: [
+      { t: 'k = 2π/a 处张开 2|V₂|', ok: true, why: '对。一般规律：k = nπ/a 处张开 2|Vₙ|。第一个禁带 2|V₁| 在 π/a，第二个 2|V₂| 在 2π/a。' },
+      { t: 'k = π/a 处张开 2|V₂|', why: '2π/a 的分量耦合的是相差 2π/a 的态，对应的边界是 k = π/a。V₂ 是 4π/a 的分量，边界在 2π/a。' },
+      { t: '不会张开禁带', why: '任何非零的周期分量都会在对应边界张开禁带，只是强弱不同。' }
+    ] }
+  ]
+};
+function drawDerive(ctx) {
+  const d = st.dv, spec = DERIVE, last = spec.lines.length - 1;
+  const doneLine = d.finished ? last : d.solved ? Math.min(d.step, last) : d.step - 1;
+  background(ctx, `推导闯关 · ${spec.title}`);
+  for (let i = 0; i <= doneLine && i <= last; i += 1) {
+    const newest = i === doneLine;
+    txt(ctx, `${i + 1}.  ${spec.lines[i]}`, 44, 62 + i * 27, newest ? CYAN : INK, 14, 'left', newest ? 600 : 400);
+  }
+  if (doneLine < 0) txt(ctx, '第一步：在右边的三个选项里选一个，推对了就记在这里', 44, 62, DIM, 12);
+  // 下方：势能与两种驻波的电荷密度（为什么禁带会张开）
+  const box = { x: 60, y: 250, w: 760, h: 160 }, B = linBox(box, 0, 2, -1.6, 1.6);
+  txt(ctx, '周期势 V(x) 与区边界两个驻波的电荷密度', box.x, box.y - 10, INK, 12, 'left', 600);
+  frame(ctx, box);
+  xTicks(ctx, box, B, [0, 0.5, 1, 1.5, 2], (v) => `${v}a`);
+  curve(ctx, box.x, box.x + box.w, (x) => B.Y(0.85 * Math.cos(TAU * (x - box.x) / box.w)), 'rgba(196,211,223,.55)', 1.4, [5, 4]);
+  curve(ctx, box.x, box.x + box.w, (x) => B.Y(0.9 * Math.cos(TAU * (x - box.x) / box.w) ** 2 - 0.1), CYAN, 2.2);
+  curve(ctx, box.x, box.x + box.w, (x) => B.Y(-0.1 - 0.9 * Math.sin(TAU * (x - box.x) / box.w) ** 2), AMBER, 2.2);
+  [0, 1, 2].forEach((i) => glowDot(ctx, { x: B.X(i), y: B.Y(-0.85) }, 5, WHITE, 'rgba(244,247,250,.2)'));
+  txt(ctx, '白点：离子（势的谷底）', box.x, box.y + box.h + 44, DIM, 12);
+  txt(ctx, '青：cos² 堆在离子上，能量低', box.x + 220, box.y + box.h + 44, CYAN, 12);
+  txt(ctx, '琥珀：sin² 堆在离子之间，能量高', box.x + 470, box.y + box.h + 44, AMBER, 12);
+  if (d.finished) txt(ctx, `推完了${d.dirty ? '（中间选错过，记为待复习）' : '，一次都没选错'}。`, 44, 486, d.dirty ? AMBER : CYAN, 13, 'left', 600);
+}
+function updateDerivePanel() {
+  const d = st.dv, spec = DERIVE, step = spec.steps[d.step];
+  $('#blDeriveProgress').textContent = d.finished ? `${spec.lines.length} 步全部推完` : `第 ${d.step + 1} / ${spec.steps.length} 步`;
+  $('#blDerivePrompt').textContent = step.prompt;
+  // 正确选项的位置随步数轮换，避免「总选第一个」也能过
+  const rot = d.step % 3, order = [rot, (rot + 1) % 3, (rot + 2) % 3];
+  $('#blDeriveChoices').innerHTML = order.map((i) => {
+    const o = step.options[i], cls = d.bad === i ? 'bad' : d.solved && o.ok ? 'ok' : '', off = d.finished || d.solved || d.bad === i ? ' disabled' : '';
+    return `<button type="button" class="${cls}" data-bl-choice="${i}"${off}>${o.t}</button>`;
+  }).join('');
+  const next = $('#blDeriveNext');
+  next.classList.toggle('hidden', !d.solved || d.finished);
+  next.textContent = d.step >= spec.steps.length - 1 ? '收尾' : '下一步';
+  const ex = $('#blDeriveExplain');
+  ex.textContent = d.explain || (d.finished ? '' : '选一个答案。选错了会告诉你为什么，可以接着试。');
+  ex.classList.toggle('is-ok', d.solved); ex.classList.toggle('is-bad', !d.solved && !!d.explain);
+  const fin = $('#blDeriveDone');
+  fin.classList.toggle('hidden', !d.finished);
+  fin.classList.toggle('ok', d.finished && !d.dirty); fin.classList.toggle('bad', d.finished && d.dirty);
+  $('#blDeriveDoneText').textContent = d.finished ? `你把这条推导走了一遍${d.dirty ? '，中途有选错的地方，记为待复习' : '，一次都没有选错'}。` : '';
+}
+function deriveChoose(i) {
+  const d = st.dv, opt = DERIVE.steps[d.step]?.options[i];
+  if (!opt || d.solved || d.finished || d.bad === i) return;
+  if (opt.ok) { d.solved = true; d.explain = opt.why; } else { d.dirty = true; d.bad = i; d.explain = opt.why; }
+  kit.apply(true);
+}
+function deriveNext() {
+  const d = st.dv;
+  if (!d.solved || d.finished) return;
+  if (d.step >= DERIVE.steps.length - 1) { d.finished = true; addQuizRecord(DERIVE.qid, DERIVE.concept, !d.dirty); }
+  else d.step += 1;
+  d.solved = false; d.bad = null; d.explain = '';
+  kit.apply(true);
+}
+function deriveRestart() {
+  Object.assign(st.dv, { step: 0, solved: false, dirty: false, bad: null, explain: '', finished: false });
+  kit.apply(true);
+}
+
 // ---------- 总调度 ----------
 // 平均速度：数值上是 10⁻¹⁷ 这种舍入误差时直接写 0
 const velStr = (x, d) => (Math.abs(x) < 1e-9 ? '0' : signed(x, d));
-const MODES = { approx: drawApprox, bloch: drawBloch, judge: drawJudge, nfe: drawNfe, tb: drawTb, bridge: drawBridge, dos: drawDos, full: drawFull };
+const MODES = { approx: drawApprox, bloch: drawBloch, judge: drawJudge, nfe: drawNfe, tb: drawTb, bridge: drawBridge, dos: drawDos, full: drawFull, derive: drawDerive };
 const TITLES = {
   approx: ['三大近似 · 从 10²³ 个粒子到一个电子', '打开右边三道闸门，看左上的图怎么一步步变简单。再把右边原子排列的乱度调大：能带并没有消失。'],
   bloch: ['布洛赫定理 · ψ(x + a) = e^(ika)ψ(x)', '拖动圆上的相位点，或者换一个周期函数 u(x)。看相邻两个原胞的对应点：波函数只差一个相位，几率完全相同。'],
@@ -550,12 +662,14 @@ const TITLES = {
   tb: ['紧束缚近似 · N 条能级摊成一个带', '把原子数从 1 拉到 200，能级越来越密。右边是简立方 s 带：拖动琥珀点，读出 Γ、X、R 三点的能量。'],
   bridge: ['两种近似 · 同一个周期势的强弱两端', '左右拖动 V₁：势很浅时电子几乎是自由的，势很深时电子被锁在原子周围。两种近似各管一段。'],
   dos: ['能态密度与费米面 · 费米能级填到哪里', '在左边的直方图上左右拖动费米能级 E_F：右边 k 空间里被点亮的范围跟着变。琥珀窗口读出 N(E) = ΔZ/ΔE。'],
-  full: ['满带不导电 · 电场挪不动一整条带', '先把填充拉到 100% 再加电场：平均速度一直是 0。调到半满再试。下方点按钮给三条带放电子，看它们各叫什么。']
+  full: ['满带不导电 · 电场挪不动一整条带', '先把填充拉到 100% 再加电场：平均速度一直是 0。调到半满再试。下方点按钮给三条带放电子，看它们各叫什么。'],
+  derive: ['推导闯关 · 近自由电子的禁带自己推', '六步推出区边界为什么张开 2|V₁| 的禁带：傅里叶分量、简并、2×2 矩阵、驻波电荷密度。每一步三个选项，选对了才往下走。']
 };
-const NOTES_OF = { approx: ['c4-01'], bloch: ['c4-02'], judge: ['c4-03'], nfe: ['c4-04'], tb: ['c4-05'], bridge: ['c4-06'], dos: ['c4-07'], full: ['c4-08', 'c4-09'] };
+const NOTES_OF = { approx: ['c4-01'], bloch: ['c4-02'], judge: ['c4-03'], nfe: ['c4-04'], tb: ['c4-05'], bridge: ['c4-06'], dos: ['c4-07'], full: ['c4-08', 'c4-09'], derive: ['c4-04'] };
 const DEFAULTS = {
   ap: { adiabatic: false, mean: false, periodic: false, delta: 0 }, bl: { k: 0.6, u: 'weak' }, jd: { id: 'sin', k: 1, revealed: false, found: false },
-  nfe: { v1: 0.4, v2: 0, k: 2.6 }, tb: { n: 5, k: [0.6, 0.3, 0], J: 1 }, br: { lg: -0.7 }, dos: { dim: '3d', ef: 0, win: 0.2 }, fl: { fill: 1, field: false, delta: 0, bands: [1, 0.5, 0] }
+  nfe: { v1: 0.4, v2: 0, k: 2.6 }, tb: { n: 5, k: [0.6, 0.3, 0], J: 1 }, br: { lg: -0.7 }, dos: { dim: '3d', ef: 0, win: 0.2 }, fl: { fill: 1, field: false, delta: 0, bands: [1, 0.5, 0] },
+  dv: { step: 0, solved: false, dirty: false, bad: null, explain: '', finished: false }
 };
 function overlayText(m) {
   if (m === 'approx') return [st.ap.adiabatic, st.ap.mean, st.ap.periodic].filter(Boolean).length + ' / 3 道闸门';
@@ -565,6 +679,7 @@ function overlayText(m) {
   if (m === 'tb') return `E = ${signed(scBand(st.tb.k[0] * PI, st.tb.k[1] * PI, st.tb.k[2] * PI, st.tb.J), 2)} J₁`;
   if (m === 'bridge') return `带宽 ÷ 禁带 = ${sci(lowestBand([10 ** st.br.lg], 8).width / zoneGap([10 ** st.br.lg], 8), 2)}`;
   if (m === 'dos') return `E_F = ${signed(st.dos.ef, 2).replace('+', '')}`;
+  if (m === 'derive') return st.dv.finished ? '推完了' : `${Math.min(st.dv.step + 1, DERIVE.steps.length)} / ${DERIVE.steps.length} 步`;
   return `平均速度 ${velStr(meanVelocity(fillSlots(FL_NSLOT, st.fl.fill), st.fl.delta) * 2, 2)}`;
 }
 // 控件始终跟着状态走：从「→ 去验证」跳过来时控件也要同步
@@ -618,6 +733,8 @@ function updatePanels(mode) {
     $('#blDsFacts').innerHTML = factRow('费米能级 E_F', `${signed(D.ef, 2).replace('+', '')}（以 ${three ? 'J₁' : 't'} 计）`) + factRow('E_F 以下的态', `${pct(fill, 1)}，每个原胞 ${trim(2 * fill, 2)} 个电子`)
       + factRow('总态数', `${total.toLocaleString('en-US')} 个（k 网格 ${three ? '40³' : '400'}）`) + factRow(three ? '3D 带底' : '1D 带边', three ? 'N(E) ∝ √(E − E底)' : 'N(E) = 1/(π√(4t² − E²)) 发散');
     $('#blDsEfOut').textContent = signed(D.ef, 2).replace('+', ''); $('#blDsWinOut').textContent = trim(D.win, 2);
+  } else if (mode === 'derive') {
+    updateDerivePanel();
   } else if (mode === 'full') {
     const F = st.fl, occ = fillSlots(FL_NSLOT, F.fill), desc = describeBands(FL_BANDS.map((b, i) => ({ ...b, fill: F.bands[i] })));
     $('#blFlFacts').innerHTML = factRow('占据的态', `${occ.reduce((a, b) => a + b, 0)} / ${FL_NSLOT}`) + factRow('平均速度（以 2t/ħ 计）', velStr(meanVelocity(occ, F.delta) * 2, 3))
@@ -627,7 +744,7 @@ function updatePanels(mode) {
     $$('#blochView [data-bl-band]').forEach((b) => { const [i, f] = b.dataset.blBand.split(',').map(Number); b.classList.toggle('active', Math.abs(st.fl.bands[i] - f) < 1e-6); });
   }
 }
-const ACT_MODE = { approx: 'approx', 'approx-all': 'approx', 'approx-amorphous': 'approx', theorem: 'bloch', 'theorem-plane': 'bloch', judge: 'judge', 'judge-icos': 'judge', 'judge-sum': 'judge', 'judge-mix': 'judge', 'judge-cos32': 'judge', nfe: 'nfe', 'nfe-strong': 'nfe', 'nfe-v2': 'nfe', tb: 'tb', 'tb-many': 'tb', 'tb-gamma': 'tb', 'tb-x': 'tb', 'tb-r': 'tb', bridge: 'bridge', 'bridge-strong': 'bridge', dos: 'dos', 'dos-1d': 'dos', 'dos-low': 'dos', full: 'full', 'full-half': 'full', 'full-field': 'full', names: 'full', 'names-semi': 'full' };
+const ACT_MODE = { approx: 'approx', derive: 'derive', 'approx-all': 'approx', 'approx-amorphous': 'approx', theorem: 'bloch', 'theorem-plane': 'bloch', judge: 'judge', 'judge-icos': 'judge', 'judge-sum': 'judge', 'judge-mix': 'judge', 'judge-cos32': 'judge', nfe: 'nfe', 'nfe-strong': 'nfe', 'nfe-v2': 'nfe', tb: 'tb', 'tb-many': 'tb', 'tb-gamma': 'tb', 'tb-x': 'tb', 'tb-r': 'tb', bridge: 'bridge', 'bridge-strong': 'bridge', dos: 'dos', 'dos-1d': 'dos', 'dos-low': 'dos', full: 'full', 'full-half': 'full', 'full-field': 'full', names: 'full', 'names-semi': 'full' };
 let kit = null;
 export function setBlochMode(mode) { if (kit) kit.setMode(mode); }
 export function refreshBlochLayout() { if (kit) kit.refresh(); }
@@ -688,6 +805,10 @@ export function initBlochLab() {
   kit.bind('#blFlFill', (el) => { st.fl.fill = Number(el.value); });
   kit.bind('#blFlField', (el) => { st.fl.field = el.checked; }, 'change');
   kit.bindBtn('#blochView [data-bl-band]', (b) => { const [i, f] = b.dataset.blBand.split(',').map(Number); st.fl.bands[i] = f; });
+  // 推导闯关
+  kit.q('#blDeriveChoices').addEventListener('click', (e) => { const b = e.target.closest('[data-bl-choice]'); if (b) deriveChoose(Number(b.dataset.blChoice)); });
+  kit.q('#blDeriveNext').addEventListener('click', deriveNext);
+  kit.q('#blDeriveRestart').addEventListener('click', deriveRestart);
 }
 
 // 「→ 去验证」动线：把页面调到题目对应的状态，返回要滚到的画布 id
@@ -709,6 +830,7 @@ export function goBloch(act) {
   else if (act === 'bloch-tb-r') Object.assign(st.tb, { k: [1, 1, 1] });
   else if (act === 'bloch-bridge') Object.assign(st.br, { lg: -0.7 });
   else if (act === 'bloch-bridge-strong') Object.assign(st.br, { lg: 1.7 });
+  else if (act === 'bloch-derive') { deriveRestart(); }
   else if (act === 'bloch-dos') Object.assign(st.dos, { dim: '3d', ef: 0 });
   else if (act === 'bloch-dos-1d') Object.assign(st.dos, { dim: '1d', ef: 0.5 });
   else if (act === 'bloch-dos-low') Object.assign(st.dos, { dim: '3d', ef: -4.5 });
