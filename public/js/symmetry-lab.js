@@ -1,11 +1,11 @@
 // symmetry-lab.js —— 立方体对称操作收集（笔记第一章 p10）。
 // 选一条轴、转一个角度：立方体转完能不能和原来完全重合？重合的就是对称操作，转动共 24 个；
 // 再勾上中心反演，还有 24 个。判定、归类、清单全部由 bond-model.js 计算，这里只负责画和收集。
-import { v, mul, unit } from './crystal-model.js?v=0.24.0';
-import { resizeCanvas } from './canvas-util.js?v=0.24.0';
-import { createCamera, attachOrbit, polygon, line, arrow, label, glowDot } from './draw3d.js?v=0.24.0';
-import { rotationMatrix, cubeOp, cubeOpList, CUBE_AXES, CUBE_DECOYS, CUBE_CLASSES, axisLabel } from './bond-model.js?v=0.24.0';
-import { labTouch } from './notes-map.js?v=0.24.0';
+import { v, mul, unit } from './crystal-model.js?v=0.25.0';
+import { resizeCanvas } from './canvas-util.js?v=0.25.0';
+import { createCamera, attachOrbit, polygon, line, arrow, label, glowDot } from './draw3d.js?v=0.25.0';
+import { rotationMatrix, cubeOp, cubeOpList, CUBE_AXES, CUBE_DECOYS, CUBE_CLASSES, axisLabel } from './bond-model.js?v=0.25.0';
+import { labTouch } from './notes-map.js?v=0.25.0';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];

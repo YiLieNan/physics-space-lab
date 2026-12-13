@@ -640,3 +640,22 @@ input[type=range]:focus-visible { outline-offset: 6px; }
 @media (max-width: 1180px) { .guide-grid { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .guide-map-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .guide-map-grid { grid-template-columns: 1fr; } }
+
+
+/* ---------- 5 分钟导览浮卡（0.25.0） ---------- */
+.tour-card {
+  position: fixed; left: 16px; bottom: 16px; z-index: 44;
+  width: min(330px, calc(100vw - 32px)); padding: 12px 14px;
+  background: var(--surface-1); border: 1px solid var(--line-strong);
+  border-radius: var(--r-m); box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+}
+.tour-card[hidden] { display: none; }
+#newbieBar.tour-hidden { display: none !important; }
+.tour-card-head { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-3); }
+.tour-card-head b { margin-left: auto; color: var(--accent); font-weight: 500; }
+.tour-card p { font-size: 12px; color: var(--text); line-height: 1.65; margin: 8px 0 10px; }
+.tour-card-actions { display: flex; gap: 8px; }
+.canvas-full-open .tour-card { display: none; }
+@media (max-width: 900px) {
+  .tour-card { left: 8px; right: 8px; bottom: calc(62px + env(safe-area-inset-bottom)); width: auto; }
+}

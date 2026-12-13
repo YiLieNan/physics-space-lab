@@ -5,8 +5,8 @@
 // 双原子链：声学支与光学支，两种原子各自动多少；3n 支：数一数原胞里的原子，再数支数；
 // 简谐近似：势阱底部换成抛物线，能级 (n+½)ħω；推导闯关：把两条色散关系一步一步推出来。
 // 所有数值由 latt-model.js 计算。
-import { resizeCanvas } from './canvas-util.js?v=0.24.0';
-import { line, arrow, glowDot } from './draw3d.js?v=0.24.0';
+import { resizeCanvas } from './canvas-util.js?v=0.25.0';
+import { line, arrow, glowDot } from './draw3d.js?v=0.25.0';
 import {
   monoOmega, monoLimits, aliasPair, bornKarman, ringCloses,
   diatomicOmega, diatomicLimits, diatomicMode,
@@ -15,10 +15,10 @@ import {
   MORSE, morseU, harmonicBeta, harmonicU, turningPoints, harmonicTurning, levelEnergy,
   reciprocalCell, bzVolume, HUANG, NACL, lstPredictLO, reducedMass, huangSummary, opticalDirect, ionicPolarization, depolarizationField,
   chainQMax, chainG, chainPhonon, PROBES, probeEnergy, probeWavevector, bestScatter, reachableFraction
-} from './latt-model.js?v=0.24.0';
-import { primitiveVectors, cellVolume } from './crystal-model.js?v=0.24.0';
-import { addQuizRecord } from './quiz.js?v=0.24.0';
-import { labTouch } from './notes-map.js?v=0.24.0';
+} from './latt-model.js?v=0.25.0';
+import { primitiveVectors, cellVolume } from './crystal-model.js?v=0.25.0';
+import { addQuizRecord } from './quiz.js?v=0.25.0';
+import { labTouch } from './notes-map.js?v=0.25.0';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];

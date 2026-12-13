@@ -3,15 +3,15 @@
 // 02 套构：把三种离子晶体拆成两套子格，数配位数；03 马德隆常数：亲手把 ±q/r 一层层加出来；
 // 04 结合能：库仑项 + 排斥项 = 势阱；05 键的方向：金刚石的四面体与金属的密堆积；
 // 06 负电性：周期表上的 x = 0.18(I + A)。所有数值由 bond-model.js 计算。
-import { v, add, sub, mul, unit, norm, cross, dot, crystals, nearestShell } from './crystal-model.js?v=0.24.0';
-import { resizeCanvas } from './canvas-util.js?v=0.24.0';
-import { createCamera, attachOrbit, polygon, polyhedron, line, arrow, label, glowDot } from './draw3d.js?v=0.24.0';
+import { v, add, sub, mul, unit, norm, cross, dot, crystals, nearestShell } from './crystal-model.js?v=0.25.0';
+import { resizeCanvas } from './canvas-util.js?v=0.25.0';
+import { createCamera, attachOrbit, polygon, polyhedron, line, arrow, label, glowDot } from './draw3d.js?v=0.25.0';
 import {
   pairPotential, stepPair, wallRadius, convertEnergy, IONIC_TYPES, ION_NAMES, ionBlock, madelungShells, madelungCubes, madelungEwald,
   sublattices, diamondBonds, ELEMENT_TABLE, trendExceptions, ionicCohesion
-} from './bond-model.js?v=0.24.0';
-import { addQuizRecord } from './quiz.js?v=0.24.0';
-import { labTouch } from './notes-map.js?v=0.24.0';
+} from './bond-model.js?v=0.25.0';
+import { addQuizRecord } from './quiz.js?v=0.25.0';
+import { labTouch } from './notes-map.js?v=0.25.0';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];

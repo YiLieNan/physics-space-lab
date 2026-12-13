@@ -1,6 +1,6 @@
 // thermal-model.js —— 声子统计、模式密度、热容、热传导、热膨胀的纯数学层（笔记第三章 p22–23、p30–33）。
 // 不碰 DOM，全部可被 tests/ 直接断言。单位：k_B = ħ = 1，温度与频率用同一套能量单位。
-import { monoOmega, diatomicOmega, bornKarman } from './latt-model.js?v=0.24.0';
+import { monoOmega, diatomicOmega, bornKarman } from './latt-model.js?v=0.25.0';
 
 const PI = Math.PI;
 

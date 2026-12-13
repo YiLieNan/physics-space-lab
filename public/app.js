@@ -1,23 +1,23 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.24.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.24.0';
-import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.24.0';
-import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.24.0';
-import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.24.0';
-import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.24.0';
-import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.24.0';
-import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.24.0';
-import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.24.0';
-import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.24.0';
-import { initNotesMap, renderNotesMap, notesProgressText, mergeRemoteTouched, allNotes, noteStatus } from './js/notes-map.js?v=0.24.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.24.0';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.24.0';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.24.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.24.0';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.24.0';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.24.0';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.24.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.24.0';
-import { resizeCanvas } from './js/canvas-util.js?v=0.24.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.25.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.25.0';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.25.0';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.25.0';
+import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.25.0';
+import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.25.0';
+import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.25.0';
+import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.25.0';
+import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.25.0';
+import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.25.0';
+import { initNotesMap, renderNotesMap, notesProgressText, mergeRemoteTouched, allNotes, noteStatus } from './js/notes-map.js?v=0.25.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.25.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.25.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.25.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.25.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.25.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.25.0';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.25.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.25.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.25.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -81,6 +81,7 @@ function goTo(viewName) {
   if (viewName === 'record') renderRecordPage();
   if (viewName === 'overview') { renderOverviewProgress(); renderTodayChallenge(); }
   if (viewName === 'guide') renderGuidePage();
+  renderTourCard();
   window.__aiContext = buildAIContext();
   // 只让当前可见的模块运行动画：隐藏画布的后台重绘会吃满主线程
   setFTActive(viewName === 'ft'); // 傅里叶第二幕动画门控（离开页面即停扫）
@@ -119,7 +120,7 @@ function closeHelp() {
 }
 $('#helpClose')?.addEventListener('click', closeHelp);
 $('#helpBrowse')?.addEventListener('click', closeHelp);
-$('#helpStart')?.addEventListener('click', () => { closeHelp(); goTo('lattice'); });
+$('#helpStart')?.addEventListener('click', () => { closeHelp(); startTour(); });
 helpOverlay?.addEventListener('click', (e) => { if (e.target === helpOverlay) closeHelp(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && helpOverlay && !helpOverlay.classList.contains('hidden')) closeHelp(); });
 window.addEventListener('keydown', (e) => {
@@ -580,15 +581,16 @@ function routeGo(act) {
 // 笔记对照页：登记表、动手状态与「测一测」面板（依赖上面的 views / goTo / routeGo）
 initNotesMap({ views, goTo, routeGo });
 
-// ---------- 学习指南：入门路线、章节路线、错题复习、页面地图 ----------
+// ---------- 学习指南：5 分钟导览、章节路线、错题复习、页面地图 ----------
 const VISIT_KEY = 'physics-space-visited';
+const TOUR_KEY = 'physics-space-tour-v1';
 const GUIDE_TOUR = [
-  ['lattice', '晶格与倒格子', '拖动旋转，切换 SC / BCC / FCC，看三种立方结构'],
-  ['cell', '原胞手术台', '换基矢，数一数原胞里到底有几个格点'],
-  ['miller', '晶向与晶面', '拖截距，读出密勒指数'],
-  ['ft', '倒格子与傅里叶', '三幕看完：波 → 缠绕 → 倒格子'],
-  ['notes', '笔记对照', '对照你的笔记，看现在学到哪一章'],
-  ['record', '学习记录', '答几道题，看掌握度和错题本']
+  ['lattice', '晶格与倒格子', '拖动旋转，切换 SC / BCC / FCC，看三种立方结构', '拖动旋转一次，或者切换一种结构'],
+  ['cell', '原胞手术台', '换基矢，数一数原胞里到底有几个格点', '换一次基矢，看格点数怎么变'],
+  ['miller', '晶向与晶面', '拖截距，读出密勒指数', '拖一次截距滑块，读出一个密勒指数'],
+  ['ft', '倒格子与傅里叶', '三幕看完：波 → 缠绕 → 倒格子', '点「下一幕」，把三幕看完'],
+  ['notes', '笔记对照', '对照你的笔记，看现在学到哪一章', '找到你正在学的那一章，点一个「去动手」'],
+  ['record', '学习记录', '答几道题，看掌握度和错题本', '答一道题，看看掌握度和错题本']
 ];
 const PAGE_MAP = [
   ['overview', '首页总览', '路线入口和今日挑战'],
@@ -621,13 +623,71 @@ function markVisited(viewName) {
   m[viewName] = Date.now();
   try { localStorage.setItem(VISIT_KEY, JSON.stringify(m)); } catch { /* 隐私模式静默 */ }
 }
+function loadTour() {
+  let t = null;
+  try { t = JSON.parse(localStorage.getItem(TOUR_KEY) || 'null'); } catch { t = null; }
+  const done = Array.isArray(t && t.done) ? t.done.map(Boolean) : [];
+  while (done.length < GUIDE_TOUR.length) done.push(false);
+  return { active: !!(t && t.active), step: Math.min(Math.max(0, Number(t && t.step) || 0), GUIDE_TOUR.length - 1), done };
+}
+function saveTour(t) { try { localStorage.setItem(TOUR_KEY, JSON.stringify(t)); } catch { /* 静默 */ } }
+function renderTourCard() {
+  const card = $('#tourCard');
+  if (!card) return;
+  const t = loadTour();
+  if (!t.active || currentView === 'guide') { card.hidden = true; $('#newbieBar')?.classList.remove('tour-hidden'); return; }
+  const step = GUIDE_TOUR[t.step];
+  $('#newbieBar')?.classList.add('tour-hidden');
+  card.hidden = false;
+  $('#tourStepLabel').textContent = `${t.step + 1} / ${GUIDE_TOUR.length}`;
+  if (currentView !== step[0]) {
+    $('#tourTaskText').textContent = `下一站：${step[1]}。你现在在别的页面，点「回到这一站」。`;
+    $('#tourNextStop').textContent = '回到这一站';
+  } else {
+    $('#tourTaskText').textContent = `${step[3]}${t.done[t.step] ? '（已完成，可以下一站）' : ''}`;
+    $('#tourNextStop').textContent = t.step === GUIDE_TOUR.length - 1 ? '完成导览' : '下一站';
+  }
+}
+function startTour() {
+  const t = loadTour();
+  t.active = true;
+  const first = t.done.findIndex((d) => !d);
+  t.step = first < 0 ? 0 : first;
+  saveTour(t);
+  goTo(GUIDE_TOUR[t.step][0]);
+  renderTourCard();
+}
+function tourAdvance() {
+  const t = loadTour();
+  if (!t.active) return;
+  const step = GUIDE_TOUR[t.step];
+  if (currentView !== step[0]) { goTo(step[0]); return; }
+  if (t.step >= GUIDE_TOUR.length - 1) {
+    t.active = false; saveTour(t); renderTourCard();
+    showToast('5 分钟导览走完了；接下来可以按「跟着课程」继续');
+    goTo('record');
+    return;
+  }
+  t.step += 1; saveTour(t);
+  goTo(GUIDE_TOUR[t.step][0]);
+  renderTourCard();
+}
+function markTourAction() {
+  const t = loadTour();
+  if (!t.active) return;
+  const step = GUIDE_TOUR[t.step];
+  if (!step || currentView !== step[0] || t.done[t.step]) return;
+  t.done[t.step] = true;
+  saveTour(t);
+  renderTourCard();
+  if (currentView === 'guide') renderGuidePage();
+}
 function renderGuidePage() {
-  const visits = loadVisits();
-  const done = GUIDE_TOUR.filter(([v]) => visits[v]).length;
-  $('#guideTourCount').textContent = `已走 ${done} / ${GUIDE_TOUR.length}`;
-  $('#guideTourSteps').innerHTML = GUIDE_TOUR.map(([v, title, hint], i) => `<li class="guide-step${visits[v] ? ' done' : ''}" data-guide-view="${v}"><span class="guide-mark">${visits[v] ? '✓' : i + 1}</span><div><b>${esc(title)}</b><span>${esc(hint)}</span></div></li>`).join('');
-  const next = GUIDE_TOUR.find(([v]) => !visits[v]);
-  $('#guideTourNext').textContent = next ? `继续：${next[1]}` : '去学习记录';
+  const t = loadTour();
+  const done = t.done.filter(Boolean).length;
+  $('#guideTourCount').textContent = `已完成 ${done} / ${GUIDE_TOUR.length}`;
+  $('#guideTourSteps').innerHTML = GUIDE_TOUR.map(([v, title, hint], i) => `<li class="guide-step${t.done[i] ? ' done' : ''}" data-guide-index="${i}"><span class="guide-mark">${t.done[i] ? '✓' : i + 1}</span><div><b>${esc(title)}</b><span>${esc(hint)}</span></div></li>`).join('');
+  $('#guideTourNext').textContent = t.active ? '继续导览' : done === 0 ? '开始 5 分钟导览' : done === GUIDE_TOUR.length ? '再走一遍' : '继续导览';
   // 章节路线：按笔记章节聚合，继续按钮直接跳到第一个没掌握的知识点的实验
   const chapters = [];
   for (const n of allNotes()) {
@@ -643,18 +703,33 @@ function renderGuidePage() {
   }).join('');
   const wrong = getWrongQuestions();
   $('#guideWrongText').textContent = wrong.length ? `有 ${wrong.length} 道错题待复习，已经按概念分好组。` : '还没有错题；答错的题会自动收进错题本。';
-  $('#guideMapHost').innerHTML = PAGE_MAP.map(([v, t, d]) => `<button class="guide-page" data-guide-view="${v}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('');
+  $('#guideMapHost').innerHTML = PAGE_MAP.map(([v, t2, d]) => `<button class="guide-page" data-guide-view="${v}"><b>${esc(t2)}</b><span>${esc(d)}</span></button>`).join('');
 }
 $('#guideTourNext')?.addEventListener('click', () => {
-  const visits = loadVisits(), next = GUIDE_TOUR.find(([v]) => !visits[v]);
-  goTo(next ? next[0] : 'record');
+  const t = loadTour();
+  if (!t.active) startTour(); else goTo(GUIDE_TOUR[t.step][0]);
 });
 $('#guideTourReset')?.addEventListener('click', () => {
-  const m = loadVisits(); GUIDE_TOUR.forEach(([v]) => delete m[v]);
-  try { localStorage.setItem(VISIT_KEY, JSON.stringify(m)); } catch { /* 静默 */ }
-  renderGuidePage();
+  saveTour({ active: false, step: 0, done: GUIDE_TOUR.map(() => false) });
+  renderTourCard(); renderGuidePage();
 });
-$('#guideTourSteps')?.addEventListener('click', (e) => { const b = e.target.closest('[data-guide-view]'); if (b) goTo(b.dataset.guideView); });
+$('#guideTourSteps')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-guide-index]'); if (!b) return;
+  const t = loadTour(); t.active = true; t.step = Number(b.dataset.guideIndex); saveTour(t);
+  goTo(GUIDE_TOUR[t.step][0]);
+});
+$('#tourNextStop')?.addEventListener('click', tourAdvance);
+$('#tourExit')?.addEventListener('click', () => { const t = loadTour(); t.active = false; saveTour(t); renderTourCard(); });
+// 真正的「动手」才算完成：拖画布、改控件、点模式页签、答题、笔记去动手
+document.addEventListener('pointerup', (e) => { if (e.target.closest('canvas')) markTourAction(); });
+document.addEventListener('change', (e) => { if (e.target.closest('.control-rail, .control-panel, .ft-stage, .stage-col, .mode-rail')) markTourAction(); });
+document.addEventListener('input', (e) => { if (e.target.closest('.control-rail, .control-panel, .ft-stage, .stage-col, .mode-rail')) markTourAction(); });
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.tour-card, #guideView, .nav-item, .topbar, .ai-drawer, .quiz-drawer, .sync-drawer, .help-overlay')) return;
+  if (e.target.closest('.explore-tabs button, .stage-action, .ft-dot, .quiz-block button, [data-note-go], [data-wrong-review]')) markTourAction();
+});
+window.addEventListener('notes-touch', markTourAction);
+window.addEventListener('quiz-answer', markTourAction);
 $('#guideChapters')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-guide-view]'); if (!b) return;
   goTo(b.dataset.guideView);
