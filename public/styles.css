@@ -614,3 +614,29 @@ input[type=range]:focus-visible { outline-offset: 6px; }
   .wrong-modal { padding: 10px; }
   .wrong-modal-card { max-height: 90dvh; }
 }
+
+
+/* ---------- 学习指南（0.23.0） ---------- */
+.guide-grid { display: grid; grid-template-columns: 1.05fr 1fr .85fr; gap: 14px; margin-top: 14px; }
+.guide-card { padding: 16px; }
+.guide-steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.guide-step { display: flex; gap: 9px; align-items: flex-start; padding: 6px; border-radius: var(--r-s); cursor: pointer; }
+.guide-step:hover { background: var(--surface-2); }
+.guide-step.done { opacity: .72; }
+.guide-mark { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; font-size: 10px; color: var(--text-3); flex: 0 0 auto; }
+.guide-step.done .guide-mark { color: var(--accent); border-color: rgba(var(--accent-rgb), .5); }
+.guide-step b { display: block; font-size: 12px; color: var(--text); font-weight: 500; }
+.guide-step span { font-size: 11px; color: var(--text-3); line-height: 1.5; }
+.guide-chapter { padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.guide-chapter-top { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-3); margin-bottom: 6px; }
+.guide-chapter-top b { font-size: 12px; color: var(--text); font-weight: 500; }
+.guide-chapter .stage-action { margin-top: 8px; }
+.guide-map { margin-top: 14px; padding: 16px; }
+.guide-map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; }
+.guide-page { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--r-s); background: transparent; color: var(--text-2); }
+.guide-page:hover { border-color: rgba(var(--accent-rgb), .4); background: var(--surface-2); }
+.guide-page b { font-size: 12px; font-weight: 500; color: var(--text); }
+.guide-page span { font-size: 10.5px; color: var(--text-3); line-height: 1.5; }
+@media (max-width: 1180px) { .guide-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .guide-map-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .guide-map-grid { grid-template-columns: 1fr; } }

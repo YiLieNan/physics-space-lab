@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.22.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.23.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -21,6 +21,7 @@
       <div class="sidebar-label">学习空间</div>
       <nav class="nav-list" aria-label="主导航">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span><span>首页总览</span></button>
+        <button class="nav-item" data-view="guide"><span class="nav-icon">◎</span><span>学习指南</span></button>
         <button class="nav-item" data-view="lattice"><span class="nav-icon">◈</span><span>晶格与倒格子</span></button>
         <button class="nav-item" data-view="cell"><span class="nav-icon">▤</span><span>原胞手术台</span></button>
         <button class="nav-item" data-view="miller"><span class="nav-icon">⌖</span><span>晶向与晶面</span></button>
@@ -87,6 +88,11 @@
           <span class="progress-note" id="progressNote">概念掌握加载中…</span>
         </div>
         <div class="learning-grid">
+          <button class="path-card" data-jump="guide">
+            <div class="path-status planned">推荐</div>
+            <h3>学习指南</h3><p>不知道从哪开始：5 分钟入门、章节路线、错题复习</p>
+            <div class="path-footer"><span>3 条路线</span><span class="arrow">→</span></div>
+          </button>
           <button class="path-card featured" data-jump="lattice">
             <div class="path-status" id="pathStatusLattice">正在学习</div>
             <h3>晶格与倒格子</h3><p>理解真实空间和倒空间之间的对应关系</p>
@@ -179,6 +185,26 @@
         </div>
       </section>
 
+      <section class="page-section hidden" id="guideView">
+        <div class="section-intro compact-intro slim"><div><h1>学习指南</h1></div><p class="intro-line">三条路线：第一次用先走 5 分钟入门；跟着课就按笔记章节；做错题就来复习。</p><div class="model-chip">推荐顺序</div></div>
+        <div class="guide-grid">
+          <section class="panel guide-card">
+            <div class="panel-head"><div><h3>第一次用 · 5 分钟入门</h3></div><span class="challenge-state" id="guideTourCount"></span></div>
+            <ol class="guide-steps" id="guideTourSteps"></ol>
+            <div class="preset-row" style="margin-top:10px"><button class="stage-action" id="guideTourNext">继续</button><button class="reset-button" id="guideTourReset">重新走</button></div>
+          </section>
+          <section class="panel guide-card">
+            <div class="panel-head"><div><h3>跟着课程 · 按笔记章节</h3></div></div>
+            <div id="guideChapters"></div>
+          </section>
+          <section class="panel guide-card">
+            <div class="panel-head"><div><h3>复习 · 错题本</h3></div></div>
+            <p class="control-help" id="guideWrongText"></p>
+            <button class="stage-action" id="guideWrongGo">去错题本</button>
+          </section>
+        </div>
+        <section class="panel guide-map"><div class="panel-head"><div><h3>全部页面</h3></div></div><div id="guideMapHost" class="guide-map-grid"></div></section>
+      </section>
       <section class="page-section hidden" id="notesView">
         <div class="section-intro compact-intro slim"><div><h1>笔记对照</h1></div><p class="intro-line">课堂笔记里的每个知识点都登记在这里：先去实验里动手，再回来测一测。动过手、答对题，状态才会亮。</p><div class="model-chip">60 个知识点 · 5 章</div></div>
         <div class="notes-stats panel" id="notesStats"></div>
@@ -1218,7 +1244,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.22.0"></script>
+  <script type="module" src="/app.js?v=0.23.0"></script>
 </body>
 </html>
 
