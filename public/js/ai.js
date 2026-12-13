@@ -6,9 +6,11 @@ const $ = (selector) => document.querySelector(selector);
 const CONFIG_KEY = 'physics-space-ai';
 
 const PRESETS = {
-  zhipu: { name: '智谱 GLM', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash' },
-  deepseek: { name: 'DeepSeek', baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat' },
-  openrouter: { name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini' },
+  zhipu: { name: '智谱 GLM', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-5.4' },
+  deepseek: { name: 'DeepSeek', baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash' },
+  qwen: { name: '通义千问', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen3.8-flash' },
+  kimi: { name: 'Kimi', baseUrl: 'https://api.moonshot.cn/v1', model: 'kimi-k3.1-pro' },
+  openrouter: { name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'google/gemma-4-31b-it:free' },
   custom: { name: '自定义 / 本地代理', baseUrl: '', model: '' }
 };
 
@@ -76,8 +78,6 @@ function renderConfigState() {
   try {
     const c = getAIConfig();
     const configured = aiConfigured();
-    const shown = $('#aiConfigShown');
-    if (shown) shown.checked = configured ? !!$('#aiConfigShown')?.checked : true;
     const set = (id, v) => { const e = $(id); if (e) e.value = v; };
     set('#aiPreset', c.preset || 'zhipu');
     set('#aiBaseUrl', c.baseUrl || PRESETS.zhipu.baseUrl);
@@ -85,11 +85,16 @@ function renderConfigState() {
     set('#aiKey', c.key || '');
     const status = $('#aiStatus');
     if (status) {
-      status.textContent = configured ? `已连接：${c.model}` : '未配置。填入任意 OpenAI 兼容接口即可开启学伴（密钥只保存在本机浏览器）。';
-      status.style.color = configured ? 'var(--cyan)' : 'var(--amber)';
+      status.textContent = configured ? '' : '未配置。填入任意 OpenAI 兼容接口即可开启学伴（密钥只保存在本机浏览器）。';
+      status.style.color = 'var(--amber)';
     }
     const box = $('#aiConfigBox');
-    if (box) box.hidden = configured && !$('#aiConfigShown')?.checked;
+    if (box) {
+      if (!configured) box.open = true;
+      else if (!box.dataset.init) { box.open = false; box.dataset.init = '1'; }
+    }
+    const hint = $('#aiConfigHint');
+    if (hint) { hint.textContent = configured ? `已连接 · ${c.model}` : '未配置'; hint.classList.toggle('ok', configured); }
   } catch { /* 配置区渲染失败不阻断启动 */ }
 }
 
@@ -107,7 +112,7 @@ async function send() {
   const input = $('#aiInput');
   const text = (input.value || '').trim();
   if (!text) return;
-  if (!aiConfigured()) { renderConfigState(); $('#aiConfigShown').checked = true; $('#aiConfigBox').hidden = false; }
+  if (!aiConfigured()) { renderConfigState(); const box = $('#aiConfigBox'); if (box) box.open = true; $('#aiKey')?.focus(); }
   input.value = '';
   renderMsg('user', text);
   history.push({ role: 'user', content: text });
@@ -225,15 +230,13 @@ export function initAIPanel() {
       key: $('#aiKey').value.trim()
     });
     renderConfigState();
+    const box = $('#aiConfigBox'); if (box) box.open = false;
   });
-  $('#aiConfigToggle')?.addEventListener('click', () => {
-    $('#aiConfigShown').checked = !$('#aiConfigShown').checked;
-    renderConfigState();
-  });
+  $('#aiConfigBox')?.addEventListener('toggle', (e) => { e.currentTarget.dataset.init = '1'; });
   $('#aiSend').addEventListener('click', send);
   $('#aiInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
   $('#aiClose')?.addEventListener('click', closeAIPanel);
-  $('#aiSettingsBtn')?.addEventListener('click', () => { $('#aiConfigShown').checked = true; renderConfigState(); });
+  $('#aiSettingsBtn')?.addEventListener('click', () => { const box = $('#aiConfigBox'); if (!box) return; box.open = !box.open; if (box.open) { box.scrollIntoView({ block: 'nearest' }); $('#aiPreset')?.focus(); } });
   renderConfigState();
   initAIWindow();
 }

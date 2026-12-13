@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.26.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.27.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -1170,15 +1170,18 @@
               <button class="stage-action" id="aiClose" aria-label="关闭 AI 学伴">✕</button>
             </div>
           </div>
-          <input type="checkbox" id="aiConfigShown" hidden />
-          <div id="aiConfigBox" class="ai-config" hidden>
-            <div class="control-group"><label for="aiPreset">服务商预设</label><select id="aiPreset"><option value="zhipu">智谱 GLM</option><option value="deepseek">DeepSeek</option><option value="openrouter">OpenRouter</option><option value="custom">自定义 / 本地代理</option></select></div>
+          <details id="aiConfigBox" class="ai-config">
+            <summary><span>服务器设置</span><span class="ai-config-state" id="aiConfigHint"></span></summary>
+            <div class="ai-config-body">
+            <div class="control-group"><label for="aiPreset">服务商预设</label><select id="aiPreset"><option value="zhipu">智谱 GLM</option><option value="deepseek">DeepSeek</option><option value="qwen">通义千问</option><option value="kimi">Kimi</option><option value="openrouter">OpenRouter</option><option value="custom">自定义 / 本地代理</option></select></div>
+            <p class="control-help">问答优先：DeepSeek Flash（便宜、1M 上下文）、GLM-5.4（中文强）、Qwen3.8-Flash（快）；长文用 Kimi K3。</p>
             <div class="control-group"><label for="aiBaseUrl">接口地址 Base URL</label><input id="aiBaseUrl" type="text" placeholder="https://…/v1" /></div>
-            <div class="control-group"><label for="aiModel">模型名</label><input id="aiModel" type="text" placeholder="glm-4-flash" /></div>
+            <div class="control-group"><label for="aiModel">模型名</label><input id="aiModel" type="text" placeholder="deepseek-flash" /></div>
             <div class="control-group"><label for="aiKey">API Key（只存本机浏览器）</label><input id="aiKey" type="password" placeholder="粘贴你的密钥" /></div>
             <button class="button primary" id="aiConfigSave" style="width:100%;margin-top:6px">保存配置</button>
-            <p class="control-help">兼容任意 OpenAI 格式接口。若控制台出现 CORS 报错，说明该服务商不允许浏览器直连——换用 OpenRouter 或自建代理即可。红线：AI 只负责讲解与出题，数值计算永远在本地模型完成。</p>
-          </div>
+            <p class="control-help">兼容任意 OpenAI 格式接口。问答优先试 DeepSeek Flash / GLM / Qwen Flash；若控制台出现 CORS 报错，说明该服务商不允许浏览器直连——换用 OpenRouter 或自建代理即可。红线：AI 只负责讲解与出题，数值计算永远在本地模型完成。</p>
+            </div>
+          </details>
           <div id="aiStatus" class="control-help" style="padding:0 16px 8px; margin:0"></div>
           <div id="aiMsgs" class="ai-msgs"><div class="ai-msg ai-msg-bot">你好，我是 AI 学伴。问吧——比如「为什么 FCC 比 BCC 堆得密？」或者「我现在该学什么？」</div></div>
           <div class="ai-input-row"><input id="aiInput" type="text" placeholder="问点什么…（回车发送）" /><button class="stage-action" id="aiSend">发送</button></div>
@@ -1251,7 +1254,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.26.0"></script>
+  <script type="module" src="/app.js?v=0.27.0"></script>
 </body>
 </html>
 

@@ -1,5 +1,5 @@
 // plot-util.js —— 能带理论、半导体两页共用的画图小工具（声子页同名工具的抽取版）。
-import { line } from './draw3d.js?v=0.26.0';
+import { line } from './draw3d.js?v=0.27.0';
 
 export const W = 880, H = 520, PI = Math.PI, TAU = 2 * PI;
 export const CYAN = '#76e3d1', AMBER = '#ffca7a', BLUE = '#8cb7ff', RED = '#ff8c91', PURPLE = '#bf9cff', INK = '#c4d3df', WHITE = '#f4f7fa', DIM = '#8fa3b3';

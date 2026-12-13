@@ -1,6 +1,6 @@
 {
   "name": "physics-space-lab",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "private": true,
   "description": "物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具",
   "type": "module",

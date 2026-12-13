@@ -2,15 +2,15 @@
 // 01 晶向：点两个格点，读出 [u v w]；02 晶面：调三个截距，看截距→倒数→通分怎样得到 (h k l)；
 // 03 等效族：{hkl} 围出的多面体；04 面密度：晶胞被这族面切出的那块面上有几个原子；05 看图报数。
 // 指数、面密度、多面体全部由 solid-model.js 计算。
-import { v, add, sub, mul, norm, unit, crystals } from './crystal-model.js?v=0.26.0';
-import { resizeCanvas } from './canvas-util.js?v=0.26.0';
-import { createCamera, attachOrbit, polyhedron, polygon, line, arrow, label, glowDot } from './draw3d.js?v=0.26.0';
+import { v, add, sub, mul, norm, unit, crystals } from './crystal-model.js?v=0.27.0';
+import { resizeCanvas } from './canvas-util.js?v=0.27.0';
+import { createCamera, attachOrbit, polyhedron, polygon, line, arrow, label, glowDot } from './draw3d.js?v=0.27.0';
 import {
   bar, fmtIndex, directionIndex, millerFromIntercepts, interceptsFromMiller, canonical, signedPermutations, planeOrientations,
   familyForm, planeInBox, planarDensity, planarPatch, readablePlanes, readableDirections, gcd
-} from './solid-model.js?v=0.26.0';
-import { addQuizRecord } from './quiz.js?v=0.26.0';
-import { labTouch } from './notes-map.js?v=0.26.0';
+} from './solid-model.js?v=0.27.0';
+import { addQuizRecord } from './quiz.js?v=0.27.0';
+import { labTouch } from './notes-map.js?v=0.27.0';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
