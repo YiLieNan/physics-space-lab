@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.14.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.15.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -32,6 +32,8 @@
         <button class="nav-item" data-view="phonon"><span class="nav-icon">≋</span><span>声子与色散</span></button>
         <button class="nav-item" data-view="latt"><span class="nav-icon">〰</span><span>晶格振动</span></button>
         <button class="nav-item" data-view="thermal"><span class="nav-icon">♨</span><span>声子与热学性质</span></button>
+        <button class="nav-item" data-view="bloch"><span class="nav-icon">∿</span><span>能带理论</span></button>
+        <button class="nav-item" data-view="semi"><span class="nav-icon">◐</span><span>半导体</span></button>
         <button class="nav-item" data-view="band"><span class="nav-icon">⌁</span><span>能带与费米面</span></button>
       </nav>
 
@@ -135,6 +137,16 @@
             <div class="path-status planned" id="pathStatusThermal">未开始</div>
             <h3>声子与热学性质</h3><p>声子统计、模式密度、爱因斯坦与德拜的热容、热传导与热膨胀</p>
             <div class="path-footer"><span>6 个概念 · 预计 35 分钟</span><span class="arrow">→</span></div>
+          </button>
+          <button class="path-card" data-jump="bloch">
+            <div class="path-status planned" id="pathStatusBloch">未开始</div>
+            <h3>能带理论</h3><p>三大近似、布洛赫定理、近自由电子与紧束缚、费米面、满带不导电</p>
+            <div class="path-footer"><span>9 个概念 · 预计 50 分钟</span><span class="arrow">→</span></div>
+          </button>
+          <button class="path-card" data-jump="semi">
+            <div class="path-status planned" id="pathStatusSemi">未开始</div>
+            <h3>半导体</h3><p>导体、绝缘体与半导体、光吸收、直接与间接带隙、发光、有效质量、掺杂</p>
+            <div class="path-footer"><span>8 个概念 · 预计 40 分钟</span><span class="arrow">→</span></div>
           </button>
         </div>
 
@@ -829,6 +841,201 @@
         </div>
         <section class="panel quiz-panel"><div class="challenge-top"><span class="challenge-state" id="thermalQuizState">未开始</span></div><div id="thermalQuizHost"></div></section>
       </section>
+      <section class="page-section hidden" id="blochView">
+        <div class="section-intro compact-intro slim"><div><h1>能带理论</h1></div><p class="intro-line">把 10²³ 个粒子的难题一步步化成一个电子的方程，亲手找出布洛赫函数的 k，看抛物线在布里渊区边界被拉开一个禁带，N 条能级摊成一个带，再让电场去挪一条填满的带。</p><div class="model-chip">笔记第 34–41</div></div>
+        <div class="lab-grid">
+          <aside class="control-rail panel">
+            <div class="panel-head"><div><h3>怎么玩</h3></div><button class="reset-button" id="blReset">重置</button></div>
+            <div data-bl-ctrl="approx">
+              <div class="control-group"><label>三道闸门</label><div class="toggle-list">
+                <label class="toggle-row"><input type="checkbox" id="blApAdiabatic" /><span class="toggle-switch"></span><span>绝热近似</span></label>
+                <label class="toggle-row"><input type="checkbox" id="blApMean" /><span class="toggle-switch"></span><span>平均场近似</span></label>
+                <label class="toggle-row"><input type="checkbox" id="blApPeriodic" /><span class="toggle-switch"></span><span>周期场近似</span></label>
+              </div></div>
+              <div class="control-group"><div class="range-label"><label for="blApDelta">原子位置的乱度 δ</label><output id="blApDeltaOut"></output></div><input type="range" id="blApDelta" min="0" max="0.5" step="0.01" value="0" /><p class="control-help">以晶格常数 a 计。调大：晶体变成非晶态，看看能带还在不在。</p></div>
+            </div>
+            <div data-bl-ctrl="bloch" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="blBlK">波矢 k</label><output id="blBlKOut"></output></div><input type="range" id="blBlK" min="0" max="2" step="0.01" value="0.6" /><p class="control-help">以 π/a 为单位。也可以拖动画布左下圆上的点。</p></div>
+              <div class="control-group"><label for="blBlU">周期函数 u(x)</label><select id="blBlU"><option value="weak" selected>1 + 0.6cos(2πx/a)：弱起伏</option><option value="atom">尖峰：像原子附近的波函数</option><option value="plane">常数 1：平面波</option></select></div>
+            </div>
+            <div data-bl-ctrl="judge" class="hidden">
+              <div class="control-group"><label>换一个波函数（前三个是笔记 p36 的习题）</label><div class="preset-row"><button class="stage-action" data-bl-cand="sin">a) sin(πx/a)</button><button class="stage-action" data-bl-cand="icos">b) i·cos(3πx/a)</button></div><div class="preset-row"><button class="stage-action" data-bl-cand="sum">c) Σf(x−na)</button><button class="stage-action" data-bl-cand="mix">sin(πx/a) + sin(2πx/a)</button><button class="stage-action" data-bl-cand="cos32">cos(3πx/2a)</button></div></div>
+              <div class="control-group preset-row"><button class="stage-action" id="blJdReveal">揭晓答案</button></div>
+            </div>
+            <div data-bl-ctrl="nfe" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="blNfV1">周期势的第一项 V₁</label><output id="blNfV1Out"></output></div><input type="range" id="blNfV1" min="0" max="1.5" step="0.01" value="0.4" /><p class="control-help">V(x) = 2V₁cos(2πx/a) + …：势越强，区边界的禁带越宽。</p></div>
+              <div class="control-group"><div class="range-label"><label for="blNfV2">第二项 V₂</label><output id="blNfV2Out"></output></div><input type="range" id="blNfV2" min="0" max="0.8" step="0.01" value="0" /><p class="control-help">调大它，第二个区边界 k = 2π/a 也会张开禁带。</p></div>
+            </div>
+            <div data-bl-ctrl="tb" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="blTbN">链上的原子数 N</label><output id="blTbNOut"></output></div><input type="range" id="blTbN" min="0" max="16" step="1" value="5" /></div>
+              <div class="control-group"><div class="range-label"><label for="blTbJ">交叠积分 J₁</label><output id="blTbJOut"></output></div><input type="range" id="blTbJ" min="0.2" max="2" step="0.01" value="1" /><p class="control-help">轨道交叠越多，J₁ 越大，带越宽。</p></div>
+              <div class="control-group"><label for="blTbK1">简立方 s 带里的 k（以 π/a 计）</label><div class="range-label"><label for="blTbK1">k₁</label><output id="blTbKOut"></output></div><input type="range" id="blTbK1" min="-1" max="1" step="0.01" value="0.6" /><div class="range-label"><label for="blTbK2">k₂</label></div><input type="range" id="blTbK2" min="-1" max="1" step="0.01" value="0.3" /><div class="range-label"><label for="blTbK3">k₃</label></div><input type="range" id="blTbK3" min="-1" max="1" step="0.01" value="0" /><p class="control-help">也可以直接拖动画布里的琥珀点。</p></div>
+              <div class="control-group preset-row"><button class="stage-action" data-bl-sc="Γ">Γ</button><button class="stage-action" data-bl-sc="X">X</button><button class="stage-action" data-bl-sc="M">M</button><button class="stage-action" data-bl-sc="R">R</button></div>
+            </div>
+            <div data-bl-ctrl="bridge" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="blBrV">周期势的强度 V₁（对数刻度）</label><output id="blBrVOut"></output></div><input type="range" id="blBrV" min="-1.301" max="2.301" step="0.001" value="-0.7" /><p class="control-help">从很弱拖到很强：左边的电荷从铺开变成锁在原子周围。</p></div>
+            </div>
+            <div data-bl-ctrl="dos" class="hidden">
+              <div class="control-group"><label for="blDsDim">哪一种能带</label><select id="blDsDim"><option value="3d" selected>三维简立方 s 带</option><option value="1d">一维紧束缚带</option></select></div>
+              <div class="control-group"><div class="range-label"><label for="blDsEf">费米能级 E_F</label><output id="blDsEfOut"></output></div><input type="range" id="blDsEf" min="-6" max="6" step="0.1" value="0" /><p class="control-help">在画布左边的直方图上左右拖动更顺手；右边的 k 空间可以拖着转。</p></div>
+              <div class="control-group"><div class="range-label"><label for="blDsWin">能量窗口的宽度 ΔE</label><output id="blDsWinOut"></output></div><input type="range" id="blDsWin" min="0.05" max="1" step="0.05" value="0.2" /></div>
+            </div>
+            <div data-bl-ctrl="full" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="blFlFill">能带被填充的比例</label><output id="blFlFillOut"></output></div><input type="range" id="blFlFill" min="0" max="1" step="0.01" value="1" /></div>
+              <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="blFlField" /><span class="toggle-switch"></span><span>加上电场</span></label></div><p class="control-help">电场让所有电子的 k 一起挪。先在 100% 看看，再调到半满。</p></div>
+              <div class="control-group"><label>三条带里各放多少电子（空 / 半满 / 全满）</label><div class="preset-row"><button class="stage-action" data-bl-band="0,0">带 1：空</button><button class="stage-action" data-bl-band="0,0.5">半满</button><button class="stage-action" data-bl-band="0,1">全满</button></div><div class="preset-row"><button class="stage-action" data-bl-band="1,0">带 2：空</button><button class="stage-action" data-bl-band="1,0.5">半满</button><button class="stage-action" data-bl-band="1,1">全满</button></div><div class="preset-row"><button class="stage-action" data-bl-band="2,0">带 3：空</button><button class="stage-action" data-bl-band="2,0.5">半满</button><button class="stage-action" data-bl-band="2,1">全满</button></div></div>
+            </div>
+          </aside>
+          <div class="stage-col panel">
+            <div class="stage-top"><div><h3 id="blStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="blPause">❚❚ 暂停</button></div></div>
+            <div class="explore-tabs" role="group" aria-label="训练方式"><button data-bl-mode="approx" class="active" aria-pressed="true">三大近似</button><button data-bl-mode="bloch" aria-pressed="false">布洛赫定理</button><button data-bl-mode="judge" aria-pressed="false">布洛赫判定器</button><button data-bl-mode="nfe" aria-pressed="false">近自由电子</button><button data-bl-mode="tb" aria-pressed="false">紧束缚近似</button><button data-bl-mode="bridge" aria-pressed="false">两种近似</button><button data-bl-mode="dos" aria-pressed="false">态密度与费米面</button><button data-bl-mode="full" aria-pressed="false">满带不导电</button></div>
+            <div class="stage-body">
+              <div class="canvas-col">
+                <div class="canvas-wrap three-d-canvas-wrap"><canvas id="blochCanvas" width="880" height="520" tabindex="0" role="img" aria-label="能带理论模型：三大近似、布洛赫定理、布洛赫判定器、近自由电子、紧束缚近似、两种近似、态密度与费米面、满带不导电"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="blOverlay"></span></div></div>
+                <p class="model-status" id="blNote"></p>
+              </div>
+              <aside class="mode-rail" aria-live="polite">
+                <div class="mode-panel" data-bl-panel="approx">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="blApFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">能带理论是单电子近似的理论：绝热近似让离子不动，平均场近似把其他电子换成一个平均势，周期场近似说这个平均势是周期性的。</p>
+                </div>
+                <div class="mode-panel hidden" data-bl-panel="bloch">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="blBlFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">平面波因子 e^(ikx) 说明电子是共有化的；周期函数 u(x) 只调制振幅。布洛赫函数不是动量本征函数，所以 ħk 叫准动量。</p>
+                </div>
+                <div class="mode-panel hidden" data-bl-panel="judge">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="blJdFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">ψ(x + a) = e^(ika)ψ(x)：平移一个周期后找出那个相位因子，k 就定了。k 加减 2π/a 描述的是同一个态。</p>
+                </div>
+                <div class="mode-panel hidden" data-bl-panel="nfe">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="blNfFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">自由电子的能谱是抛物线；弱周期势让它在布里渊区边界发生能量跃变，张开宽度 2|Vₙ| 的禁带。</p>
+                </div>
+                <div class="mode-panel hidden" data-bl-panel="tb">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="blTbFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">原子间间距较大、原子对电子束缚较强时，用紧束缚近似：一个原子能级演变成一条能带。</p>
+                </div>
+                <div class="mode-panel hidden" data-bl-panel="bridge">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="blBrFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">近自由电子和紧束缚是同一个问题的两端：相同点研究的都是单电子问题，都用微扰。</p>
+                </div>
+                <div class="mode-panel hidden" data-bl-panel="dos">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="blDsFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">费米面是 k 空间中被电子占据和没被占据的态的分界面。只有费米面附近的电子才参与热跃迁，它决定晶体的各种物理性质。</p>
+                </div>
+                <div class="mode-panel hidden" data-bl-panel="full">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="blFlFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">外电场不能改变电子在满带中的分布，所以满带中的电子不起导电作用；导带里没填满，电子能进到同一能带中更高的能级，才有导电作用。</p>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+        <section class="panel quiz-panel"><div class="challenge-top"><span class="challenge-state" id="blochQuizState">未开始</span></div><div id="blochQuizHost"></div></section>
+      </section>
+      <section class="page-section hidden" id="semiView">
+        <div class="section-intro compact-intro slim"><div><h1>半导体</h1></div><p class="intro-line">按带隙把固体分成导体、绝缘体和半导体，拿光子去打它看吸收边，分清直接和间接带隙，用带隙算出 LED 的颜色，再掺一点杂质让电子或空穴多起来。</p><div class="model-chip">笔记第 42–46</div></div>
+        <div class="lab-grid">
+          <aside class="control-rail panel">
+            <div class="panel-head"><div><h3>怎么玩</h3></div><button class="reset-button" id="smReset">重置</button></div>
+            <div data-sm-ctrl="solid">
+              <div class="control-group"><label>换一种材料</label><div class="preset-row"><button class="stage-action" data-sm-solid="li">锂 Li</button><button class="stage-action" data-sm-solid="mg">镁 Mg</button><button class="stage-action" data-sm-solid="na">钠 Na</button></div><div class="preset-row"><button class="stage-action" data-sm-solid="nacl">氯化钠 NaCl</button><button class="stage-action" data-sm-solid="si">硅 Si</button><button class="stage-action" data-sm-solid="sn">灰锡 α-Sn</button></div></div>
+              <div class="control-group"><div class="range-label"><label for="smSolidEg">禁带宽度 E_g</label><output id="smSolidEgOut"></output></div><input type="range" id="smSolidEg" min="-0.3" max="10" step="0.01" value="1.12" /><p class="control-help">eV。小于 0 表示两条带交叠。也可以在画布上拖动上面那条带。</p></div>
+              <div class="control-group"><div class="range-label"><label for="smSolidT">温度 T</label><output id="smSolidTOut"></output></div><input type="range" id="smSolidT" min="150" max="600" step="1" value="300" /></div>
+            </div>
+            <div data-sm-ctrl="absorb" class="hidden">
+              <div class="control-group"><label for="smAbsMat">哪种半导体</label><select id="smAbsMat"><option value="si" selected>Si 硅（1.12 eV）</option><option value="ge">Ge 锗（0.66 eV）</option><option value="gaas">GaAs 砷化镓（1.42 eV）</option><option value="insb">InSb 锑化铟（0.17 eV）</option><option value="cds">CdS 硫化镉（2.42 eV）</option><option value="gan">GaN 氮化镓（3.4 eV）</option><option value="diamond">金刚石（5.47 eV）</option></select></div>
+              <div class="control-group"><div class="range-label"><label for="smAbsLam">照上去的光的波长 λ（对数刻度）</label><output id="smAbsLamOut"></output></div><input type="range" id="smAbsLam" min="2.3" max="4.3" step="0.001" value="3" /><p class="control-help">200 nm 到 20000 nm。也可以在画布的光谱条上左右拖动。</p></div>
+            </div>
+            <div data-sm-ctrl="indirect" class="hidden">
+              <div class="control-group"><label for="smIndMat">哪种材料</label><select id="smIndMat"><option value="gaas" selected>GaAs：直接带隙</option><option value="si">Si 硅：间接带隙</option><option value="ge">Ge 锗：间接带隙</option></select></div>
+              <div class="control-group"><div class="range-label"><label for="smIndE">光子的能量 ħω</label><output id="smIndEOut"></output></div><input type="range" id="smIndE" min="0.3" max="3.2" step="0.01" value="1.6" /><p class="control-help">eV。</p></div>
+              <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="smIndPhonon" checked /><span class="toggle-switch"></span><span>让声子来帮忙</span></label></div><p class="control-help">关掉它：光子自己能不能把电子送到导带底？</p></div>
+            </div>
+            <div data-sm-ctrl="emit" class="hidden">
+              <div class="control-group"><div class="range-label"><label for="smEmEg">带隙宽度 E_g</label><output id="smEmEgOut"></output></div><input type="range" id="smEmEg" min="0.5" max="3.5" step="0.01" value="1.9" /><p class="control-help">发光的光子能量约等于带隙：调一调，看 LED 换颜色。</p></div>
+              <div class="control-group"><div class="toggle-list"><label class="toggle-row"><input type="checkbox" id="smEmDirect" checked /><span class="toggle-switch"></span><span>直接带隙（不需要声子）</span></label></div></div>
+              <div class="control-group"><label>几种真实的 LED</label><div class="preset-row"><button class="stage-action" data-sm-led="1.42">GaAs 红外</button><button class="stage-action" data-sm-led="1.9">红光</button><button class="stage-action" data-sm-led="2.26">GaP 绿光</button><button class="stage-action" data-sm-led="2.76">InGaN 蓝光</button><button class="stage-action" data-sm-led="3.4">GaN 紫外</button></div></div>
+            </div>
+            <div data-sm-ctrl="mass" class="hidden">
+              <div class="control-group"><label for="smMsMat">谁在跑</label><select id="smMsMat"><option value="si" selected>硅 Si 里的电子（m* = 0.26 m₀）</option><option value="ge">锗 Ge 里的电子（0.12 m₀）</option><option value="gaas">砷化镓 GaAs 里的电子（0.067 m₀）</option><option value="free">真空里的自由电子（m₀）</option></select></div>
+              <div class="control-group"><div class="range-label"><label for="smMsK">在紧束缚带上的位置 k</label><output id="smMsKOut"></output></div><input type="range" id="smMsK" min="-0.95" max="0.95" step="0.01" value="0.3" /><p class="control-help">以 π/a 计。看曲率怎么变：带底 m* 为正，拐点处发散，带顶为负。</p></div>
+              <div class="control-group preset-row"><button class="stage-action" id="smMsPush">同样的力推一下</button></div>
+            </div>
+            <div data-sm-ctrl="dope" class="hidden">
+              <div class="control-group"><label for="smDoMat">掺进哪种晶体</label><select id="smDoMat"><option value="si" selected>Si 硅</option><option value="ge">Ge 锗</option><option value="gaas">GaAs 砷化镓</option></select></div>
+              <div class="control-group"><label for="smDoDop">掺什么杂质</label><select id="smDoDop"></select></div>
+              <div class="control-group"><div class="range-label"><label for="smDoT">温度 T</label><output id="smDoTOut"></output></div><input type="range" id="smDoT" min="30" max="600" step="1" value="300" /><p class="control-help">拉到很低：杂质上的电子会被「冻住」。</p></div>
+              <div class="control-group"><div class="range-label"><label for="smDoN">杂质浓度 N_d</label><output id="smDoNOut"></output></div><input type="range" id="smDoN" min="14" max="19" step="0.05" value="16" /></div>
+            </div>
+          </aside>
+          <div class="stage-col panel">
+            <div class="stage-top"><div><h3 id="smStageTitle"></h3></div><div class="stage-actions"><button class="stage-action" id="smPause">❚❚ 暂停</button></div></div>
+            <div class="explore-tabs" role="group" aria-label="训练方式"><button data-sm-mode="solid" class="active" aria-pressed="true">导体·绝缘体·半导体</button><button data-sm-mode="absorb" aria-pressed="false">本征光吸收</button><button data-sm-mode="indirect" aria-pressed="false">直接与间接带隙</button><button data-sm-mode="emit" aria-pressed="false">复合发光</button><button data-sm-mode="mass" aria-pressed="false">有效质量</button><button data-sm-mode="dope" aria-pressed="false">施主与受主</button></div>
+            <div class="stage-body">
+              <div class="canvas-col">
+                <div class="canvas-wrap three-d-canvas-wrap"><canvas id="semiCanvas" width="880" height="520" tabindex="0" role="img" aria-label="半导体模型：导体绝缘体与半导体、本征光吸收、直接与间接带隙、复合发光、有效质量、施主与受主"></canvas><div class="canvas-overlay"><span class="overlay-tag" id="smOverlay"></span></div></div>
+                <p class="model-status" id="smNote"></p>
+              </div>
+              <aside class="mode-rail" aria-live="polite">
+                <div class="mode-panel" data-sm-panel="solid">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="smSolidFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">导体：电阻率 10⁻⁸ Ω·m 以下；绝缘体：10⁸ Ω·m 以上；半导体在两者之间。T = 0 时半导体的能带结构和绝缘体相似，只是禁带窄；T > 0 时价带顶的电子被热激发到空带，留下空穴。</p>
+                </div>
+                <div class="mode-panel hidden" data-sm-panel="absorb">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="smAbsFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">本征光吸收：光照把价带顶的电子激发到导带，形成电子–空穴对，光子能量必须满足 ħω ≥ E_g。本征吸收限 λ₀ = 2πħc/E_g 是能被吸收的最长波长。</p>
+                </div>
+                <div class="mode-panel hidden" data-sm-panel="indirect">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="smIndFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">直接带隙（GaAs、ZnSb）：竖直跃迁，k 不变，ħω = E_g。间接带隙（Ge、Si）：导带底和价带顶的 k 不同，要有声子参与，光子出能量、声子出动量。</p>
+                </div>
+                <div class="mode-panel hidden" data-sm-panel="emit">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="smEmFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">电子–空穴对复合发光是本征光吸收的逆过程：导带底的电子跃迁到价带顶的空能级，发出能量约等于带隙宽度的光子。</p>
+                </div>
+                <div class="mode-panel hidden" data-sm-panel="mass">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="smMsFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">有效质量是半导体的基本参量之一：m* = ħ²/(d²E/dk²)，由带边的曲率决定，衡量的是外场把电子加速的难易。</p>
+                </div>
+                <div class="mode-panel hidden" data-sm-panel="dope">
+                  <div class="mode-head"><h4>此刻的读数</h4></div>
+                  <div id="smDopeFacts"></div>
+                  <div class="insight-divider"></div>
+                  <p class="control-help">施主杂质在带隙中提供带电子的能级，略低于导带底，靠它热激发到导带的电子导电，形成 N 型半导体；受主提供空的能级，价带电子被激发上去、留下空穴，形成 P 型半导体。</p>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+        <section class="panel quiz-panel"><div class="challenge-top"><span class="challenge-state" id="semiQuizState">未开始</span></div><div id="semiQuizHost"></div></section>
+      </section>
 
       <section class="page-section hidden" id="exponentialView">
         <div class="section-intro compact-intro"><div><h1>指数与复指数</h1><p>让 e<sup>x</sup> 不再只是一个符号：它可以是衰减、增长，也可以是复平面上的旋转。</p></div><div class="model-chip"><span class="chip-dot"></span>可交互模型</div></div>
@@ -957,7 +1164,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.14.0"></script>
+  <script type="module" src="/app.js?v=0.15.0"></script>
 </body>
 </html>
 

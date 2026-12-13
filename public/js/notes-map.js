@@ -1,7 +1,7 @@
 // notes-map.js —— 笔记对照页：48 页课堂笔记拆成 60 个知识点，逐条登记页码、动手实验和对应题目。
 // 「已动手」只认真实操作（在对应实验的控件或画布上动过）；掌握度取题库里最近一次的答题结果。
-// 第一至三章的页码已逐页核对；第四、五章的页码是初读时的约数，做到对应那一期时再校对。
-import { questionsById, renderQuiz } from './quiz.js?v=0.14.0';
+// 五章的页码都已逐页核对。
+import { questionsById, renderQuiz } from './quiz.js?v=0.15.0';
 
 const TOUCH_KEY = 'physics-space-notes-v1';
 const QUIZ_KEY = 'physics-space-quiz-v1';
@@ -61,26 +61,26 @@ export const NOTES = [
     P('c3-16', 'p32–33', '热传导与倒逆过程', 'j⃗ = −κ∇T，κ = (1/3)C_v v̄l̄；声子气体的平均自由程；倒逆过程使热流方向改变。', 'ok', D('thermal', 'thermal-umklapp', '去让两个声子相撞', '#thUmkQ1,#thUmkQ2,#thUmkU,#thUmkN,#thUmkOpp,#thCondL,#thCondLen,#thCondBoundary,#thCondDefect,#thCondUmklapp'), ['umk-def', 'umk-when', 'umk-num', 'umk-normal', 'cond-fourier', 'cond-kinetic', 'cond-mfp', 'cond-ballistic', 'cond-temp']),
     P('c3-17', 'p33', '热膨胀', '来自原子间的非简谐作用：势能曲线不对称；简谐近似下没有热膨胀。', 'ok', D('thermal', 'thermal-expand', '去看势阱的不对称', '#thExpT,#thExpParabola,#thExpMat,#thExpDT'), ['expand-cause', 'expand-sym', 'expand-dir', 'expand-zero', 'expand-al'])
   ] },
-  { id: 'ch4', title: '第四章 · 能带理论', range: 'p34–41', verified: false, phase: '第五期', points: [
-    P('c4-01', 'p34–35', '三大近似', '绝热近似、平均场近似、周期场近似。', 'todo', null),
-    P('c4-02', 'p35–36', '布洛赫定理', 'ψ(x+R) = e^(ikR)ψ(x)：调幅平面波；k 是量子数，ħk 是准动量。', 'todo', null),
-    P('c4-03', 'p36–37', '习题：求布洛赫函数的 k', 'sin(πx/a)、i·cos(3πx/2a)、Σf(x−na) 各自对应怎样的波矢。', 'todo', null),
-    P('c4-04', 'p37–38', '近自由电子近似', '弱周期场下，自由电子的抛物线在布里渊区边界断开，禁带宽度 2|V₁|。', 'part', D('band', null, '去看能带页的自由电子抛物线'), []),
-    P('c4-05', 'p38–40', '紧束缚近似', 'E(k) = ε−J₀−J₁(cos kₓa+cos k_ya+cos k_za)；Γ、X、R 三点，带宽 12J₁。', 'part', D('band', 'band-controls', '去调 t 滑块'), ['band-width', 'band-t0']),
-    P('c4-06', 'p40', '两种近似的异同', '一个从自由电子出发加周期场，一个从原子轨道出发加交叠。', 'todo', null),
-    P('c4-07', 'p40–41', '能态密度与费米面', '态密度 g(E)；费米面是 k 空间里被电子填满的最高等能面。', 'part', D('band', 'band-fill1', '去看费米能级'), []),
-    P('c4-08', 'p41', '满带不导电', '满带里电子速度求和恒为零，加不加电场都没有电流。', 'ok', D('band', 'band-fill2', '去把能带填满看'), ['band-empty', 'band-fill']),
-    P('c4-09', 'p41', '导带、价带、空带与禁带', '被价电子填满的满带叫价带，最上面的空带叫导带，两者之间是禁带。', 'ok', D('band', 'band-fill1', '去看半满的能带'), ['band-metal'])
+  { id: 'ch4', title: '第四章 · 能带理论', range: 'p34–41', verified: true, phase: '第五期', points: [
+    P('c4-01', 'p34', '三大近似', '绝热近似、平均场近似、周期场近似；能带理论是单电子近似的理论，能带的形成不取决于晶态还是非晶态。', 'ok', D('bloch', 'bloch-approx', '去打开三道闸门', '#blApAdiabatic,#blApMean,#blApPeriodic,#blApDelta'), ['approx-adiabatic', 'approx-order', 'approx-mean', 'approx-single']),
+    P('c4-02', 'p35–36', '布洛赫定理', 'ψ(r+Rₙ) = e^(ik·Rₙ)ψ(r)：调幅平面波 e^(ikr)u(r)；k 表示原胞间波函数的相位变化，ħk 叫准动量。', 'ok', D('bloch', 'bloch-theorem', '去拖相位点看调幅平面波', '#blBlK,#blBlU'), ['bloch-form', 'bloch-phase', 'bloch-k', 'bloch-quasi', 'bloch-factor']),
+    P('c4-03', 'p36', '习题：求布洛赫函数的 k', 'sin(πx/a)、i·cos(3πx/a) 平移一个周期反号，e^(ika) = −1；Σf(x−na) 不变，e^(ika) = 1。', 'ok', D('bloch', 'bloch-judge', '去判定器里亲手找相位', '#blJdReveal,[data-bl-cand]'), ['judge-sin', 'judge-icos', 'judge-sum', 'judge-equivalent', 'judge-mix']),
+    P('c4-04', 'p37', '近自由电子近似', '弱周期势当微扰；自由电子的抛物线在布里渊区边界断开，张开宽度 2|Vₙ| 的禁带。', 'ok', D('bloch', 'bloch-nfe', '去调周期势看禁带', '#blNfV1,#blNfV2'), ['nfe-cond', 'nfe-gap', 'nfe-where', 'nfe-stand', 'nfe-v2']),
+    P('c4-05', 'p38–39', '紧束缚近似', '原子轨道线性组合；一个原子能级变成 N 条能级的带。简单立方 s 带 E = εₛ − J₀ − 2J₁(cos k₁a + cos k₂a + cos k₃a)，带宽 12J₁。', 'ok', D('bloch', 'bloch-tb', '去把原子数从 1 拉到 200', '#blTbN,#blTbJ,#blTbK1,#blTbK2,#blTbK3,[data-bl-sc]'), ['tb-cond', 'tb-method', 'tb-levels', 'tb-gamma', 'tb-sc', 'tb-width', 'tb-p']),
+    P('c4-06', 'p39', '两种近似的异同', '相同点：研究的都是单电子（非简并）问题；近自由电子对应简单金属，紧束缚对应过渡金属的内层电子。', 'ok', D('bloch', 'bloch-bridge', '去把周期势从弱拖到强', '#blBrV'), ['bridge-same', 'bridge-nfe-use', 'bridge-tb-use', 'bridge-ratio']),
+    P('c4-07', 'p40', '能态密度与费米面', 'N(E) = lim(ΔE→0) ΔZ/ΔE；费米面是 k 空间中被电子占据和未被占据的态的分界面。', 'ok', D('bloch', 'bloch-dos', '去拖费米能级看 k 空间亮到哪里', '#blDsDim,#blDsEf,#blDsWin'), ['dos-def', 'dos-fermi', 'dos-free', 'dos-1d', 'dos-half']),
+    P('c4-08', 'p40', '满带不导电', '电子转移受泡利原理限制，总效果与没有转移一样；外电场不能改变电子在满带中的分布。', 'ok', D('bloch', 'bloch-full', '去把带填满再加电场', '#blFlFill,#blFlField'), ['full-why', 'full-pauli', 'full-half']),
+    P('c4-09', 'p41', '导带、价带、空带与禁带', '满带、价带、空带、导带、禁带的定义；禁带中不存在电子的态，宽度对导电性很重要。', 'ok', D('bloch', 'bloch-names', '去给三条带放电子看它们的名字', '[data-bl-band]'), ['names-full', 'names-gap', 'names-empty', 'names-valence', 'names-cond'])
   ] },
-  { id: 'ch5', title: '第五章 · 半导体', range: 'p42–46', verified: false, phase: '第五期', points: [
-    P('c5-01', 'p42', '导体的三种形式', '不满带；满带与空带重叠；未满带与空带重叠。', 'part', D('band', 'band-fill1', '去看未满的能带'), []),
-    P('c5-02', 'p42–43', '绝缘体与半导体', '绝缘体禁带 3~6 eV，半导体约 0.1~1.5 eV；T > 0 时电子被热激发到导带，留下空穴。', 'todo', null),
-    P('c5-03', 'p43–44', '本征光吸收', 'ħω ≥ E_g 才被吸收；长波限 λ₀ = 2πħc/E_g。', 'todo', null),
-    P('c5-04', 'p44–45', '直接带隙与间接带隙', 'GaAs、InSb 是竖直跃迁；Ge、Si 需要声子参与。', 'todo', null),
-    P('c5-05', 'p45', '零带隙：α-Sn', '灰锡的禁带宽度为零。', 'todo', null),
-    P('c5-06', 'p45–46', '复合发光', '导带电子与价带空穴复合，发出 ħω ≈ E_g 的光子。', 'todo', null),
-    P('c5-07', 'p46', '有效质量', 'm* = ħ²/(d²E/dk²)，由能带的曲率决定。', 'todo', null),
-    P('c5-08', 'p46', '施主、受主与 N 型、P 型', '施主杂质提供电子形成 N 型，受主杂质提供空穴形成 P 型。', 'todo', null)
+  { id: 'ch5', title: '第五章 · 半导体', range: 'p42–46', verified: true, phase: '第五期', points: [
+    P('c5-01', 'p42', '导体的三种形式', '价带未满；价带是满带但与上面的空带交叠；价带未满且与空带交叠。', 'ok', D('semi', 'semi-solid-li', '去依次点锂、镁、钠', '[data-sm-solid],#smSolidEg,#smSolidT'), ['solid-li', 'solid-mg', 'solid-forms']),
+    P('c5-02', 'p42–43', '绝缘体与半导体', '绝缘体禁带约 5~10 eV，半导体约 0.1~1.5 eV；T > 0 时电子被热激发到空带，留下空穴。', 'ok', D('semi', 'semi-solid-nacl', '去对比氯化钠和硅的禁带', '[data-sm-solid],#smSolidEg,#smSolidT'), ['solid-resist', 'solid-insulator', 'solid-semi', 'solid-thermal', 'solid-nacl']),
+    P('c5-03', 'p44', '本征光吸收', 'ħω ≥ E_g 才被吸收；本征吸收限 λ₀ = 2πħc/E_g。', 'ok', D('semi', 'semi-absorb', '去拿不同波长的光打一打', '#smAbsMat,#smAbsLam'), ['abs-cond', 'abs-limit', 'abs-define', 'abs-silicon']),
+    P('c5-04', 'p44–45', '直接带隙与间接带隙', 'GaAs、ZnSb：竖直跃迁，k 不变；Ge、Si：非竖直跃迁，需要声子提供动量。', 'ok', D('semi', 'semi-indirect', '去关掉声子看电子卡在哪', '#smIndMat,#smIndE,#smIndPhonon'), ['ind-direct', 'ind-why', 'ind-photon-k', 'ind-momentum', 'ind-energy']),
+    P('c5-05', 'p45', '零带隙：α-Sn', '灰锡的带隙宽度为零；带隙的宽度和类别可用本征光吸收、电导率随温度的变化来测定。', 'ok', D('semi', 'semi-solid-sn', '去把禁带拖到 0', '[data-sm-solid],#smSolidEg'), ['solid-zero', 'solid-measure']),
+    P('c5-06', 'p45', '复合发光', '本征光吸收的逆过程：导带底的电子跃迁到价带顶的空能级，发出能量约等于带隙的光子。', 'ok', D('semi', 'semi-emit', '去调带隙看 LED 换颜色', '#smEmEg,#smEmDirect,[data-sm-led]'), ['emit-reverse', 'emit-wavelength', 'emit-indirect']),
+    P('c5-07', 'p46', '有效质量', 'm* = ħ²/(d²E/dk²)，由带边的曲率决定，是半导体的基本参量之一。', 'ok', D('semi', 'semi-mass', '去带底和带顶之间挪一挪', '#smMsMat,#smMsK,#smMsPush'), ['mass-def', 'mass-meaning', 'mass-top', 'mass-number', 'mass-gaas']),
+    P('c5-08', 'p46', '施主、受主与 N 型、P 型', '施主提供带电子的能级，形成 N 型；受主提供空能级，价带电子被激发上去留下空穴，形成 P 型。', 'ok', D('semi', 'semi-dope', '去掺一点磷或硼，再调温度', '#smDoMat,#smDoDop,#smDoT,#smDoN'), ['dope-donor', 'dope-n', 'dope-acceptor', 'dope-why', 'dope-hydrogen', 'dope-ionization'])
   ] }
 ];
 
