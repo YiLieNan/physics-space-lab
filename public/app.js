@@ -1,30 +1,33 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.29.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.29.0';
-import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.29.0';
-import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.29.0';
-import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.29.0';
-import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.29.0';
-import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.29.0';
-import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.29.0';
-import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.29.0';
-import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.29.0';
-import { initNotesMap, renderNotesMap, notesProgressText, mergeRemoteTouched, allNotes, noteStatus } from './js/notes-map.js?v=0.29.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.29.0';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.29.0';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.29.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.29.0';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.29.0';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.29.0';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.29.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.29.0';
-import { resizeCanvas } from './js/canvas-util.js?v=0.29.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.30.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.30.0';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.30.0';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.30.0';
+import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.30.0';
+import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.30.0';
+import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.30.0';
+import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.30.0';
+import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.30.0';
+import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.30.0';
+import { initNotesMap, renderNotesMap, notesProgressText, mergeRemoteTouched, allNotes, noteStatus } from './js/notes-map.js?v=0.30.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.30.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.30.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.30.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.30.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.30.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.30.0';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.30.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.30.0';
+import { initExam, renderExamPagePublic } from './js/exam.js?v=0.30.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.30.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let closeQuizWindows = () => {};   // 题目浮窗的收起函数（initQuizWindows 里替换）
 
 const views = {
   overview: { section: 'overviewView', label: '首页总览' },
   guide: { section: 'guideView', label: '学习指南' },
+  exam: { section: 'examView', label: '期末模拟' },
   lattice: { section: 'latticeView', label: '晶格与倒格子' },
   cell: { section: 'cellView', label: '原胞手术台' },
   miller: { section: 'millerView', label: '晶向与晶面' },
@@ -82,6 +85,7 @@ function goTo(viewName) {
   if (viewName === 'record') renderRecordPage();
   if (viewName === 'overview') { renderOverviewProgress(); renderTodayChallenge(); }
   if (viewName === 'guide') renderGuidePage();
+  if (viewName === 'exam') renderExamPagePublic();
   renderTourCard();
   window.__aiContext = buildAIContext();
   // 只让当前可见的模块运行动画：隐藏画布的后台重绘会吃满主线程
@@ -581,6 +585,7 @@ function routeGo(act) {
 }
 // 笔记对照页：登记表、动手状态与「测一测」面板（依赖上面的 views / goTo / routeGo）
 initNotesMap({ views, goTo, routeGo });
+initExam({ goTo, routeGo, showToast });
 
 // ---------- 学习指南：5 分钟导览、章节路线、错题复习、页面地图 ----------
 const VISIT_KEY = 'physics-space-visited';
@@ -611,6 +616,7 @@ const PAGE_MAP = [
   ['bloch', '能带理论', '布洛赫定理、近自由电子、紧束缚'],
   ['semi', '半导体', '光吸收、带隙、LED、掺杂'],
   ['formula', '公式实验台', '用傅里叶合成方波'],
+  ['exam', '期末模拟', '2023–2024 真题，100 分 / 120 分钟'],
   ['notes', '笔记对照', '60 个知识点与课程进度'],
   ['record', '学习记录', '掌握度、错题本、备份']
 ];
@@ -798,6 +804,7 @@ function buildAIContext() {
   else if (visible('cellView')) ctx.push(`页面=原胞手术台；盒子判定=${pick('cellVerdict')}；WS 形状=${pick('ws3Shape')}；三维格子=${document.getElementById('ws3Bravais')?.value || 'bcc'}`);
   else if (visible('millerView')) ctx.push(`页面=晶向与晶面；当前指数=${pick('millerOverlay')}；晶向=${pick('dirIndex')}；晶面=${pick('planeResult')}`);
   else if (visible('guideView')) ctx.push(`页面=学习指南；入门进度=${pick('guideTourCount')}；薄弱概念见下`);
+  else if (visible('examView')) ctx.push(`页面=期末模拟（2023–2024 固体物理期末卷）；计时=${pick('examTimer')}；状态=${pick('examStatus')}`);
   else if (visible('notesView')) ctx.push(`页面=笔记对照（48 页笔记的 60 个知识点登记表）；${notesProgressText()}`);
   else ctx.push('页面=首页总览');
   const weak = getMastery().filter((m) => m.total > 0 && m.solved < m.total).map((m) => `${m.concept}(${m.solved}/${m.total})`);
@@ -829,7 +836,6 @@ window.addEventListener('resize', () => { resizeCanvas(exp.canvas, 900, 520); dr
 
 // 桌面端题目窗口：把页面下方的题库收进可拖动/缩放的浮窗，画布和题目能同时看
 const QUIZ_WIN_KEY = 'physics-space-quiz-window';
-let closeQuizWindows = () => {};
 function initQuizWindows() {
   const panels = $$('.quiz-panel');
   if (!panels.length) return;

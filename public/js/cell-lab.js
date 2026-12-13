@@ -2,14 +2,14 @@
 // 实验一「换一组基矢」：同一块晶体换三根基矢，实时数盒子里的格点——晶胞与原胞的区别，数一遍就清楚。
 // 实验二「把 WS 原胞切出来」：把邻居一个个请进来，看中垂面怎样一步步切出最小重复单元。
 // 数值全部来自 solid-model.js（格点份额、体积、多面体的顶点/棱/面），这里只负责画。
-import { v, add, sub, mul, norm, isLatticePoint } from './crystal-model.js?v=0.29.0';
-import { resizeCanvas } from './canvas-util.js?v=0.29.0';
-import { createCamera, attachOrbit, polyhedron, polygon, line, arrow, label, glowDot } from './draw3d.js?v=0.29.0';
+import { v, add, sub, mul, norm, isLatticePoint } from './crystal-model.js?v=0.30.0';
+import { resizeCanvas } from './canvas-util.js?v=0.30.0';
+import { createCamera, attachOrbit, polyhedron, polygon, line, arrow, label, glowDot } from './draw3d.js?v=0.30.0';
 import {
   CELL_CANDIDATES, fmtVector, cellReport, cellKey, parallelepiped,
   latticeShells, shells2D, wsCell, ws2D, latticeLabel2D
-} from './solid-model.js?v=0.29.0';
-import { labTouch } from './notes-map.js?v=0.29.0';
+} from './solid-model.js?v=0.30.0';
+import { labTouch } from './notes-map.js?v=0.30.0';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.29.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.30.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -43,6 +43,7 @@
       <nav class="nav-list">
         <button class="nav-item" data-view="formula"><span class="nav-icon">ƒ</span><span>公式实验台</span></button>
         <button class="nav-item" data-view="notes"><span class="nav-icon">✎</span><span>笔记对照</span></button>
+        <button class="nav-item" data-view="exam"><span class="nav-icon">▦</span><span>期末模拟</span></button>
         <button class="nav-item" data-view="record"><span class="nav-icon">▣</span><span>学习记录</span></button>
       </nav>
 
@@ -144,6 +145,11 @@
             <h3>声子与热学性质</h3><p>声子统计、模式密度、爱因斯坦与德拜的热容、热传导与热膨胀</p>
             <div class="path-footer"><span>6 个概念 · 预计 35 分钟</span><span class="arrow">→</span></div>
           </button>
+          <button class="path-card" data-jump="exam">
+            <div class="path-status planned">考试周</div>
+            <h3>期末模拟</h3><p>2023–2024 真题：100 分、120 分钟</p>
+            <div class="path-footer"><span>25 客观 + 3 主观</span><span class="arrow">→</span></div>
+          </button>
           <button class="path-card" data-jump="band">
             <div class="path-status planned" id="pathStatusBand">未开始</div>
             <h3>能带入门</h3><p>先看分立能级怎样展宽成能带、电子怎样填充</p>
@@ -204,6 +210,18 @@
           </section>
         </div>
         <section class="panel guide-map"><div class="panel-head"><div><h3>全部页面</h3></div></div><div id="guideMapHost" class="guide-map-grid"></div></section>
+      </section>
+      <section class="page-section hidden" id="examView">
+        <div class="section-intro compact-intro slim"><div><h1>期末模拟</h1></div><p class="intro-line">2023–2024 第一学期《固体物理》期末试卷：100 分、120 分钟。客观题和综合应用题自动判分，证明题交卷后对照步骤自评。</p><div class="model-chip">齐鲁工业大学 · 2023–2024</div></div>
+        <div class="exam-toolbar panel">
+          <div class="exam-clock"><b id="examTimer">120:00</b><span id="examStatus">未开始</span></div>
+          <div class="preset-row"><button class="primary-button" id="examStart">开始模拟</button><button class="stage-action" id="examSubmit" disabled>交卷</button><button class="reset-button" id="examReset" disabled>重新开始</button></div>
+        </div>
+        <div id="examResult" class="panel exam-result"></div>
+        <div class="exam-layout">
+          <div id="examPaper"></div>
+          <aside class="panel exam-side"><div class="panel-head"><div><h3>考点分布</h3></div></div><div id="examTopics"></div></aside>
+        </div>
       </section>
       <section class="page-section hidden" id="notesView">
         <div class="section-intro compact-intro slim"><div><h1>笔记对照</h1></div><p class="intro-line">课堂笔记里的每个知识点都登记在这里：先去实验里动手，再回来测一测。动过手、答对题，状态才会亮。</p><div class="model-chip">60 个知识点 · 5 章</div></div>
@@ -1256,7 +1274,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.29.0"></script>
+  <script type="module" src="/app.js?v=0.30.0"></script>
 </body>
 </html>
 
