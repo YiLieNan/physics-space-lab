@@ -1,7 +1,7 @@
 // band.js —— 能带入门：一维紧束缚 E(k) = ε₀ − 2t·cos(ka)（取 ε₀=0、a=1，E 以 |t| 为单位）。
 // 交互：跳跃积分 t（带宽 W=4t）与每原子电子数 ne（计自旋，0–2）→ 费米能级与填充可视化。
 // 静态绘图（仅参数变化时重绘）。
-import { resizeCanvas } from './canvas-util.js?v=0.28.0';
+import { resizeCanvas } from './canvas-util.js?v=0.29.0';
 
 const $ = (selector) => document.querySelector(selector);
 

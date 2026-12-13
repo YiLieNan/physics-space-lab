@@ -1,23 +1,23 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.28.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.28.0';
-import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.28.0';
-import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.28.0';
-import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.28.0';
-import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.28.0';
-import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.28.0';
-import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.28.0';
-import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.28.0';
-import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.28.0';
-import { initNotesMap, renderNotesMap, notesProgressText, mergeRemoteTouched, allNotes, noteStatus } from './js/notes-map.js?v=0.28.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.28.0';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.28.0';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.28.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.28.0';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.28.0';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.28.0';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.28.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.28.0';
-import { resizeCanvas } from './js/canvas-util.js?v=0.28.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.29.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.29.0';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.29.0';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.29.0';
+import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.29.0';
+import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.29.0';
+import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.29.0';
+import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.29.0';
+import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.29.0';
+import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.29.0';
+import { initNotesMap, renderNotesMap, notesProgressText, mergeRemoteTouched, allNotes, noteStatus } from './js/notes-map.js?v=0.29.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.29.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.29.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.29.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.29.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.29.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.29.0';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.29.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.29.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.29.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -60,6 +60,7 @@ function goTo(viewName) {
   const view = views[viewName] || views.overview;
   currentView = viewName;
   markVisited(viewName);
+  closeQuizWindows();
   $$('.nav-item').forEach((item) => item.classList.toggle('active', item.dataset.view === viewName));
   Object.values(views).forEach((item) => document.getElementById(item.section)?.classList.add('hidden'));
   document.getElementById(view.section)?.classList.remove('hidden');
@@ -825,6 +826,114 @@ window.addEventListener('ai-config-changed', refreshAIExtraBtn);
 renderTodayChallenge();
 
 window.addEventListener('resize', () => { resizeCanvas(exp.canvas, 900, 520); drawExp(); });
+
+// 桌面端题目窗口：把页面下方的题库收进可拖动/缩放的浮窗，画布和题目能同时看
+const QUIZ_WIN_KEY = 'physics-space-quiz-window';
+let closeQuizWindows = () => {};
+function initQuizWindows() {
+  const panels = $$('.quiz-panel');
+  if (!panels.length) return;
+  const mq = matchMedia('(min-width: 901px)');
+  const readGeo = () => { try { return JSON.parse(localStorage.getItem(QUIZ_WIN_KEY) || 'null'); } catch { return null; } };
+  const saveGeo = (g) => { try { localStorage.setItem(QUIZ_WIN_KEY, JSON.stringify(g)); } catch { /* 静默 */ } };
+  let geo = readGeo() || { x: innerWidth - 438, y: innerHeight - 618, w: 420, h: 600 };
+  const clamp = (g) => {
+    const minW = 320, minH = 360, pad = 8;
+    g.w = Math.min(Math.max(minW, g.w), Math.max(minW, innerWidth - pad * 2));
+    g.h = Math.min(Math.max(minH, g.h), Math.max(minH, innerHeight - pad * 2));
+    g.x = Math.min(Math.max(pad, g.x), Math.max(pad, innerWidth - g.w - pad));
+    g.y = Math.min(Math.max(pad, g.y), Math.max(pad, innerHeight - g.h - pad));
+    return g;
+  };
+  const apply = (panel) => {
+    panel.style.left = geo.x + 'px'; panel.style.top = geo.y + 'px';
+    panel.style.width = geo.w + 'px'; panel.style.height = geo.h + 'px';
+    panel.style.right = 'auto'; panel.style.bottom = 'auto';
+  };
+  geo = clamp(geo);
+  closeQuizWindows = () => {
+    $$('.quiz-panel.quiz-window').forEach((p) => {
+      p.classList.remove('quiz-window');
+      p.style.left = p.style.top = p.style.width = p.style.height = '';
+      const b = p.closest('.page-section')?.querySelector('.quiz-window-btn');
+      if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '题目'; }
+    });
+  };
+  const open = (panel, btn) => {
+    closeQuizWindows();
+    panel.classList.add('quiz-window');
+    apply(panel);
+    btn.setAttribute('aria-pressed', 'true');
+    btn.textContent = '题目已开';
+  };
+  panels.forEach((panel) => {
+    const section = panel.closest('.page-section');
+    if (!section) return;
+    const actions = section.querySelector('.stage-top .stage-actions') || section.querySelector('.stage-actions');
+    if (!actions) return;
+    const top = panel.querySelector('.challenge-top');
+    if (top && !top.querySelector('.quiz-window-title')) {
+      const title = document.createElement('b');
+      title.className = 'quiz-window-title'; title.textContent = '题目';
+      top.prepend(title);
+      const close = document.createElement('button');
+      close.type = 'button'; close.className = 'quiz-window-close'; close.textContent = '✕';
+      close.setAttribute('aria-label', '关闭题目窗口');
+      close.addEventListener('click', () => closeQuizWindows());
+      top.appendChild(close);
+    }
+    if (!panel.querySelector('.quiz-resize')) {
+      const grip = document.createElement('div');
+      grip.className = 'quiz-resize'; grip.setAttribute('aria-hidden', 'true');
+      panel.appendChild(grip);
+      let start = null;
+      grip.addEventListener('pointerdown', (e) => {
+        start = { x: e.clientX, y: e.clientY, g: { ...geo } };
+        try { grip.setPointerCapture(e.pointerId); } catch { /* 合成事件 */ }
+        e.preventDefault();
+      });
+      grip.addEventListener('pointermove', (e) => {
+        if (!start) return;
+        geo.w = start.g.w + e.clientX - start.x;
+        geo.h = start.g.h + e.clientY - start.y;
+        geo = clamp(geo); apply(panel);
+      });
+      const end = () => { if (!start) return; start = null; saveGeo(geo); };
+      grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+    }
+    if (top && !top.dataset.dragBound) {
+      top.dataset.dragBound = '1';
+      let start = null;
+      top.addEventListener('pointerdown', (e) => {
+        if (!panel.classList.contains('quiz-window') || e.target.closest('button')) return;
+        start = { x: e.clientX, y: e.clientY, g: { ...geo } };
+        try { top.setPointerCapture(e.pointerId); } catch { /* 合成事件 */ }
+        e.preventDefault();
+      });
+      top.addEventListener('pointermove', (e) => {
+        if (!start) return;
+        geo.x = start.g.x + e.clientX - start.x;
+        geo.y = start.g.y + e.clientY - start.y;
+        geo = clamp(geo); apply(panel);
+      });
+      const end = () => { if (!start) return; start = null; saveGeo(geo); };
+      top.addEventListener('pointerup', end); top.addEventListener('pointercancel', end);
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'stage-action quiz-window-btn'; btn.textContent = '题目';
+    btn.setAttribute('aria-pressed', 'false');
+    btn.addEventListener('click', () => {
+      if (panel.classList.contains('quiz-window')) closeQuizWindows(); else open(panel, btn);
+    });
+    actions.appendChild(btn);
+  });
+  mq.addEventListener('change', (e) => { if (!e.matches) closeQuizWindows(); });
+  window.addEventListener('resize', () => {
+    const p = $('.quiz-panel.quiz-window');
+    if (p) { geo = clamp(geo); apply(p); }
+  });
+}
+initQuizWindows();
 
 // 手机端操作界面（≤900px）：抽屉式导航 + 参数面板默认折叠。桌面端这些按钮由 CSS 隐藏。
 function initMobileUI() {

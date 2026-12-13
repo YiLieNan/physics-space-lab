@@ -1,6 +1,6 @@
 // draw3d.js —— 轻量三维线框绘制，原胞手术台 / WS 原胞 / 晶向晶面三页共用。
 // 透视投影 + 凸多面体背面剔除（只画朝向观察者的面，由远及近），不依赖任何库，也不做真实遮挡。
-import { sub, unit } from './crystal-model.js?v=0.28.0';
+import { sub, unit } from './crystal-model.js?v=0.29.0';
 
 const CAMERA = 9;
 export function createCamera() {
