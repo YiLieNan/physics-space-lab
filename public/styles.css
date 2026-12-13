@@ -509,6 +509,12 @@ input[type=range]:focus-visible { outline-offset: 6px; }
   .canvas-wrap.canvas-full > *:not(canvas):not(.canvas-expand) { display: none; }
   .canvas-wrap.canvas-full canvas { width: min(100vw, calc(100dvh * 880 / 520)); height: auto; max-height: 100dvh; }
   .canvas-wrap.canvas-full .canvas-expand { position: fixed; top: 10px; right: 10px; z-index: 81; background: var(--surface-2); }
+  .canvas-wrap.canvas-full::after {
+    content: "横过来看更清楚 · 右上角 ✕ 退出";
+    position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom));
+    text-align: center; color: var(--text-4); font-size: 11px; pointer-events: none;
+  }
+  @media (orientation: landscape) { .canvas-wrap.canvas-full::after { display: none; } }
   /* 模式页签：手机上横向滚动一行，别折成三排 */
   .explore-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
   .explore-tabs::-webkit-scrollbar { display: none; }
@@ -526,4 +532,48 @@ input[type=range]:focus-visible { outline-offset: 6px; }
   .control-panel:not(.controls-open) > *:not(.panel-head):not(.mobile-control-toggle) { display: none; }
   .control-rail, .control-panel { min-height: 0; }
   .control-rail .panel-head, .control-panel .panel-head { margin-bottom: 0; }
+}
+
+
+/* ---------- 手机端实验模式（0.19.0）：画布占主屏，参数 / 读数 / 题目收进底部抽屉 ---------- */
+.mobile-labbar, .lab-sheet-backdrop { display: none; }
+
+@media (max-width: 900px) {
+  .mobile-lab { padding-bottom: 76px; }
+  .mobile-lab .section-intro .intro-line { display: none; }
+  .mobile-lab .control-rail, .mobile-lab .control-panel,
+  .mobile-lab .mode-rail, .mobile-lab .insight-panel, .mobile-lab .quiz-panel { display: none; }
+  .mobile-labbar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 77; gap: 6px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--surface-2); border-top: 1px solid var(--line-strong);
+  }
+  .mobile-labbar button {
+    border: 0; background: transparent; color: var(--text-2);
+    font-size: 12px; padding: 9px 4px; border-radius: var(--r-s);
+  }
+  .mobile-labbar button[aria-pressed="true"] {
+    color: var(--accent); background: rgba(var(--accent-rgb), .12);
+  }
+  .lab-sheet-backdrop { position: fixed; inset: 0; background: rgba(3, 8, 14, .55); z-index: 74; }
+  .mobile-lab.sheet-open .lab-sheet-backdrop { display: block; }
+  body.lab-sheet-open { overflow: hidden; }
+  .mobile-lab.sheet-params .control-rail,
+  .mobile-lab.sheet-params .control-panel,
+  .mobile-lab.sheet-readout .mode-rail,
+  .mobile-lab.sheet-readout .insight-panel,
+  .mobile-lab.sheet-quiz .quiz-panel {
+    display: block; position: fixed; left: 0; right: 0;
+    bottom: calc(54px + env(safe-area-inset-bottom)); z-index: 76;
+    max-height: 68dvh; overflow: auto; background: var(--surface-1);
+    border-top: 1px solid var(--line-strong); border-radius: 18px 18px 0 0;
+    padding: 16px 16px 18px; box-shadow: 0 -18px 50px rgba(0, 0, 0, .45);
+  }
+  .mobile-lab.sheet-params .control-rail > *:not(.hidden):not(.mobile-control-toggle),
+  .mobile-lab.sheet-params .control-panel > *:not(.hidden):not(.mobile-control-toggle) { display: block !important; }
+  .mobile-lab.sheet-params .mobile-control-toggle { display: none; }
+  .mobile-lab.sheet-readout .mode-rail { border: 0; }
+  .mobile-lab.sheet-quiz .quiz-panel { border: 0; }
+  .canvas-full-open .mobile-labbar { display: none; }
 }
