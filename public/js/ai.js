@@ -144,6 +144,72 @@ export async function aiGenerateQuestion(concepts) {
   return { qid: 'ai-' + hash(j.question), concept: String(j.concept || concepts[0]), prompt: String(j.question), options };
 }
 
+// AI 学伴浮窗：可拖动、可缩放，位置和大小记在本机；云同步抽屉不受影响
+function initAIWindow() {
+  const d = $('#aiDrawer');
+  if (!d) return;
+  const head = d.querySelector('.ai-drawer-head');
+  const grip = $('#aiResize');
+  const maxBtn = $('#aiMax');
+  const KEY = 'physics-space-ai-window';
+  const isMobile = () => matchMedia('(max-width: 900px)').matches;
+  const MIN_W = 300, MIN_H = 320;
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+  const save = (g) => { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch { /* 隐私模式静默 */ } };
+  const clamp = (g) => {
+    const pad = 8, bottom = isMobile() ? 60 : 8;
+    const maxW = Math.max(MIN_W, innerWidth - pad * 2), maxH = Math.max(MIN_H, innerHeight - bottom - 8);
+    g.w = Math.min(Math.max(MIN_W, g.w), maxW);
+    g.h = Math.min(Math.max(MIN_H, g.h), maxH);
+    g.x = Math.min(Math.max(pad, g.x), Math.max(pad, innerWidth - g.w - pad));
+    g.y = Math.min(Math.max(8, g.y), Math.max(8, innerHeight - g.h - bottom));
+    return g;
+  };
+  const apply = (g) => {
+    d.style.left = g.x + 'px'; d.style.top = g.y + 'px';
+    d.style.width = g.w + 'px'; d.style.height = g.h + 'px';
+    d.style.right = 'auto'; d.style.bottom = 'auto';
+  };
+  let geo = read();
+  if (!geo) {
+    const m = isMobile();
+    const w = m ? Math.min(innerWidth - 16, 420) : Math.min(400, innerWidth - 32);
+    const h = m ? Math.min(Math.round(innerHeight * 0.5), 480) : Math.min(540, innerHeight - 96);
+    geo = { x: innerWidth - w - 8, y: innerHeight - h - (m ? 60 : 12), w, h };
+  }
+  geo = clamp(geo); apply(geo);
+  const drag = (handle, mode) => {
+    let start = null;
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input, select, label, a')) return;
+      start = { x: e.clientX, y: e.clientY, g: { ...geo } };
+      try { handle.setPointerCapture(e.pointerId); } catch { /* 合成事件没有活动指针 */ }
+      e.preventDefault();
+    });
+    handle.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (mode === 'move') { geo.x = start.g.x + dx; geo.y = start.g.y + dy; }
+      else { geo.w = start.g.w + dx; geo.h = start.g.h + dy; }
+      geo = clamp(geo); apply(geo);
+    });
+    const end = () => { if (!start) return; start = null; save(geo); };
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  };
+  if (head) drag(head, 'move');
+  if (grip) drag(grip, 'resize');
+  maxBtn?.addEventListener('click', () => {
+    const on = d.classList.toggle('ai-max');
+    if (!on) apply(geo);
+    maxBtn.setAttribute('aria-label', on ? '还原窗口' : '最大化');
+  });
+  window.addEventListener('resize', () => {
+    geo = clamp(geo);
+    if (!d.classList.contains('ai-max')) apply(geo);
+  });
+}
+
 export function initAIPanel() {
   const presetSel = $('#aiPreset');
   presetSel.addEventListener('change', () => {
@@ -169,4 +235,5 @@ export function initAIPanel() {
   $('#aiClose')?.addEventListener('click', closeAIPanel);
   $('#aiSettingsBtn')?.addEventListener('click', () => { $('#aiConfigShown').checked = true; renderConfigState(); });
   renderConfigState();
+  initAIWindow();
 }

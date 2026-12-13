@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="物理空间实验室：把公式、空间结构和物理过程连接起来的交互式学习工具。" />
   <title>物理空间实验室 · Physics Space Lab</title>
-  <link rel="stylesheet" href="/styles.css?v=0.25.0" />
+  <link rel="stylesheet" href="/styles.css?v=0.26.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -1166,6 +1166,7 @@
             <div><h3>AI 学伴</h3></div>
             <div style="display:flex;gap:6px">
               <button class="stage-action" id="aiSettingsBtn" aria-label="AI 设置">⚙</button>
+              <button class="stage-action" id="aiMax" aria-label="最大化或还原">⤢</button>
               <button class="stage-action" id="aiClose" aria-label="关闭 AI 学伴">✕</button>
             </div>
           </div>
@@ -1181,6 +1182,7 @@
           <div id="aiStatus" class="control-help" style="padding:0 16px 8px; margin:0"></div>
           <div id="aiMsgs" class="ai-msgs"><div class="ai-msg ai-msg-bot">你好，我是 AI 学伴。问吧——比如「为什么 FCC 比 BCC 堆得密？」或者「我现在该学什么？」</div></div>
           <div class="ai-input-row"><input id="aiInput" type="text" placeholder="问点什么…（回车发送）" /><button class="stage-action" id="aiSend">发送</button></div>
+          <div class="ai-resize" id="aiResize" aria-hidden="true"></div>
         </div>
         <div class="ai-drawer" id="syncDrawer" aria-hidden="true">
           <div class="ai-drawer-head">
@@ -1249,7 +1251,7 @@
           </div>
         </div>
   <script>window.__loadErrs = []; window.addEventListener('error', (e) => { window.__loadErrs.push(String(e.message || e) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); });</script>
-  <script type="module" src="/app.js?v=0.25.0"></script>
+  <script type="module" src="/app.js?v=0.26.0"></script>
 </body>
 </html>
 
