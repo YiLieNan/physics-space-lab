@@ -813,3 +813,141 @@ input[type=range]:focus-visible { outline-offset: 6px; }
   .exam-toolbar { align-items: flex-start; }
   .exam-clock b { font-size: 24px; }
 }
+
+/* ---------- 手机端第二轮（0.33.0）：画布更宽、横屏全屏、键盘避让、笔记折叠 ---------- */
+.notes-head { cursor: pointer; list-style: none; }
+.notes-head::-webkit-details-marker { display: none; }
+.notes-head::after { content: "▾"; color: var(--text-4); font-size: 11px; transition: transform .15s; }
+.notes-chapter:not([open]) .notes-head::after { transform: rotate(-90deg); }
+.notes-chapter:not([open]) .notes-head { border-bottom-color: transparent; }
+
+@media (max-width: 900px) {
+  .topbar { height: calc(54px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
+
+  /* 实验舞台收紧留白，画布多出约 11% 宽度 */
+  .mobile-lab .lab-stage { padding: 12px 0; }
+  .mobile-lab .lab-stage > :not(.canvas-wrap) { margin-left: 14px; margin-right: 14px; }
+  .mobile-lab .canvas-wrap { margin-top: 10px; }
+  .mobile-lab .stage-col { padding: 12px 0; }
+  .mobile-lab .stage-col > .stage-top,
+  .mobile-lab .stage-col > .stage-legend { margin-left: 14px; margin-right: 14px; }
+  .mobile-lab .stage-col > .stage-body { padding-left: 14px; padding-right: 14px; }
+  .mobile-lab .canvas-expand { top: 6px; right: 6px; width: 40px; height: 40px; }
+
+  /* 手指按得准：关键按钮至少 38px，答题选项 44px */
+  .stage-action, .explore-tabs button, .view-toolbar button { min-height: 38px; }
+  .mobile-labbar button { min-height: 44px; }
+  .exam-opt { min-height: 44px; align-items: center; }
+  .exam-opt input { margin-top: 0; }
+  .exam-fill, .exam-app-part input { min-height: 42px; }
+  .ai-chips button { min-height: 36px; }
+
+  /* 输入框 ≥16px，避免 iOS 聚焦时整页放大 */
+  input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),
+  select, textarea { font-size: 16px; }
+
+  /* 新手任务收成一行，横向滑动；不再占掉画布上方一百多像素 */
+  .newbie-bar { flex-wrap: nowrap; overflow-x: auto; gap: 8px 12px; padding: 8px 8px; scrollbar-width: none; }
+  .newbie-bar::-webkit-scrollbar { display: none; }
+  .newbie-bar .nb-item { flex: 0 0 auto; white-space: nowrap; }
+  .newbie-bar .nb-title { position: sticky; left: 0; z-index: 1; background: var(--surface-2); padding-right: 6px; }
+  .newbie-bar .nb-close { position: sticky; right: 0; margin-left: 0; background: var(--surface-2); padding-left: 6px; min-width: 32px; }
+
+  /* 期末模拟：计时与交卷跟着滚，做题时不用翻回顶部 */
+  .exam-toolbar {
+    position: sticky; top: calc(54px + env(safe-area-inset-top)); z-index: 18;
+    background: var(--surface-1); box-shadow: 0 10px 24px rgba(0, 0, 0, .28);
+  }
+
+  /* 软键盘：浮窗、抽屉、提示条都抬到键盘上方 */
+  #aiDrawer.open { transform: translateY(calc(-1 * var(--kb, 0px))); }
+  #aiDrawer.open.ai-max { transform: none; }
+  #aiDrawer.ai-max { bottom: calc(60px + var(--kb, 0px)) !important; }
+  .mobile-lab.sheet-params .control-rail,
+  .mobile-lab.sheet-params .control-panel,
+  .mobile-lab.sheet-readout .mode-rail,
+  .mobile-lab.sheet-readout .insight-panel,
+  .mobile-lab.sheet-quiz .quiz-panel {
+    bottom: calc(54px + env(safe-area-inset-bottom) + var(--kb, 0px));
+    max-height: calc(100dvh - 78px - var(--kb, 0px));
+  }
+  .toast { bottom: calc(26px + var(--kb, 0px)); }
+  .tour-card { bottom: calc(62px + env(safe-area-inset-bottom) + var(--kb, 0px)); }
+}
+
+/* 横屏且够宽时，实验页两栏排布，画布更大；仅限手机实验模式 */
+@media (max-width: 900px) and (orientation: landscape) and (min-width: 640px) {
+  .mobile-lab .lab-stage { padding: 8px 0; }
+  .mobile-lab .section-intro { margin-bottom: 4px; }
+  .mobile-lab .section-intro h1 { font-size: 18px; }
+}
+
+@media (max-width: 900px) {
+  /* 画布列不再被左右内边距二次压缩：参数/读数已收进底部抽屉 */
+  .mobile-lab .stage-col > .stage-body { padding-left: 0; padding-right: 0; }
+  /* 新手任务：标题和关闭按钮不参与压缩，整条横向滑动 */
+  .newbie-bar .nb-title { flex: 0 0 auto; white-space: nowrap; }
+  .newbie-bar .nb-close { flex: 0 0 auto; min-width: 32px; min-height: 32px; }
+}
+/* 章节开合写清楚，不靠一个小三角猜 */
+.notes-head::after { content: "收起"; font-size: 10px; color: var(--text-4); }
+.notes-chapter:not([open]) .notes-head::after { content: "展开"; transform: none; }
+
+.canvas-rotate-tip { display: none; }
+@media (max-width: 900px) and (orientation: portrait) {
+  .mobile-lab .canvas-rotate-tip, #ftView .canvas-rotate-tip {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin: 8px 14px 0; padding: 9px 10px; width: calc(100% - 28px);
+    border: 1px dashed rgba(var(--accent-rgb), .38); border-radius: var(--r-s);
+    background: rgba(var(--accent-rgb), .06); color: var(--accent);
+    font-size: 11.5px; line-height: 1.4;
+  }
+  .canvas-full-open .canvas-rotate-tip { display: none; }
+}
+@media (max-width: 900px) {
+  .sidebar .nav-item { min-height: 44px; }
+  .control-help { font-size: 12px; }
+  .stage-legend { font-size: 11px; }
+  .model-status { font-size: 12px; }
+}
+@media (min-width: 901px) {
+  .notes-head::after { content: "▾"; font-size: 11px; }
+  .notes-chapter:not([open]) .notes-head::after { content: "▸"; }
+}
+
+@media (max-width: 900px) {
+  .mobile-menu { width: 40px; height: 40px; }
+  .topbar .ghost-button, .topbar .profile-button { min-width: 40px; min-height: 40px; }
+  .stage-action:active, .mobile-labbar button:active, .exam-opt:active,
+  .ai-chips button:active, .notes-head:active { background: rgba(var(--accent-rgb), .14); }
+}
+
+@media (max-width: 900px) {
+  /* 展开一章时笔记行别再堆成三截：页码/状态占左列，正文/按钮占右列 */
+  .note-row { grid-template-columns: 42px minmax(0, 1fr); gap: 6px 10px; padding: 10px 12px; align-items: start; }
+  .note-page { grid-column: 1; grid-row: 1; }
+  .note-body { grid-column: 2; grid-row: 1; }
+  .note-state { grid-column: 1; grid-row: 2; justify-self: start; padding: 1px 5px; font-size: 9px; }
+  .note-actions { grid-column: 2; grid-row: 2; flex-wrap: wrap; }
+  .note-go, .note-quiz { min-height: 36px; padding: 7px 10px; }
+  #exportRecords, #importRecords, #clearQuizRecords { min-height: 36px; padding: 6px 10px; font-size: 11.5px; }
+  .exam-toolbar .primary-button, .exam-toolbar .stage-action, .exam-toolbar .reset-button { min-height: 40px; }
+}
+
+@media (max-width: 900px) {
+  /* 倒格子与傅里叶：三幕页没有底部抽屉，单独把画布放宽、把翻幕条收成一行 */
+  #ftView .ft-stage { padding: 12px 0 14px; }
+  #ftView .ft-stepper { margin: 0 14px; flex-wrap: nowrap; gap: 8px; overflow-x: auto; }
+  #ftView .ft-dots { flex: 1; flex-wrap: nowrap; overflow-x: auto; justify-content: center; }
+  #ftView .ft-dot { flex: 0 0 auto; padding: 8px 10px; }
+  #ftView #ftPrev, #ftView #ftNext { display: none; }
+  #ftView #resetFT { flex: 0 0 auto; min-height: 36px; }
+  #ftView .ft-copy { margin: 0 14px 12px; }
+  #ftView .ft-controls { margin-left: 14px; margin-right: 14px; }
+  #ftView .ft-act .canvas-wrap { margin-top: 10px; }
+}
+
+@media (max-width: 900px) {
+  .sidebar { padding-top: calc(22px + env(safe-area-inset-top)); }
+  .toast { bottom: calc(26px + env(safe-area-inset-bottom) + var(--kb, 0px)); }
+}

@@ -6,3 +6,17 @@ node_modules/
 
 # 服务器运行数据（账号/令牌/进度/邮箱凭据）——绝不入库
 data/
+
+# 本地内部资料与个人部署脚本（不公开）
+.local/
+
+# 开源仓库卫生
+__pycache__/
+*.pyc
+.env
+.env.*
+deploy.local.json
+deploy.py
+deploy.example.json
+requirements-dev.txt
+*.tgz

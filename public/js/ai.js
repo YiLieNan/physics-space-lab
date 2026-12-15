@@ -1,5 +1,5 @@
 // ai.js —— AI 学伴：接入任意 OpenAI 兼容接口（智谱 / DeepSeek / OpenRouter / 自定义 / 本地代理）。
-// 红线（与开发交接说明一致）：AI 只负责讲解、出题、错因分析；所有数值计算仍在本地模型完成。
+// 红线：AI 只负责讲解、出题、错因分析；所有数值计算仍在本地模型完成。
 // 密钥只存在本机浏览器 localStorage，除发给你选择的服务商外不传给任何第三方。
 
 const $ = (selector) => document.querySelector(selector);

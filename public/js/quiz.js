@@ -1,6 +1,6 @@
 // quiz.js —— 预测-判题微闭环：先预测，再操作，答错时告诉学习者去哪个视图验证什么。
 // 判题结果只存本机 localStorage（physics-space-quiz-v1），学习记录页按"概念"聚合掌握度。
-// 设计红线：解释必须对应真实模型行为（与 crystal-model.js / 物理模型校验.md 一致），AI 不参与判题。
+// 设计红线：解释必须对应真实模型行为（与 crystal-model.js / docs/物理模型校验.md 一致），AI 不参与判题。
 
 const $ = (selector) => document.querySelector(selector);
 const STORE_KEY = 'physics-space-quiz-v1';

@@ -1,7 +1,7 @@
 // notes-map.js —— 笔记对照页：48 页课堂笔记拆成 60 个知识点，逐条登记页码、动手实验和对应题目。
 // 「已动手」只认真实操作（在对应实验的控件或画布上动过）；掌握度取题库里最近一次的答题结果。
 // 五章的页码都已逐页核对。
-import { questionsById, renderQuiz } from './quiz.js?v=0.32.0';
+import { questionsById, renderQuiz } from './quiz.js?v=0.33.0';
 
 const TOUCH_KEY = 'physics-space-notes-v1';
 const QUIZ_KEY = 'physics-space-quiz-v1';
@@ -136,6 +136,14 @@ function rowHtml(note, status) {
     <span class="note-state">${STATE_TEXT[status]}</span>
     <div class="note-actions">${actions}</div></div>`;
 }
+// 章节折叠：手机上五个章节默认收起，桌面端默认全开；用户手动开合后跨重渲染保留
+let openChapters = null;
+function chapterOpen() {
+  if (!openChapters) {
+    openChapters = new Set(matchMedia('(max-width: 900px)').matches ? [] : NOTES.map((c) => c.id));
+  }
+  return openChapters;
+}
 export function renderNotesMap() {
   const host = document.getElementById('notesHost');
   if (!host) return;
@@ -149,10 +157,10 @@ export function renderNotesMap() {
     const st = (p) => noteStatus(p);
     const hand = on.filter((p) => ['touched', 'tried', 'done'].includes(st(p))).length;
     const done = on.filter((p) => st(p) === 'done').length;
-    return `<section class="notes-chapter panel" data-chapter="${ch.id}">
-      <header class="notes-head"><h3>${esc(ch.title)}</h3><span class="notes-range">${esc(ch.range)}${ch.verified ? '' : ' · 页码待校对'}</span>
-        <span class="notes-progress">${on.length ? `动手 ${hand}/${on.length} · 掌握 ${done}/${on.length}` : '全部待上线'}</span></header>
-      <div class="notes-list">${pts.map((p) => rowHtml(p, st(p))).join('')}</div></section>`;
+    return `<details class="notes-chapter panel" data-chapter="${ch.id}"${chapterOpen().has(ch.id) ? ' open' : ''}>
+      <summary class="notes-head"><h3>${esc(ch.title)}</h3><span class="notes-range">${esc(ch.range)}${ch.verified ? '' : ' · 页码待校对'}</span>
+        <span class="notes-progress">${on.length ? `动手 ${hand}/${on.length} · 掌握 ${done}/${on.length}` : '全部待上线'}</span></summary>
+      <div class="notes-list">${pts.map((p) => rowHtml(p, st(p))).join('')}</div></details>`;
   }).join('');
 }
 export function openNoteQuiz(id) {
@@ -189,6 +197,17 @@ export function initNotesMap({ views, goTo, routeGo }) {
     if (go) { goDemo(allNotes().find((n) => n.id === go.dataset.noteGo)); return; }
     const quiz = ev.target.closest('[data-note-quiz]');
     if (quiz) openNoteQuiz(quiz.dataset.noteQuiz);
+  });
+  // <details> 的 toggle 事件不冒泡，用捕获阶段记录开合状态
+  document.getElementById('notesHost')?.addEventListener('toggle', (ev) => {
+    const d = ev.target;
+    if (!d?.matches?.('.notes-chapter')) return;
+    const set = chapterOpen();
+    if (d.open) set.add(d.dataset.chapter); else set.delete(d.dataset.chapter);
+  }, true);
+  matchMedia('(max-width: 900px)').addEventListener('change', (e) => {
+    openChapters = new Set(e.matches ? [] : NOTES.map((c) => c.id));
+    renderNotesMap();
   });
   ['input', 'change', 'click'].forEach((type) => document.addEventListener(type, onInteract));
   document.addEventListener('pointerup', (e) => { if (e.target.tagName === 'CANVAS') onInteract(e); });

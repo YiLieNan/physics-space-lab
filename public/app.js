@@ -1,52 +1,55 @@
-import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.32.0';
-import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.32.0';
-import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.32.0';
-import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.32.0';
-import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.32.0';
-import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.32.0';
-import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.32.0';
-import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.32.0';
-import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.32.0';
-import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.32.0';
-import { initNotesMap, renderNotesMap, notesProgressText, mergeRemoteTouched, allNotes, noteStatus } from './js/notes-map.js?v=0.32.0';
-import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.32.0';
-import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.32.0';
-import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.32.0';
-import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.32.0';
-import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.32.0';
-import { initBandLab, refreshBandLayout } from './js/band.js?v=0.32.0';
-import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.32.0';
-import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.32.0';
-import { initExam, renderExamPagePublic } from './js/exam.js?v=0.32.0';
-import { resizeCanvas } from './js/canvas-util.js?v=0.32.0';
+import { initLatticeLab, setLatticeMode, setLatticeActive } from './js/lattice-lab.js?v=0.33.0';
+import { initLatticeQuiz, initExponentialQuiz, initPhononQuiz, initFormulaQuiz, initBandQuiz, initFTQuiz, initDiffractionQuiz, initCellQuiz, initMillerQuiz, initBondQuiz, initSymmetryQuiz, initLattQuiz, initThermalQuiz, initBlochQuiz, initSemiQuiz, renderAdaptedQuestion, pickDailyQuestion, getMastery, getHistory, getWrongQuestions, clearQuizRecords, addQuizRecord, mergeRemoteProgress, serializeProgress, renderQuiz } from './js/quiz.js?v=0.33.0';
+import { initCellLab, refreshCellLayout, goCell as goCellLab } from './js/cell-lab.js?v=0.33.0';
+import { initMillerLab, refreshMillerLayout, goMiller as goMillerLab } from './js/miller-lab.js?v=0.33.0';
+import { initBondLab, refreshBondLayout, goBond as goBondLab, setBondActive } from './js/bond-lab.js?v=0.33.0';
+import { initSymmetryLab, refreshSymmetryLayout, goSymmetry as goSymmetryLab } from './js/symmetry-lab.js?v=0.33.0';
+import { initLattLab, refreshLattLayout, goLatt as goLattLab, setLattActive } from './js/latt-lab.js?v=0.33.0';
+import { initThermalLab, refreshThermalLayout, goThermal as goThermalLab, setThermalActive } from './js/thermal-lab.js?v=0.33.0';
+import { initBlochLab, refreshBlochLayout, goBloch as goBlochLab, setBlochActive } from './js/bloch-lab.js?v=0.33.0';
+import { initSemiLab, refreshSemiLayout, goSemi as goSemiLab, setSemiActive } from './js/semi-lab.js?v=0.33.0';
+import { initNotesMap, renderNotesMap, notesProgressText, mergeRemoteTouched, allNotes, noteStatus } from './js/notes-map.js?v=0.33.0';
+import { initFourierFTLab, setActFT, setFTF, setFTN, refreshFTLayout, setFTActive } from './js/fourierFT.js?v=0.33.0';
+import { initDiffractionLab, refreshDiffractionLayout } from './js/diffraction.js?v=0.33.0';
+import { initCIFViewer, loadCIF, refreshCIFLayout } from './js/cifviewer.js?v=0.33.0';
+import { initPhononLab, setK, setPhononVisible } from './js/phonon.js?v=0.33.0';
+import { initFourierLab, refreshFourierLayout } from './js/fourier.js?v=0.33.0';
+import { initBandLab, refreshBandLayout } from './js/band.js?v=0.33.0';
+import { initAIPanel, openAIPanel, closeAIPanel, aiConfigured, aiGenerateQuestion } from './js/ai.js?v=0.33.0';
+import { initCloudSync, openSyncPanel, closeSyncPanel } from './js/cloudsync.js?v=0.33.0';
+import { initExam, renderExamPagePublic } from './js/exam.js?v=0.33.0';
+import { resizeCanvas } from './js/canvas-util.js?v=0.33.0';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let closeQuizWindows = () => {};   // 题目浮窗的收起函数（initQuizWindows 里替换）
+let exitCanvasFull = () => {};     // 画布全屏的退出函数（initMobileUI 里替换；切页时也要收）
 
 const views = {
-  overview: { section: 'overviewView', label: '首页总览' },
-  guide: { section: 'guideView', label: '学习指南' },
-  exam: { section: 'examView', label: '期末模拟' },
-  lattice: { section: 'latticeView', label: '晶格与倒格子' },
-  cell: { section: 'cellView', label: '原胞手术台' },
-  miller: { section: 'millerView', label: '晶向与晶面' },
-  notes: { section: 'notesView', label: '笔记对照' },
-  ft: { section: 'ftView', label: '倒格子与傅里叶' },
-  diff: { section: 'diffView', label: '衍射与布拉格' },
-  systems: { section: 'systemsView', label: '晶系与布拉维' },
-  bond: { section: 'bondView', label: '固体的结合' },
-  cifviewer: { section: 'cifView', label: 'CIF 查看器' },
-  exponential: { section: 'exponentialView', label: '指数与复指数' },
-  phonon: { section: 'phononView', label: '声子与色散' },
-  latt: { section: 'lattView', label: '晶格振动' },
-  thermal: { section: 'thermalView', label: '声子与热学性质' },
-  bloch: { section: 'blochView', label: '能带理论' },
-  semi: { section: 'semiView', label: '半导体' },
-  band: { section: 'bandView', label: '能带入门' },
-  formula: { section: 'formulaView', label: '公式实验台' },
-  record: { section: 'recordView', label: '学习记录' }
+  overview: { section: 'overviewView', label: '首页总览', short: '首页' },
+  guide: { section: 'guideView', label: '学习指南', short: '指南' },
+  exam: { section: 'examView', label: '期末模拟', short: '期末' },
+  lattice: { section: 'latticeView', label: '晶格与倒格子', short: '晶格' },
+  cell: { section: 'cellView', label: '原胞手术台', short: '原胞' },
+  miller: { section: 'millerView', label: '晶向与晶面', short: '晶向' },
+  notes: { section: 'notesView', label: '笔记对照', short: '笔记' },
+  ft: { section: 'ftView', label: '倒格子与傅里叶', short: '倒格子' },
+  diff: { section: 'diffView', label: '衍射与布拉格', short: '衍射' },
+  systems: { section: 'systemsView', label: '晶系与布拉维', short: '晶系' },
+  bond: { section: 'bondView', label: '固体的结合', short: '结合' },
+  cifviewer: { section: 'cifView', label: 'CIF 查看器', short: 'CIF' },
+  exponential: { section: 'exponentialView', label: '指数与复指数', short: '指数' },
+  phonon: { section: 'phononView', label: '声子与色散', short: '声子' },
+  latt: { section: 'lattView', label: '晶格振动', short: '振动' },
+  thermal: { section: 'thermalView', label: '声子与热学性质', short: '热学' },
+  bloch: { section: 'blochView', label: '能带理论', short: '能带' },
+  semi: { section: 'semiView', label: '半导体', short: '半导体' },
+  band: { section: 'bandView', label: '能带入门', short: '能带入门' },
+  formula: { section: 'formulaView', label: '公式实验台', short: '公式' },
+  record: { section: 'recordView', label: '学习记录', short: '记录' }
 };
+const mobileQuery = matchMedia('(max-width: 900px)');
+function viewLabel(view) { return mobileQuery.matches && view.short ? view.short : view.label; }
 
 let currentView = 'overview';
 let toastTimer;
@@ -64,10 +67,11 @@ function goTo(viewName) {
   currentView = viewName;
   markVisited(viewName);
   closeQuizWindows();
+  exitCanvasFull();
   $$('.nav-item').forEach((item) => item.classList.toggle('active', item.dataset.view === viewName));
   Object.values(views).forEach((item) => document.getElementById(item.section)?.classList.add('hidden'));
   document.getElementById(view.section)?.classList.remove('hidden');
-  $('#breadcrumbCurrent').textContent = view.label;
+  $('#breadcrumbCurrent').textContent = viewLabel(view);
   if (viewName === 'ft') refreshFTLayout(); // 隐藏期间画布量不到宽，切入时按真实宽度重排
   if (viewName === 'band') refreshBandLayout();
   if (viewName === 'diff') refreshDiffractionLayout();
@@ -1030,7 +1034,22 @@ function initMobileUI() {
   close?.addEventListener('click', () => setOpen(false));
   $$('.nav-item[data-view]').forEach((b) => b.addEventListener('click', () => { if (mq.matches) setOpen(false); }));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('nav-open')) setOpen(false); });
-  mq.addEventListener('change', () => setOpen(false));
+  mq.addEventListener('change', () => {
+    setOpen(false);
+    const v = views[currentView];
+    if (v) $('#breadcrumbCurrent').textContent = viewLabel(v);
+  });
+  // 软键盘：CSS 用 --kb 把浮窗和抽屉抬到键盘上方（安卓/iOS 都会触发 visualViewport）
+  const vv = window.visualViewport;
+  if (vv) {
+    const syncKeyboard = () => {
+      const kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
+      document.documentElement.style.setProperty('--kb', kb + 'px');
+    };
+    vv.addEventListener('resize', syncKeyboard);
+    vv.addEventListener('scroll', syncKeyboard);
+    syncKeyboard();
+  }
   setOpen(false);
   // 画布全屏：手机上横过来看，画布接近 1:1
   $$('.canvas-wrap').forEach((w) => {
@@ -1038,21 +1057,41 @@ function initMobileUI() {
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'canvas-expand';
     btn.setAttribute('aria-label', '全屏看画布'); btn.textContent = '⤢';
-    btn.addEventListener('click', () => {
-      const open = w.classList.toggle('canvas-full');
+    btn.addEventListener('click', async () => {
+      const open = !w.classList.contains('canvas-full');
+      w.classList.toggle('canvas-full', open);
       document.body.classList.toggle('canvas-full-open', open);
       btn.textContent = open ? '✕' : '⤢';
       btn.setAttribute('aria-label', open ? '退出全屏' : '全屏看画布');
+      if (open) {
+        // 真全屏后安卓才能锁横屏：画布从 362 宽变成 765 宽，字和线都大一倍
+        try { await w.requestFullscreen?.({ navigationUI: 'hide' }); } catch { /* iOS 不支持时退回 CSS 全屏 */ }
+        try { await screen.orientation?.lock?.('landscape'); } catch { /* 桌面/ iOS 静默失败 */ }
+      } else {
+        try { await document.exitFullscreen?.(); } catch { /* 本来就不在全屏 */ }
+        try { screen.orientation?.unlock?.(); } catch { /* 静默 */ }
+      }
     });
     w.appendChild(btn);
+    // 傅里叶三幕页没有底部抽屉，也给它一个横屏入口（每幕一个，只显示当前幕）
+    if (w.closest('#ftView') && !w.parentElement.querySelector(':scope > .canvas-rotate-tip')) {
+      const tip = document.createElement('button');
+      tip.type = 'button'; tip.className = 'canvas-rotate-tip';
+      tip.textContent = '↻ 横屏看大图（画布大一倍）';
+      tip.addEventListener('click', () => btn.click());
+      w.after(tip);
+    }
   });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
+  const closeCanvasFull = () => {
     $$('.canvas-wrap.canvas-full').forEach((w) => {
       w.classList.remove('canvas-full'); const b = w.querySelector('.canvas-expand'); if (b) { b.textContent = '⤢'; b.setAttribute('aria-label', '全屏看画布'); }
     });
     document.body.classList.remove('canvas-full-open');
-  });
+    try { screen.orientation?.unlock?.(); } catch { /* 静默 */ }
+  };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCanvasFull(); });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeCanvasFull(); });
+  exitCanvasFull = closeCanvasFull;
 
   // 控制面板：手机上默认折叠，只留标题和「参数与操作」
   $$('.control-rail, .control-panel').forEach((p) => {
@@ -1123,6 +1162,15 @@ function initMobileLab() {
       g.addEventListener('click', closeAll);
     };
     [params, readout, quiz].forEach(bindGrab);
+    // 竖屏时画布里的字会被缩得很小：给一个一键横屏全屏的入口
+    const firstWrap = s.querySelector('.canvas-wrap');
+    if (firstWrap && !s.querySelector('.canvas-rotate-tip')) {
+      const tip = document.createElement('button');
+      tip.type = 'button'; tip.className = 'canvas-rotate-tip';
+      tip.textContent = '↻ 横屏看大图（画布大一倍）';
+      tip.addEventListener('click', () => s.querySelector('.canvas-expand')?.click());
+      firstWrap.after(tip);
+    }
     const full = s.querySelector('.canvas-expand');
     if (full) {
       const b = document.createElement('button');
